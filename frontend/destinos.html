@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Conheça destinos pelo Brasil e descubra lugares para sua próxima viagem.">
+
+    <title>Destinos | TripInsight</title>
+
+    <link rel="stylesheet" href="../CSS/destinos.css">
+</head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+
+    <header class="header">
+
+        <a href="index.html" class="logo" id="logoTripInsight">
+            <span class="logo-icon">✈</span>
+            <h1>TripInsight</h1>
+        </a>
+
+        <!-- MENU DO USUÁRIO LOGADO -->
+
+        <nav class="nav">
+
+            <div id="menuUsuario" style="display: none;">
+
+                <a href="index.html">Início</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="destinos.html" class="ativo">Destinos</a>
+                <a href="experiencias.html">Experiências</a>
+                <a href="dicas.html">Dicas</a>
+
+            </div>
+
+        </nav>
+
+        <!-- ÁREA DO USUÁRIO -->
+
+        <div class="area-usuario">
+
+            <a href="login.html" class="botao-entrar" id="botaoEntrar">
+                Entrar
+            </a>
+
+            <a href="perfil.html"
+               class="botao-perfil"
+               id="botaoPerfil"
+               aria-label="Acessar meu perfil"
+               title="Meu perfil"
+               style="display: none;">
+
+                <img
+                    src=""
+                    alt="Foto de perfil"
+                    id="fotoCabecalho"
+                    style="display: none;"
+                >
+
+                <span id="inicialCabecalho"></span>
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- VOLTAR: VISÍVEL APENAS PARA VISITANTES -->
+
+    <div class="voltar-container" id="voltarContainer">
+
+        <a href="index.html" class="botao-voltar">
+            ← Voltar
+        </a>
+
+    </div>
+
+
+    <main>
+
+        <!-- TOPO -->
+
+        <section class="topo">
+
+            <span class="subtitulo">DESCUBRA NOVOS LUGARES</span>
+
+            <h2>Explore destinos pelo Brasil</h2>
+
+            <p class="descricao">
+                Conheça lugares incríveis, descubra novas paisagens
+                e encontre inspiração para sua próxima viagem.
+            </p>
+
+        </section>
+
+
+        <!-- PESQUISA -->
+
+        <section class="pesquisa">
+
+            <input
+                type="search"
+                id="pesquisaDestino"
+                placeholder="Pesquise por destino ou estado..."
+                aria-label="Pesquisar destino"
+            >
+
+            <button type="button" id="buscarDestino">
+                Buscar
+            </button>
+
+        </section>
+
+
+        <p id="mensagemResultados" class="mensagem-resultados"></p>
+
+
+        <!-- LISTA DE DESTINOS -->
+
+        <section class="lista-destinos">
+
+
+            <!-- GRAMADO -->
+
+            <article class="card-destino"
+                data-destino="gramado rio grande do sul rs">
+
+                <div class="imagem-container">
+
+                    <img
+                        src="../image/destinos/gramado.jpg"
+                        alt="Paisagem de Gramado, no Rio Grande do Sul"
+                        class="imagem-destino"
+                    >
+
+                </div>
+
+                <div class="conteudo-card">
+
+                    <span class="local-destino">RIO GRANDE DO SUL</span>
+
+                    <h3>Gramado</h3>
+
+                    <p>
+                        Conheça a arquitetura charmosa, a gastronomia
+                        e as paisagens da Serra Gaúcha.
+                    </p>
+
+                    <a href="login.html" class="botao-explorar">
+                        Explorar destino →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- PORTO DE GALINHAS -->
+
+            <article class="card-destino"
+                data-destino="porto de galinhas pernambuco pe">
+
+                <div class="imagem-container">
+
+                    <img
+                        src="../image/destinos/porto-de-galinhas.jpg"
+                        alt="Praia de Porto de Galinhas, em Pernambuco"
+                        class="imagem-destino"
+                    >
+
+                </div>
+
+                <div class="conteudo-card">
+
+                    <span class="local-destino">PERNAMBUCO</span>
+
+                    <h3>Porto de Galinhas</h3>
+
+                    <p>
+                        Aproveite as praias de águas claras, piscinas
+                        naturais e passeios pelo litoral pernambucano.
+                    </p>
+
+                    <a href="login.html" class="botao-explorar">
+                        Explorar destino →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- SALVADOR -->
+
+            <article class="card-destino"
+                data-destino="salvador bahia ba">
+
+                <div class="imagem-container">
+
+                    <img
+                        src="../image/destinos/salvador.jpg"
+                        alt="Paisagem de Salvador, na Bahia"
+                        class="imagem-destino"
+                    >
+
+                </div>
+
+                <div class="conteudo-card">
+
+                    <span class="local-destino">BAHIA</span>
+
+                    <h3>Salvador</h3>
+
+                    <p>
+                        Explore a cultura, a história, a culinária
+                        e as praias da capital baiana.
+                    </p>
+
+                    <a href="login.html" class="botao-explorar">
+                        Explorar destino →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- RIO DE JANEIRO -->
+
+            <article class="card-destino"
+                data-destino="rio de janeiro rj">
+
+                <div class="imagem-container">
+
+                    <img
+                        src="../image/destinos/rio-de-janeiro.jpg"
+                        alt="Vista do Rio de Janeiro"
+                        class="imagem-destino"
+                    >
+
+                </div>
+
+                <div class="conteudo-card">
+
+                    <span class="local-destino">RIO DE JANEIRO</span>
+
+                    <h3>Rio de Janeiro</h3>
+
+                    <p>
+                        Descubra paisagens famosas, praias, parques
+                        e atrações culturais da cidade maravilhosa.
+                    </p>
+
+                    <a href="login.html" class="botao-explorar">
+                        Explorar destino →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- FOZ DO IGUAÇU -->
+
+            <article class="card-destino"
+                data-destino="foz do iguacu parana pr">
+
+                <div class="imagem-container">
+
+                    <img
+                        src="../image/destinos/foz-do-iguacu.jpg"
+                        alt="Cataratas do Iguaçu, no Paraná"
+                        class="imagem-destino"
+                    >
+
+                </div>
+
+                <div class="conteudo-card">
+
+                    <span class="local-destino">PARANÁ</span>
+
+                    <h3>Foz do Iguaçu</h3>
+
+                    <p>
+                        Conheça as impressionantes Cataratas do Iguaçu
+                        e as atrações naturais da região.
+                    </p>
+
+                    <a href="login.html" class="botao-explorar">
+                        Explorar destino →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- MARAGOGI -->
+
+            <article class="card-destino"
+                data-destino="maragogi alagoas al">
+
+                <div class="imagem-container">
+
+                    <img
+                        src="../image/destinos/maragogi.jpg"
+                        alt="Praia de águas claras em Maragogi"
+                        class="imagem-destino"
+                    >
+
+                </div>
+
+                <div class="conteudo-card">
+
+                    <span class="local-destino">ALAGOAS</span>
+
+                    <h3>Maragogi</h3>
+
+                    <p>
+                        Aproveite as praias, os recifes de corais
+                        e as piscinas naturais do litoral alagoano.
+                    </p>
+
+                    <a href="login.html" class="botao-explorar">
+                        Explorar destino →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- LENÇÓIS MARANHENSES -->
+
+            <article class="card-destino"
+                data-destino="lencois maranhenses maranhao ma">
+
+                <div class="imagem-container">
+
+                    <img
+                        src="../image/destinos/lencois-maranhenses.jpg"
+                        alt="Dunas e lagoas dos Lençóis Maranhenses"
+                        class="imagem-destino"
+                    >
+
+                </div>
+
+                <div class="conteudo-card">
+
+                    <span class="local-destino">MARANHÃO</span>
+
+                    <h3>Lençóis Maranhenses</h3>
+
+                    <p>
+                        Explore as dunas de areia branca e as lagoas
+                        que formam uma das paisagens mais conhecidas do Brasil.
+                    </p>
+
+                    <a href="login.html" class="botao-explorar">
+                        Explorar destino →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- BONITO -->
+
+            <article class="card-destino"
+                data-destino="bonito mato grosso do sul ms">
+
+                <div class="imagem-container">
+
+                    <img
+                        src="../image/destinos/bonito.jpg"
+                        alt="Rio de águas cristalinas em Bonito"
+                        class="imagem-destino"
+                    >
+
+                </div>
+
+                <div class="conteudo-card">
+
+                    <span class="local-destino">MATO GROSSO DO SUL</span>
+
+                    <h3>Bonito</h3>
+
+                    <p>
+                        Descubra rios de águas cristalinas, grutas,
+                        cachoeiras e atividades em meio à natureza.
+                    </p>
+
+                    <a href="login.html" class="botao-explorar">
+                        Explorar destino →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- CAMPOS DO JORDÃO -->
+
+            <article class="card-destino"
+                data-destino="campos do jordao sao paulo sp">
+
+                <div class="imagem-container">
+
+                    <img
+                        src="../image/destinos/campos-do-jordao.jpg"
+                        alt="Paisagem de Campos do Jordão, em São Paulo"
+                        class="imagem-destino"
+                    >
+
+                </div>
+
+                <div class="conteudo-card">
+
+                    <span class="local-destino">SÃO PAULO</span>
+
+                    <h3>Campos do Jordão</h3>
+
+                    <p>
+                        Aproveite o clima de montanha, a arquitetura
+                        característica e os passeios pela Serra da Mantiqueira.
+                    </p>
+
+                    <a href="login.html" class="botao-explorar">
+                        Explorar destino →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+        </section>
+
+
+        <!-- NENHUM RESULTADO -->
+
+        <p id="nenhumDestino">
+            Nenhum destino encontrado.
+        </p>
+
+    </main>
+
+
+    <!-- CONTROLE DO MENU E DA ÁREA DO USUÁRIO -->
+
+    <script>
+
+        let usuarioLogado = null;
+
+        try {
+
+            usuarioLogado = JSON.parse(
+                localStorage.getItem("usuario")
+            );
+
+        } catch (erro) {
+
+            localStorage.removeItem("usuario");
+
+        }
+
+        const estaLogadoNaPagina = Boolean(
+            usuarioLogado &&
+            usuarioLogado.id
+        );
+
+        const logoTripInsight =
+            document.getElementById("logoTripInsight");
+
+        const menuUsuario =
+            document.getElementById("menuUsuario");
+
+        const voltarContainer =
+            document.getElementById("voltarContainer");
+
+        const botaoEntrar =
+            document.getElementById("botaoEntrar");
+
+        const botaoPerfil =
+            document.getElementById("botaoPerfil");
+
+        const fotoCabecalho =
+            document.getElementById("fotoCabecalho");
+
+        const inicialCabecalho =
+            document.getElementById("inicialCabecalho");
+
+
+        if (estaLogadoNaPagina) {
+
+            // MENU PARA USUÁRIO LOGADO
+
+            logoTripInsight.href = "dashboard.html";
+
+            menuUsuario.style.display = "flex";
+
+            voltarContainer.style.display = "none";
+
+            botaoEntrar.style.display = "none";
+
+            botaoPerfil.style.display = "flex";
+
+            inicialCabecalho.textContent =
+                usuarioLogado.nome?.charAt(0).toUpperCase() || "U";
+
+            if (usuarioLogado.foto_perfil) {
+
+                fotoCabecalho.src =
+                    "http://127.0.0.1:8000/" + usuarioLogado.foto_perfil;
+
+                fotoCabecalho.style.display = "block";
+                inicialCabecalho.style.display = "none";
+
+            } else {
+
+                fotoCabecalho.style.display = "none";
+                inicialCabecalho.style.display = "flex";
+
+            }
+
+        } else {
+
+            // MENU PARA VISITANTES
+
+            logoTripInsight.href = "index.html";
+
+            menuUsuario.style.display = "none";
+
+            voltarContainer.style.display = "block";
+
+            botaoEntrar.style.display = "inline-flex";
+
+            botaoPerfil.style.display = "none";
+
+        }
+
+    </script>
+
+
+    <!-- FUNCIONALIDADES DOS DESTINOS -->
+
+    <script src="../JS/destinos.js"></script>
+
+</body>
+
+</html>

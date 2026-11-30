@@ -1,3 +1,4 @@
+
 const form = document.getElementById("loginForm");
 
 const senha = document.getElementById("senha");
@@ -86,7 +87,7 @@ form.addEventListener("submit", async (event) => {
 
             setTimeout(() => {
 
-                window.location.href = "perfil.html";
+                window.location.href = "dashboard.html";
 
             }, 500);
 
@@ -114,3 +115,4 @@ form.addEventListener("submit", async (event) => {
     }
 
 });
+

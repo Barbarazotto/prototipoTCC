@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -9,7 +10,7 @@
 
     <title>TripInsight | Planeje sua próxima viagem</title>
 
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../CSS/style.css">
 </head>
 
 <body>
@@ -17,18 +18,51 @@
     <!-- CABEÇALHO -->
     <header class="header">
 
-        <a href="index.html" class="logo">
+        <a href="dashboard.html" class="logo">
             <span class="logo-icon">✈</span>
             <h1>TripInsight</h1>
         </a>
 
-        <nav class="nav">
-            <a href="index.html" class="ativo">Início</a>
-            <a href="experiencia.html">Experiências</a>
-            <a href="dicas.html">Dicas</a>
+        <nav class="nav" id="menuNavegacao">
+
+            <!-- MENU PARA USUÁRIO LOGADO -->
+            <div id="menuUsuario" style="display: none;">
+
+                <a href="index.html" class="ativo">Início</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="destinos.html">Destinos</a>
+                <a href="experiencias.html">Experiências</a>
+                <a href="dicas.html">Dicas</a>
+
+            </div>
+
         </nav>
 
-        <a href="login.html" class="botao-entrar">Entrar</a>
+        <div class="area-usuario" id="areaUsuario">
+
+            <a href="login.html" class="botao-entrar" id="botaoEntrar">
+                Entrar
+            </a>
+
+            <a href="perfil.html"
+               class="botao-perfil"
+               id="botaoPerfil"
+               aria-label="Acessar meu perfil"
+               title="Meu perfil"
+               style="display: none;">
+
+                <img
+                    src=""
+                    alt="Foto de perfil"
+                    id="fotoCabecalho"
+                    style="display: none;"
+                >
+
+                <span id="inicialCabecalho"></span>
+
+            </a>
+
+        </div>
 
     </header>
 
@@ -53,8 +87,8 @@
                     antes de fazer as malas.
                 </p>
 
-                <a href="experiencia.html" class="botao-principal">
-                    Explorar experiências
+                <a href="destinos.html" class="botao-principal" id="botaoExplorar">
+                    Explorar destinos
                     <span>→</span>
                 </a>
 
@@ -96,7 +130,7 @@
         </section>
 
 
-        <!-- EXPERIÊNCIAS EM DESTAQUE -->
+        <!-- DESTINOS EM DESTAQUE -->
         <section class="experiencias" id="experiencias">
 
             <div class="secao-cabecalho">
@@ -107,8 +141,8 @@
                     <p>Conheça alguns lugares que podem fazer parte da sua próxima viagem.</p>
                 </div>
 
-                <a href="experiencia.html" class="link-ver-mais">
-                    Ver experiências
+                <a href="destinos.html" class="link-ver-mais" id="linkVerMais">
+                    Ver destinos
                     <span>→</span>
                 </a>
 
@@ -136,7 +170,7 @@
                             experiências de viagem.
                         </p>
 
-                        <a href="experiencia.html" class="card-link">
+                        <a href="destinos.html" class="card-link">
                             Explorar destino →
                         </a>
 
@@ -164,7 +198,7 @@
                             incríveis no litoral pernambucano.
                         </p>
 
-                        <a href="experiencia.html" class="card-link">
+                        <a href="destinos.html" class="card-link">
                             Explorar destino →
                         </a>
 
@@ -192,7 +226,7 @@
                             de uma das cidades mais conhecidas do Brasil.
                         </p>
 
-                        <a href="experiencia.html" class="card-link">
+                        <a href="destinos.html" class="card-link">
                             Explorar destino →
                         </a>
 
@@ -236,7 +270,7 @@
                     com mais informação e confiança.
                 </p>
 
-                <a href="cadastro.html" class="botao-principal">
+                <a href="cadastro.html" class="botao-principal" id="botaoCadastro">
                     Faça parte do TripInsight
                     <span>→</span>
                 </a>
@@ -257,7 +291,7 @@
                     <p>Pequenos cuidados podem ajudar na organização da sua próxima aventura.</p>
                 </div>
 
-                <a href="dicas.html" class="link-ver-mais">
+                <a href="dicas.html" class="link-ver-mais" id="linkDicas">
                     Ver todas as dicas
                     <span>→</span>
                 </a>
@@ -300,7 +334,7 @@
 
 
         <!-- CHAMADA FINAL -->
-        <section class="chamada-final">
+        <section class="chamada-final" id="chamadaFinal">
 
             <h2>Sua próxima história começa com um planejamento.</h2>
 
@@ -326,13 +360,6 @@
             <div class="footer-logo">
                 <h2>TripInsight</h2>
                 <p>Mais informação para viagens melhores.</p>
-            </div>
-
-            <div class="footer-links">
-                <a href="index.html">Início</a>
-                <a href="experiencia.html">Experiências</a>
-                <a href="dicas.html">Dicas</a>
-                <a href="login.html">Entrar</a>
             </div>
 
         </div>
@@ -402,6 +429,95 @@
                 semResultados.style.display = "none";
             }
         });
+    </script>
+
+
+    <!-- CONTROLE DO MENU E DA ÁREA DO USUÁRIO -->
+    <script>
+        let usuarioLogado = null;
+
+        try {
+            usuarioLogado = JSON.parse(
+                localStorage.getItem("usuario")
+            );
+        } catch (erro) {
+            localStorage.removeItem("usuario");
+        }
+
+        const botaoEntrar = document.getElementById("botaoEntrar");
+        const botaoPerfil = document.getElementById("botaoPerfil");
+        const fotoCabecalho = document.getElementById("fotoCabecalho");
+        const inicialCabecalho = document.getElementById("inicialCabecalho");
+        const menuUsuario = document.getElementById("menuUsuario");
+
+        const botaoExplorar = document.getElementById("botaoExplorar");
+        const linkVerMais = document.getElementById("linkVerMais");
+        const botaoCadastro = document.getElementById("botaoCadastro");
+        const chamadaFinal = document.getElementById("chamadaFinal");
+
+        const usuarioEstaLogado = Boolean(
+            usuarioLogado &&
+            usuarioLogado.id
+        );
+
+
+        if (usuarioEstaLogado) {
+
+            // MENU PARA USUÁRIO LOGADO
+
+            menuUsuario.style.display = "flex";
+
+            botaoEntrar.style.display = "none";
+            botaoPerfil.style.display = "flex";
+
+            // Mantém os destinos disponíveis para o usuário logado.
+            botaoExplorar.href = "destinos.html";
+            botaoExplorar.innerHTML = 'Explorar destinos <span>→</span>';
+
+            linkVerMais.href = "destinos.html";
+            linkVerMais.innerHTML = 'Ver destinos <span>→</span>';
+
+            // Esconde chamadas de cadastro para quem já possui conta.
+            botaoCadastro.style.display = "none";
+            chamadaFinal.style.display = "none";
+
+            inicialCabecalho.textContent =
+                usuarioLogado.nome?.charAt(0).toUpperCase() || "U";
+
+            if (usuarioLogado.foto_perfil) {
+
+                fotoCabecalho.src =
+                    "http://127.0.0.1:8000/" + usuarioLogado.foto_perfil;
+
+                fotoCabecalho.style.display = "block";
+                inicialCabecalho.style.display = "none";
+
+            } else {
+
+                fotoCabecalho.style.display = "none";
+                inicialCabecalho.style.display = "flex";
+
+            }
+
+        } else {
+
+            // MENU PARA VISITANTES
+
+            menuUsuario.style.display = "none";
+
+            botaoEntrar.style.display = "inline-block";
+            botaoPerfil.style.display = "none";
+
+            botaoExplorar.href = "destinos.html";
+            botaoExplorar.innerHTML = 'Explorar destinos <span>→</span>';
+
+            linkVerMais.href = "destinos.html";
+            linkVerMais.innerHTML = 'Ver destinos <span>→</span>';
+
+            botaoCadastro.style.display = "inline-flex";
+            chamadaFinal.style.display = "block";
+
+        }
     </script>
 
 </body>
