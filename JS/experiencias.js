@@ -16,10 +16,25 @@ const contadorExperiencias = document.getElementById("contadorExperiencias");
 const mensagemFormulario = document.getElementById("mensagemFormulario");
 const botaoEnviar = document.getElementById("botaoEnviar");
 
+const campoDestino = document.getElementById("destino");
+const campoTitulo = document.getElementById("titulo");
+const campoRelato = document.getElementById("relato");
+const campoGastoTotal = document.getElementById("gastoTotal");
+const campoAvaliacao = document.getElementById("avaliacao");
+
+const tituloFormulario = areaFormulario.querySelector(".formulario-topo h2");
+const descricaoFormulario = areaFormulario.querySelector(".formulario-topo p");
+
+const tituloOriginalFormulario = tituloFormulario?.innerText || "";
+const descricaoOriginalFormulario = descricaoFormulario?.innerText || "";
+const textoOriginalBotao = botaoEnviar.innerText;
+
+let experienciaEditandoId = null;
+
 
 /* VERIFICAR USUÁRIO */
 
-if (!usuario) {
+if (!usuario || !usuario.id) {
     window.location.href = "login.html";
 }
 
@@ -35,7 +50,31 @@ function abrirAreaFormulario() {
     });
 }
 
-abrirFormulario.addEventListener("click", abrirAreaFormulario);
+abrirFormulario.addEventListener("click", () => {
+    limparModoEdicao();
+    formExperiencia.reset();
+    mensagemFormulario.innerText = "";
+    mensagemFormulario.className = "mensagem";
+
+    abrirAreaFormulario();
+});
+
+
+/* LIMPAR MODO DE EDIÇÃO */
+
+function limparModoEdicao() {
+    experienciaEditandoId = null;
+
+    if (tituloFormulario) {
+        tituloFormulario.innerText = tituloOriginalFormulario;
+    }
+
+    if (descricaoFormulario) {
+        descricaoFormulario.innerText = descricaoOriginalFormulario;
+    }
+
+    botaoEnviar.innerText = textoOriginalBotao;
+}
 
 
 /* FECHAR FORMULÁRIO */
@@ -43,6 +82,8 @@ abrirFormulario.addEventListener("click", abrirAreaFormulario);
 function fecharAreaFormulario() {
     areaFormulario.classList.remove("aberto");
     formExperiencia.reset();
+
+    limparModoEdicao();
 
     mensagemFormulario.innerText = "";
     mensagemFormulario.className = "mensagem";
@@ -157,7 +198,7 @@ function criarCardExperiencia(experiencia) {
         : "";
 
     const foto = experiencia.foto_perfil_usuario
-        ? `${API_URL}/${experiencia.foto_perfil_usuario}`
+        ? `${API_URL}/${String(experiencia.foto_perfil_usuario).replace(/^\/+/, "")}`
         : null;
 
     const gasto = experiencia.gasto_total !== null &&
@@ -172,6 +213,11 @@ function criarCardExperiencia(experiencia) {
 
     const estrelas = "★".repeat(avaliacao) +
                      "☆".repeat(5 - avaliacao);
+
+    /* VERIFICAR SE A EXPERIÊNCIA PERTENCE AO USUÁRIO */
+
+    const experienciaDoUsuario =
+        Number(experiencia.usuario_id) === Number(usuario.id);
 
     card.innerHTML = `
         <div class="card-topo">
@@ -188,6 +234,34 @@ function criarCardExperiencia(experiencia) {
                 <h3>${nomeUsuario}</h3>
                 <span>${data}</span>
             </div>
+
+            ${
+                experienciaDoUsuario
+                    ? `
+                        <div class="acoes-experiencia">
+
+                            <button
+                                type="button"
+                                class="botao-editar-experiencia"
+                                title="Editar experiência"
+                                aria-label="Editar experiência"
+                            >
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="botao-excluir-experiencia"
+                                title="Excluir experiência"
+                                aria-label="Excluir experiência"
+                            >
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+
+                        </div>
+                    `
+                    : ""
+            }
 
         </div>
 
@@ -230,7 +304,115 @@ function criarCardExperiencia(experiencia) {
         </div>
     `;
 
+    /* EVENTOS DOS BOTÕES */
+
+    if (experienciaDoUsuario) {
+        const botaoEditar = card.querySelector(
+            ".botao-editar-experiencia"
+        );
+
+        const botaoExcluir = card.querySelector(
+            ".botao-excluir-experiencia"
+        );
+
+        botaoEditar.addEventListener("click", () => {
+            editarExperiencia(experiencia);
+        });
+
+        botaoExcluir.addEventListener("click", () => {
+            excluirExperiencia(experiencia.id);
+        });
+    }
+
     return card;
+}
+
+
+/* EDITAR EXPERIÊNCIA */
+
+function editarExperiencia(experiencia) {
+    experienciaEditandoId = experiencia.id;
+
+    campoDestino.value = experiencia.destino || "";
+    campoTitulo.value = experiencia.titulo || "";
+    campoRelato.value = experiencia.relato || "";
+
+    campoGastoTotal.value =
+        experiencia.gasto_total !== null &&
+        experiencia.gasto_total !== undefined
+            ? experiencia.gasto_total
+            : "";
+
+    campoAvaliacao.value =
+        experiencia.avaliacao !== null &&
+        experiencia.avaliacao !== undefined
+            ? experiencia.avaliacao
+            : "";
+
+    if (tituloFormulario) {
+        tituloFormulario.innerText = "Editar experiência";
+    }
+
+    if (descricaoFormulario) {
+        descricaoFormulario.innerText =
+            "Atualize as informações da sua publicação.";
+    }
+
+    botaoEnviar.innerText = "Salvar alterações";
+
+    mensagemFormulario.innerText = "";
+    mensagemFormulario.className = "mensagem";
+
+    abrirAreaFormulario();
+}
+
+
+/* EXCLUIR EXPERIÊNCIA */
+
+async function excluirExperiencia(id) {
+    const confirmar = confirm(
+        "Tem certeza de que deseja excluir esta experiência? Essa ação não poderá ser desfeita."
+    );
+
+    if (!confirmar) {
+        return;
+    }
+
+    try {
+        const resposta = await fetch(
+            `${API_URL}/experiencias/${id}?usuario_id=${usuario.id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (!resposta.ok) {
+            let resultado = {};
+
+            try {
+                resultado = await resposta.json();
+            } catch (erro) {
+                // A resposta pode não conter JSON.
+            }
+
+            throw new Error(
+                resultado.detail ||
+                "Não foi possível excluir a experiência."
+            );
+        }
+
+        alert("Experiência excluída com sucesso!");
+
+        await carregarExperiencias();
+
+    } catch (erro) {
+        console.error("Erro ao excluir experiência:", erro);
+
+        alert(
+            erro.message ||
+            "Ocorreu um erro ao excluir a experiência."
+        );
+    }
 }
 
 
@@ -251,17 +433,17 @@ function escaparHTML(texto) {
 }
 
 
-/* PUBLICAR EXPERIÊNCIA */
+/* PUBLICAR OU ATUALIZAR EXPERIÊNCIA */
 
 formExperiencia.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const destino = document.getElementById("destino").value.trim();
-    const titulo = document.getElementById("titulo").value.trim();
-    const relato = document.getElementById("relato").value.trim();
+    const destino = campoDestino.value.trim();
+    const titulo = campoTitulo.value.trim();
+    const relato = campoRelato.value.trim();
 
-    const gastoTotal = document.getElementById("gastoTotal").value;
-    const avaliacao = document.getElementById("avaliacao").value;
+    const gastoTotal = campoGastoTotal.value;
+    const avaliacao = campoAvaliacao.value;
 
     if (!destino || !titulo || !relato) {
         mostrarMensagem(
@@ -272,47 +454,60 @@ formExperiencia.addEventListener("submit", async (event) => {
         return;
     }
 
+    const estaEditando = experienciaEditandoId !== null;
+
     botaoEnviar.disabled = true;
-    botaoEnviar.innerText = "Publicando...";
+    botaoEnviar.innerText = estaEditando
+        ? "Salvando..."
+        : "Publicando...";
 
     try {
-        const dados = new FormData();
+        const dados = {
+            destino: destino,
+            titulo: titulo,
+            relato: relato,
+            gasto_total: gastoTotal !== ""
+                ? Number(gastoTotal)
+                : null,
+            avaliacao: avaliacao !== ""
+                ? Number(avaliacao)
+                : null
+        };
 
-        dados.append("destino", destino);
-        dados.append("titulo", titulo);
-        dados.append("relato", relato);
+        const url = estaEditando
+            ? `${API_URL}/experiencias/${experienciaEditandoId}?usuario_id=${usuario.id}`
+            : `${API_URL}/usuarios/${usuario.id}/experiencias`;
 
-        if (gastoTotal !== "") {
-            dados.append("gasto_total", gastoTotal);
-        }
+        const resposta = await fetch(url, {
+            method: estaEditando ? "PUT" : "POST",
 
-        if (avaliacao !== "") {
-            dados.append("avaliacao", avaliacao);
-        }
+            headers: {
+                "Content-Type": "application/json"
+            },
 
-        const resposta = await fetch(
-            `${API_URL}/usuarios/${usuario.id}/experiencias`,
-            {
-                method: "POST",
-                body: dados
-            }
-        );
+            body: JSON.stringify(dados)
+        });
 
         const resultado = await resposta.json();
 
         if (!resposta.ok) {
             throw new Error(
                 resultado.detail ||
-                "Não foi possível publicar sua experiência."
+                (estaEditando
+                    ? "Não foi possível atualizar sua experiência."
+                    : "Não foi possível publicar sua experiência.")
             );
         }
 
         mostrarMensagem(
-            "Experiência publicada com sucesso!",
+            estaEditando
+                ? "Experiência atualizada com sucesso!"
+                : "Experiência publicada com sucesso!",
             "sucesso"
         );
 
         formExperiencia.reset();
+        limparModoEdicao();
 
         await carregarExperiencias();
 
@@ -326,17 +521,22 @@ formExperiencia.addEventListener("submit", async (event) => {
         }, 1200);
 
     } catch (erro) {
-        console.error("Erro ao publicar experiência:", erro);
+        console.error("Erro ao salvar experiência:", erro);
 
         mostrarMensagem(
             erro.message ||
-            "Ocorreu um erro ao publicar sua experiência.",
+            "Ocorreu um erro ao salvar sua experiência.",
             "erro"
         );
 
     } finally {
         botaoEnviar.disabled = false;
-        botaoEnviar.innerText = "Publicar experiência";
+
+        if (experienciaEditandoId !== null) {
+            botaoEnviar.innerText = "Salvar alterações";
+        } else {
+            botaoEnviar.innerText = textoOriginalBotao;
+        }
     }
 });
 
@@ -352,3 +552,5 @@ function mostrarMensagem(texto, tipo) {
 /* INICIAR PÁGINA */
 
 carregarExperiencias();
+
+

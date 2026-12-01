@@ -137,6 +137,12 @@ body {
     transform: translateY(-2px);
 }
 
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
 
 /* FORMULÁRIO */
 
@@ -339,6 +345,11 @@ body {
     object-fit: cover;
 }
 
+.informacoes-usuario {
+    flex: 1;
+    min-width: 0;
+}
+
 .informacoes-usuario h3 {
     font-size: 14px;
     color: #1e293b;
@@ -348,6 +359,48 @@ body {
 .informacoes-usuario span {
     font-size: 12px;
     color: #94a3b8;
+}
+
+
+/* AÇÕES DA EXPERIÊNCIA */
+
+.acoes-experiencia {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.botao-editar-experiencia,
+.botao-excluir-experiencia {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.botao-editar-experiencia {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.botao-editar-experiencia:hover {
+    background: #dbeafe;
+}
+
+.botao-excluir-experiencia {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.botao-excluir-experiencia:hover {
+    background: #fee2e2;
 }
 
 .destino-card {
@@ -545,4 +598,15 @@ body {
         width: 100%;
     }
 
+    .acoes-experiencia {
+        gap: 5px;
+    }
+
+    .botao-editar-experiencia,
+    .botao-excluir-experiencia {
+        width: 33px;
+        height: 33px;
+    }
+
 }
+

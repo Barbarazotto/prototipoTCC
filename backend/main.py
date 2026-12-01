@@ -1058,3 +1058,31 @@ def criar_comentario(
         "mensagem": "Comentário publicado com sucesso!",
         "comentario": novo_comentario
     }
+
+
+# EXCLUIR COMENTÁRIO
+
+@app.delete("/comentarios/{comentario_id}")
+def excluir_comentario(
+    comentario_id: int,
+    usuario_id: int,
+    db: Session = Depends(get_db)
+):
+
+    comentario = db.query(Comentario).filter(
+        Comentario.id == comentario_id,
+        Comentario.usuario_id == usuario_id
+    ).first()
+
+    if not comentario:
+        raise HTTPException(
+            status_code=404,
+            detail="Comentário não encontrado."
+        )
+
+    db.delete(comentario)
+    db.commit()
+
+    return {
+        "mensagem": "Comentário excluído com sucesso!"
+    }
