@@ -1,0 +1,546 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Planeje suas viagens com o TripInsight. Organize destinos, datas, viajantes e orçamento em um só lugar.">
+
+    <title>Planejar viagem | TripInsight</title>
+
+    <link rel="stylesheet" href="../CSS/planejamento.css">
+</head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+
+    <header class="header">
+
+        <a href="dashboard.html" class="logo">
+            <span class="logo-icon">✈</span>
+            <h1>TripInsight</h1>
+        </a>
+
+        <nav class="nav" id="menuNavegacao">
+
+            <a href="index.html">Início</a>
+
+            <a href="dashboard.html">Dashboard</a>
+
+            <a href="destinos.html">Destinos</a>
+
+            <a href="experiencias.html">Experiências</a>
+
+            <a href="dicas.html">Dicas</a>
+
+        </nav>
+
+        <div class="area-usuario">
+
+            <a href="perfil.html"
+               class="botao-perfil"
+               aria-label="Acessar meu perfil"
+               title="Meu perfil">
+
+                <img
+                    id="fotoUsuario"
+                    src=""
+                    alt="Foto de perfil"
+                    style="display: none;">
+
+                <span id="inicialUsuario">U</span>
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <main class="pagina-planejamento">
+
+        <!-- INTRODUÇÃO -->
+
+        <section class="introducao-planejamento">
+
+            <a href="dashboard.html" class="link-voltar">
+                ← Voltar ao Dashboard
+            </a>
+
+            <div class="introducao-conteudo">
+
+                <span class="tag">
+                    SEU PRÓXIMO DESTINO COMEÇA AQUI
+                </span>
+
+                <h2>
+                    Vamos planejar sua próxima viagem?
+                </h2>
+
+                <p>
+                    Conte um pouco sobre a viagem que deseja fazer.
+                    Vamos reunir as informações necessárias para ajudar
+                    você a organizar seu roteiro e comparar os gastos.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- FORMULÁRIO -->
+
+        <section class="area-formulario">
+
+            <div class="formulario-cabecalho">
+
+                <div>
+                    <span class="tag">NOVO PLANEJAMENTO</span>
+
+                    <h2>Informações da viagem</h2>
+
+                    <p>
+                        Preencha os dados abaixo para começar.
+                        Você poderá criar quantos planejamentos quiser.
+                    </p>
+                </div>
+
+                <div class="contador-etapa">
+                    <span>01</span>
+                    <small>Novo plano</small>
+                </div>
+
+            </div>
+
+
+            <form id="formPlanejamento">
+
+                <!-- DESTINO -->
+
+                <div class="grupo-formulario">
+
+                    <div class="titulo-grupo">
+
+                        <span class="numero-grupo">01</span>
+
+                        <div>
+                            <h3>Para onde você quer ir?</h3>
+
+                            <p>
+                                Escolha o destino que deseja conhecer.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="destino">
+                            Destino desejado
+                            <span class="obrigatorio">*</span>
+                        </label>
+
+                        <select id="destino" name="destino" required>
+
+                            <option value="">
+                                Selecione um destino
+                            </option>
+
+                            <option value="Gramado">
+                                Gramado, Rio Grande do Sul
+                            </option>
+
+                            <option value="Porto de Galinhas">
+                                Porto de Galinhas, Pernambuco
+                            </option>
+
+                            <option value="Salvador">
+                                Salvador, Bahia
+                            </option>
+
+                            <option value="Rio de Janeiro">
+                                Rio de Janeiro, Rio de Janeiro
+                            </option>
+
+                            <option value="Foz do Iguaçu">
+                                Foz do Iguaçu, Paraná
+                            </option>
+
+                            <option value="Maragogi">
+                                Maragogi, Alagoas
+                            </option>
+
+                            <option value="Lençóis Maranhenses">
+                                Lençóis Maranhenses, Maranhão
+                            </option>
+
+                            <option value="Bonito">
+                                Bonito, Mato Grosso do Sul
+                            </option>
+
+                            <option value="Campos do Jordão">
+                                Campos do Jordão, São Paulo
+                            </option>
+
+                            <option value="Outro">
+                                Outro destino
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="campo campo-outro" id="campoOutroDestino" hidden>
+
+                        <label for="outroDestino">
+                            Qual destino você deseja conhecer?
+                        </label>
+
+                        <input
+                            type="text"
+                            id="outroDestino"
+                            name="outroDestino"
+                            placeholder="Digite o nome da cidade ou destino"
+                            maxlength="100">
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="cidadeOrigem">
+                            De onde você vai sair?
+                            <span class="obrigatorio">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="cidadeOrigem"
+                            name="cidadeOrigem"
+                            placeholder="Ex.: São Paulo, SP"
+                            maxlength="120"
+                            required>
+
+                        <small>
+                            Informe sua cidade de origem para ajudar na comparação dos custos de transporte.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DATAS -->
+
+                <div class="grupo-formulario">
+
+                    <div class="titulo-grupo">
+
+                        <span class="numero-grupo">02</span>
+
+                        <div>
+                            <h3>Quando pretende viajar?</h3>
+
+                            <p>
+                                Escolha as datas previstas para sua viagem.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="grade-campos">
+
+                        <div class="campo">
+
+                            <label for="dataIda">
+                                Data de ida
+                                <span class="obrigatorio">*</span>
+                            </label>
+
+                            <input
+                                type="date"
+                                id="dataIda"
+                                name="dataIda"
+                                required>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="dataVolta">
+                                Data de volta
+                                <span class="obrigatorio">*</span>
+                            </label>
+
+                            <input
+                                type="date"
+                                id="dataVolta"
+                                name="dataVolta"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <small class="ajuda-campos">
+                        Ainda não sabe as datas exatas? Você poderá ajustá-las depois.
+                    </small>
+
+                </div>
+
+
+                <!-- VIAJANTES -->
+
+                <div class="grupo-formulario">
+
+                    <div class="titulo-grupo">
+
+                        <span class="numero-grupo">03</span>
+
+                        <div>
+                            <h3>Quem vai viajar?</h3>
+
+                            <p>
+                                Informe a quantidade e o perfil dos viajantes.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="grade-campos">
+
+                        <div class="campo">
+
+                            <label for="quantidadeViajantes">
+                                Quantidade de pessoas
+                                <span class="obrigatorio">*</span>
+                            </label>
+
+                            <input
+                                type="number"
+                                id="quantidadeViajantes"
+                                name="quantidadeViajantes"
+                                min="1"
+                                max="100"
+                                value="1"
+                                required>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="perfilViagem">
+                                Perfil da viagem
+                                <span class="obrigatorio">*</span>
+                            </label>
+
+                            <select
+                                id="perfilViagem"
+                                name="perfilViagem"
+                                required>
+
+                                <option value="Sozinho">
+                                    Vou sozinho(a)
+                                </option>
+
+                                <option value="Casal">
+                                    Casal
+                                </option>
+
+                                <option value="Familia">
+                                    Família
+                                </option>
+
+                                <option value="Amigos">
+                                    Amigos
+                                </option>
+
+                                <option value="Grupo">
+                                    Grupo de viagem
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ORÇAMENTO E ESTILO -->
+
+                <div class="grupo-formulario">
+
+                    <div class="titulo-grupo">
+
+                        <span class="numero-grupo">04</span>
+
+                        <div>
+                            <h3>Como você pretende viajar?</h3>
+
+                            <p>
+                                Essas informações ajudam a estimar os gastos.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="estiloViagem">
+                            Estilo de viagem
+                            <span class="obrigatorio">*</span>
+                        </label>
+
+                        <select
+                            id="estiloViagem"
+                            name="estiloViagem"
+                            required>
+
+                            <option value="Economico">
+                                Econômico
+                            </option>
+
+                            <option value="Intermediario">
+                                Intermediário
+                            </option>
+
+                            <option value="Confortavel">
+                                Confortável
+                            </option>
+
+                        </select>
+
+                        <small>
+                            Considere o tipo de hospedagem, alimentação e passeios que prefere.
+                        </small>
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="orcamentoMaximo">
+                            Qual é o seu orçamento máximo?
+                        </label>
+
+                        <div class="campo-moeda">
+
+                            <span>R$</span>
+
+                            <input
+                                type="number"
+                                id="orcamentoMaximo"
+                                name="orcamentoMaximo"
+                                min="0"
+                                step="0.01"
+                                placeholder="Ex.: 5000">
+
+                        </div>
+
+                        <small>
+                            Campo opcional. Informe quanto pretende gastar no total da viagem.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- OBSERVAÇÕES -->
+
+                <div class="grupo-formulario">
+
+                    <div class="titulo-grupo">
+
+                        <span class="numero-grupo">05</span>
+
+                        <div>
+                            <h3>Algum detalhe importante?</h3>
+
+                            <p>
+                                Adicione informações que ajudem a organizar sua viagem.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="observacoes">
+                            Observações
+                        </label>
+
+                        <textarea
+                            id="observacoes"
+                            name="observacoes"
+                            rows="4"
+                            maxlength="1000"
+                            placeholder="Ex.: Quero conhecer praias, visitar pontos turísticos e economizar com hospedagem..."></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- AÇÕES -->
+
+                <div class="acoes-formulario">
+
+                    <a href="dashboard.html" class="btn-secundario">
+                        Cancelar
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="btn-principal"
+                        id="btnCriarPlanejamento">
+
+                        Criar planejamento
+                        <span>→</span>
+
+                    </button>
+
+                </div>
+
+                <p class="aviso-formulario">
+                    Você poderá editar as informações e criar outros planejamentos sempre que quiser.
+                </p>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- RODAPÉ -->
+
+    <footer class="footer">
+
+        <p>
+            © 2026 TripInsight. Planeje melhor, viaje mais.
+        </p>
+
+    </footer>
+
+
+    <script src="../JS/planejamento.js"></script>
+
+</body>
+
+</html>

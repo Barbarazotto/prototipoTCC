@@ -321,6 +321,118 @@ main {
 }
 
 
+/* =========================================================
+   MINHAS VIAGENS | CARTÕES DE PLANEJAMENTO
+========================================================= */
+
+.viagens-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 22px;
+}
+
+.viagem-card {
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e6e9ef;
+    border-radius: 11px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+
+.viagem-card:hover {
+    transform: translateY(-5px);
+    border-color: #d5e2fb;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.09);
+}
+
+
+/* IMAGEM DA VIAGEM */
+
+.viagem-imagem {
+    display: block;
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    background: #eaf1ff;
+}
+
+
+/* CONTEÚDO DO CARTÃO */
+
+.viagem-conteudo {
+    padding: 19px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+}
+
+.viagem-conteudo h3 {
+    color: #253047;
+    font-size: 17px;
+    line-height: 1.35;
+    margin-bottom: 12px;
+}
+
+.viagem-conteudo p {
+    color: #778197;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 7px;
+}
+
+.viagem-conteudo p::before {
+    color: #2563eb;
+}
+
+
+/* ORÇAMENTO */
+
+.viagem-orcamento {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    margin-bottom: 16px;
+    padding: 11px 12px;
+    border-radius: 7px;
+    background: #f0f5ff;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+
+/* BOTÃO DO CARTÃO */
+
+.viagem-link {
+    width: 100%;
+    min-height: 38px;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.viagem-link:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+
 /* DESTINOS */
 
 .destinos-grid {
@@ -496,7 +608,9 @@ main {
 }
 
 
-/* RESPONSIVIDADE */
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
 
 @media (max-width: 1000px) {
 
@@ -520,7 +634,8 @@ main {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .destinos-grid {
+    .destinos-grid,
+    .viagens-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -579,8 +694,13 @@ main {
         grid-template-columns: 1fr;
     }
 
-    .destinos-grid {
+    .destinos-grid,
+    .viagens-grid {
         grid-template-columns: 1fr;
+    }
+
+    .viagem-imagem {
+        height: 190px;
     }
 
     .secao-cabecalho {
@@ -619,6 +739,10 @@ main {
 
     .secao-cabecalho {
         flex-direction: column;
+    }
+
+    .viagem-conteudo {
+        padding: 16px;
     }
 
 }
