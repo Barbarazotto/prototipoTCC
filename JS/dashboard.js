@@ -26,8 +26,6 @@ try {
 /* -------------------- ELEMENTOS -------------------- */
 
 const elementoNome = document.getElementById("nomeUsuario");
-const elementoInicial = document.getElementById("inicialUsuario");
-const elementoFoto = document.getElementById("fotoUsuario");
 
 const elementoViagens = document.getElementById("totalViagens");
 const elementoOrcamento = document.getElementById("orcamentoTotal");
@@ -79,44 +77,8 @@ function mostrarUsuario() {
         elementoNome.textContent = usuario.nome || "Viajante";
     }
 
-    if (elementoInicial) {
-
-        elementoInicial.textContent = usuario.nome
-            ? usuario.nome.charAt(0).toUpperCase()
-            : "U";
-
-        elementoInicial.style.display = "flex";
-
-    }
-
-    if (elementoFoto) {
-
-        if (usuario.foto_perfil) {
-
-            elementoFoto.src = `${API_URL}/${usuario.foto_perfil}`;
-            elementoFoto.style.display = "block";
-
-            if (elementoInicial) {
-                elementoInicial.style.display = "none";
-            }
-
-            elementoFoto.onerror = function () {
-
-                elementoFoto.style.display = "none";
-
-                if (elementoInicial) {
-                    elementoInicial.style.display = "flex";
-                }
-
-            };
-
-        } else {
-
-            elementoFoto.style.display = "none";
-
-        }
-
-    }
+    // A foto de perfil e a inicial do usuário
+    // são gerenciadas pelo arquivo header.js.
 
 }
 
@@ -145,7 +107,10 @@ function obterPlanoViagem() {
                 return false;
             }
 
-            if (viagem.usuarioId === undefined || viagem.usuarioId === null) {
+            if (
+                viagem.usuarioId === undefined ||
+                viagem.usuarioId === null
+            ) {
                 return true;
             }
 
@@ -156,6 +121,7 @@ function obterPlanoViagem() {
     } catch (erro) {
 
         console.error("Erro ao recuperar planejamentos:", erro);
+
         return [];
 
     }
@@ -191,11 +157,17 @@ function obterValorOrcamento(viagem) {
 
     for (const valor of possiveisValores) {
 
-        if (typeof valor === "number" && Number.isFinite(valor)) {
+        if (
+            typeof valor === "number" &&
+            Number.isFinite(valor)
+        ) {
             return valor;
         }
 
-        if (typeof valor === "string" && valor.trim() !== "") {
+        if (
+            typeof valor === "string" &&
+            valor.trim() !== ""
+        ) {
 
             const convertido = Number(
                 valor
@@ -243,6 +215,7 @@ async function carregarDashboard() {
     const plano = obterPlanoViagem();
 
     atualizarIndicadoresPlano(plano);
+
     mostrarViagensPlanejadas(plano);
 
     await carregarEstatisticasAPI();
@@ -266,7 +239,8 @@ function atualizarIndicadoresPlano(plano) {
     }
 
     if (elementoOrcamento) {
-        elementoOrcamento.textContent = formatarMoeda(orcamentoTotal);
+        elementoOrcamento.textContent =
+            formatarMoeda(orcamentoTotal);
     }
 
 }
@@ -283,22 +257,33 @@ async function carregarEstatisticasAPI() {
         );
 
         if (!resposta.ok) {
-            throw new Error("Não foi possível carregar as estatísticas.");
+            throw new Error(
+                "Não foi possível carregar as estatísticas."
+            );
         }
 
         const dados = await resposta.json();
 
         if (elementoFavoritos) {
-            elementoFavoritos.textContent = dados.favoritos ?? 0;
+
+            elementoFavoritos.textContent =
+                dados.favoritos ?? 0;
+
         }
 
         if (elementoExperiencias) {
-            elementoExperiencias.textContent = dados.experiencias ?? 0;
+
+            elementoExperiencias.textContent =
+                dados.experiencias ?? 0;
+
         }
 
     } catch (erro) {
 
-        console.error("Erro ao carregar estatísticas:", erro);
+        console.error(
+            "Erro ao carregar estatísticas:",
+            erro
+        );
 
         if (elementoFavoritos) {
             elementoFavoritos.textContent = "0";
@@ -317,7 +302,8 @@ async function carregarEstatisticasAPI() {
 
 function mostrarEstadoVazio(container) {
 
-    const estadoVazio = secaoViagens.querySelector(".estado-vazio");
+    const estadoVazio =
+        secaoViagens.querySelector(".estado-vazio");
 
     if (container) {
         container.remove();
@@ -336,16 +322,20 @@ function mostrarViagensPlanejadas(plano) {
 
     if (!secaoViagens) return;
 
-    let container = document.getElementById("listaViagensDashboard");
+    let container = document.getElementById(
+        "listaViagensDashboard"
+    );
 
     if (plano.length === 0) {
 
         mostrarEstadoVazio(container);
+
         return;
 
     }
 
-    const estadoVazio = secaoViagens.querySelector(".estado-vazio");
+    const estadoVazio =
+        secaoViagens.querySelector(".estado-vazio");
 
     if (estadoVazio) {
         estadoVazio.style.display = "none";
@@ -358,12 +348,21 @@ function mostrarViagensPlanejadas(plano) {
         container.id = "listaViagensDashboard";
         container.className = "viagens-grid";
 
-        const cabecalho = secaoViagens.querySelector(".secao-cabecalho");
+        const cabecalho = secaoViagens.querySelector(
+            ".secao-cabecalho"
+        );
 
         if (cabecalho) {
-            cabecalho.insertAdjacentElement("afterend", container);
+
+            cabecalho.insertAdjacentElement(
+                "afterend",
+                container
+            );
+
         } else {
+
             secaoViagens.appendChild(container);
+
         }
 
     }
@@ -373,25 +372,39 @@ function mostrarViagensPlanejadas(plano) {
     plano.forEach((viagem) => {
 
         const card = document.createElement("article");
+
         card.className = "viagem-card";
+
 
         /* IMAGEM */
 
         const imagem = document.createElement("img");
 
         imagem.className = "viagem-imagem";
-        imagem.alt = viagem.nome || viagem.destino || "Destino planejado";
 
-        imagem.src = viagem.imagem || "../image/destinos/gramado.jpg";
+        imagem.alt =
+            viagem.nome ||
+            viagem.destino ||
+            "Destino planejado";
+
+        imagem.src =
+            viagem.imagem ||
+            "../image/destinos/gramado.jpg";
 
         imagem.onerror = function () {
-            imagem.src = "../image/destinos/gramado.jpg";
+
+            imagem.onerror = null;
+
+            imagem.src =
+                "../image/destinos/gramado.jpg";
+
         };
 
 
         /* CONTEÚDO */
 
         const conteudo = document.createElement("div");
+
         conteudo.className = "viagem-conteudo";
 
 
@@ -400,7 +413,9 @@ function mostrarViagensPlanejadas(plano) {
         const titulo = document.createElement("h3");
 
         titulo.textContent =
-            viagem.nome || viagem.destino || "Destino sem nome";
+            viagem.nome ||
+            viagem.destino ||
+            "Destino sem nome";
 
 
         /* ORIGEM */
@@ -408,9 +423,14 @@ function mostrarViagensPlanejadas(plano) {
         const origem = document.createElement("p");
 
         if (viagem.cidadeOrigem) {
-            origem.textContent = `Saindo de ${viagem.cidadeOrigem}`;
+
+            origem.textContent =
+                `Saindo de ${viagem.cidadeOrigem}`;
+
         } else {
+
             origem.textContent = "Viagem planejada";
+
         }
 
 
@@ -436,7 +456,8 @@ function mostrarViagensPlanejadas(plano) {
 
         if (viagem.quantidadeViajantes) {
 
-            const quantidade = viagem.quantidadeViajantes;
+            const quantidade =
+                viagem.quantidadeViajantes;
 
             viajantes.textContent =
                 `${quantidade} ${quantidade === 1 ? "viajante" : "viajantes"}`;
@@ -483,17 +504,24 @@ function mostrarViagensPlanejadas(plano) {
         const botao = document.createElement("a");
 
         botao.className = "viagem-link";
+
         botao.textContent = "Ver destino";
 
         const identificador =
-            viagem.slug || viagem.destino || viagem.nome || "";
+            viagem.slug ||
+            viagem.destino ||
+            viagem.nome ||
+            "";
 
         if (identificador && viagem.slug) {
 
             botao.href =
                 `destino-detalhe.html?destino=${encodeURIComponent(identificador)}`;
 
-        } else if (identificador && viagem.destino !== "Outro") {
+        } else if (
+            identificador &&
+            viagem.destino !== "Outro"
+        ) {
 
             botao.href =
                 `destino-detalhe.html?destino=${encodeURIComponent(identificador)}`;
@@ -501,6 +529,7 @@ function mostrarViagensPlanejadas(plano) {
         } else {
 
             botao.href = "destinos.html";
+
             botao.textContent = "Explorar destinos";
 
         }
@@ -509,7 +538,9 @@ function mostrarViagensPlanejadas(plano) {
         /* MONTAR CARTÃO */
 
         conteudo.appendChild(titulo);
+
         conteudo.appendChild(origem);
+
         conteudo.appendChild(datas);
 
         if (viajantes.textContent) {
@@ -521,9 +552,11 @@ function mostrarViagensPlanejadas(plano) {
         }
 
         conteudo.appendChild(orcamento);
+
         conteudo.appendChild(botao);
 
         card.appendChild(imagem);
+
         card.appendChild(conteudo);
 
         container.appendChild(card);
@@ -551,6 +584,7 @@ window.addEventListener("pageshow", function () {
     const plano = obterPlanoViagem();
 
     atualizarIndicadoresPlano(plano);
+
     mostrarViagensPlanejadas(plano);
 
 });
@@ -565,5 +599,4 @@ function sair() {
     window.location.href = "login.html";
 
 }
-
 

@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -11,70 +10,28 @@
     <title>TripInsight | Planeje sua próxima viagem</title>
 
     <link rel="stylesheet" href="../CSS/style.css">
+    <link rel="stylesheet" href="../CSS/header.css">
+
 </head>
 
 <body>
 
-    <!-- CABEÇALHO -->
-    <header class="header">
+    <!-- CABEÇALHO PADRONIZADO -->
 
-        <a href="dashboard.html" class="logo">
-            <span class="logo-icon">✈</span>
-            <h1>TripInsight</h1>
-        </a>
-
-        <nav class="nav" id="menuNavegacao">
-
-            <!-- MENU PARA USUÁRIO LOGADO -->
-            <div id="menuUsuario" style="display: none;">
-
-                <a href="index.html" class="ativo">Início</a>
-                <a href="dashboard.html">Dashboard</a>
-                <a href="destinos.html">Destinos</a>
-                <a href="experiencias.html">Experiências</a>
-                <a href="dicas.html">Dicas</a>
-
-            </div>
-
-        </nav>
-
-        <div class="area-usuario" id="areaUsuario">
-
-            <a href="login.html" class="botao-entrar" id="botaoEntrar">
-                Entrar
-            </a>
-
-            <a href="perfil.html"
-               class="botao-perfil"
-               id="botaoPerfil"
-               aria-label="Acessar meu perfil"
-               title="Meu perfil"
-               style="display: none;">
-
-                <img
-                    src=""
-                    alt="Foto de perfil"
-                    id="fotoCabecalho"
-                    style="display: none;"
-                >
-
-                <span id="inicialCabecalho"></span>
-
-            </a>
-
-        </div>
-
-    </header>
+    <div id="headerTripInsight"></div>
 
 
     <main>
 
         <!-- BANNER PRINCIPAL -->
+
         <section class="hero">
 
             <div class="hero-conteudo">
 
-                <span class="hero-etiqueta">SUA PRÓXIMA VIAGEM COMEÇA AQUI</span>
+                <span class="hero-etiqueta">
+                    SUA PRÓXIMA VIAGEM COMEÇA AQUI
+                </span>
 
                 <h2>
                     Viaje mais.
@@ -87,9 +44,13 @@
                     antes de fazer as malas.
                 </p>
 
-                <a href="destinos.html" class="botao-principal" id="botaoExplorar">
+                <a href="destinos.html"
+                   class="botao-principal"
+                   id="botaoExplorar">
+
                     Explorar destinos
                     <span>→</span>
+
                 </a>
 
             </div>
@@ -98,14 +59,26 @@
 
 
         <!-- PESQUISA -->
+
         <section class="pesquisa">
 
             <div class="pesquisa-conteudo">
 
                 <div class="pesquisa-texto">
-                    <span class="subtitulo">ENCONTRE SEU PRÓXIMO DESTINO</span>
-                    <h2>Para onde você quer viajar?</h2>
-                    <p>Pesquise um destino e descubra experiências compartilhadas por outros viajantes.</p>
+
+                    <span class="subtitulo">
+                        ENCONTRE SEU PRÓXIMO DESTINO
+                    </span>
+
+                    <h2>
+                        Para onde você quer viajar?
+                    </h2>
+
+                    <p>
+                        Pesquise um destino e descubra experiências
+                        compartilhadas por outros viajantes.
+                    </p>
+
                 </div>
 
                 <form class="pesquisa-form" id="pesquisaForm">
@@ -119,11 +92,15 @@
                         aria-label="Pesquisar destino"
                     >
 
-                    <button type="submit">Pesquisar</button>
+                    <button type="submit">
+                        Pesquisar
+                    </button>
 
                 </form>
 
-                <p id="mensagemPesquisa" class="mensagem-pesquisa"></p>
+                <p id="mensagemPesquisa"
+                   class="mensagem-pesquisa">
+                </p>
 
             </div>
 
@@ -131,19 +108,35 @@
 
 
         <!-- DESTINOS EM DESTAQUE -->
+
         <section class="experiencias" id="experiencias">
 
             <div class="secao-cabecalho">
 
                 <div>
-                    <span class="subtitulo">INSPIRE-SE PARA VIAJAR</span>
-                    <h2>Destinos em destaque</h2>
-                    <p>Conheça alguns lugares que podem fazer parte da sua próxima viagem.</p>
+
+                    <span class="subtitulo">
+                        INSPIRE-SE PARA VIAJAR
+                    </span>
+
+                    <h2>
+                        Destinos em destaque
+                    </h2>
+
+                    <p>
+                        Conheça alguns lugares que podem fazer
+                        parte da sua próxima viagem.
+                    </p>
+
                 </div>
 
-                <a href="destinos.html" class="link-ver-mais" id="linkVerMais">
+                <a href="destinos.html"
+                   class="link-ver-mais"
+                   id="linkVerMais">
+
                     Ver destinos
                     <span>→</span>
+
                 </a>
 
             </div>
@@ -151,7 +144,10 @@
 
             <div class="cards">
 
-                <article class="card" data-destino="gramado rio grande do sul">
+                <!-- GRAMADO -->
+
+                <article class="card"
+                         data-destino="gramado rio grande do sul">
 
                     <img
                         src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=85"
@@ -161,7 +157,9 @@
 
                     <div class="card-conteudo">
 
-                        <span class="card-local">RIO GRANDE DO SUL</span>
+                        <span class="card-local">
+                            RIO GRANDE DO SUL
+                        </span>
 
                         <h3>Gramado</h3>
 
@@ -179,7 +177,10 @@
                 </article>
 
 
-                <article class="card" data-destino="porto de galinhas pernambuco">
+                <!-- PORTO DE GALINHAS -->
+
+                <article class="card"
+                         data-destino="porto de galinhas pernambuco">
 
                     <img
                         src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=85"
@@ -189,7 +190,9 @@
 
                     <div class="card-conteudo">
 
-                        <span class="card-local">PERNAMBUCO</span>
+                        <span class="card-local">
+                            PERNAMBUCO
+                        </span>
 
                         <h3>Porto de Galinhas</h3>
 
@@ -207,7 +210,10 @@
                 </article>
 
 
-                <article class="card" data-destino="salvador bahia">
+                <!-- SALVADOR -->
+
+                <article class="card"
+                         data-destino="salvador bahia">
 
                     <img
                         src="https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=800&q=85"
@@ -217,7 +223,9 @@
 
                     <div class="card-conteudo">
 
-                        <span class="card-local">BAHIA</span>
+                        <span class="card-local">
+                            BAHIA
+                        </span>
 
                         <h3>Salvador</h3>
 
@@ -244,20 +252,27 @@
 
 
         <!-- SOBRE O TRIPINSIGHT -->
+
         <section class="sobre">
 
             <div class="sobre-imagem">
+
                 <img
                     src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=85"
                     alt="Viajante observando uma paisagem durante uma viagem"
                 >
+
             </div>
 
             <div class="sobre-conteudo">
 
-                <span class="subtitulo">MAIS INFORMAÇÃO, MELHORES ESCOLHAS</span>
+                <span class="subtitulo">
+                    MAIS INFORMAÇÃO, MELHORES ESCOLHAS
+                </span>
 
-                <h2>Planejar uma viagem pode ser mais simples.</h2>
+                <h2>
+                    Planejar uma viagem pode ser mais simples.
+                </h2>
 
                 <p>
                     No TripInsight, você encontra relatos e informações
@@ -270,9 +285,13 @@
                     com mais informação e confiança.
                 </p>
 
-                <a href="cadastro.html" class="botao-principal" id="botaoCadastro">
+                <a href="cadastro.html"
+                   class="botao-principal"
+                   id="botaoCadastro">
+
                     Faça parte do TripInsight
                     <span>→</span>
+
                 </a>
 
             </div>
@@ -281,19 +300,35 @@
 
 
         <!-- DICAS -->
+
         <section class="dicas" id="dicas">
 
             <div class="secao-cabecalho">
 
                 <div>
-                    <span class="subtitulo">VIAJE COM PLANEJAMENTO</span>
-                    <h2>Dicas para sua viagem</h2>
-                    <p>Pequenos cuidados podem ajudar na organização da sua próxima aventura.</p>
+
+                    <span class="subtitulo">
+                        VIAJE COM PLANEJAMENTO
+                    </span>
+
+                    <h2>
+                        Dicas para sua viagem
+                    </h2>
+
+                    <p>
+                        Pequenos cuidados podem ajudar na organização
+                        da sua próxima aventura.
+                    </p>
+
                 </div>
 
-                <a href="dicas.html" class="link-ver-mais" id="linkDicas">
+                <a href="dicas.html"
+                   class="link-ver-mais"
+                   id="linkDicas">
+
                     Ver todas as dicas
                     <span>→</span>
+
                 </a>
 
             </div>
@@ -302,30 +337,44 @@
             <div class="dicas-cards">
 
                 <article class="dica-card">
+
                     <div class="dica-numero">01</div>
+
                     <h3>Organize seu orçamento</h3>
+
                     <p>
                         Defina quanto pretende gastar e acompanhe
                         seus gastos durante o planejamento.
                     </p>
+
                 </article>
 
+
                 <article class="dica-card">
+
                     <div class="dica-numero">02</div>
+
                     <h3>Pesquise antes de reservar</h3>
+
                     <p>
                         Compare opções de transporte e hospedagem
                         antes de tomar uma decisão.
                     </p>
+
                 </article>
 
+
                 <article class="dica-card">
+
                     <div class="dica-numero">03</div>
+
                     <h3>Consulte experiências reais</h3>
+
                     <p>
                         Conheça relatos de outros viajantes e
                         considere diferentes perspectivas.
                     </p>
+
                 </article>
 
             </div>
@@ -334,9 +383,12 @@
 
 
         <!-- CHAMADA FINAL -->
+
         <section class="chamada-final" id="chamadaFinal">
 
-            <h2>Sua próxima história começa com um planejamento.</h2>
+            <h2>
+                Sua próxima história começa com um planejamento.
+            </h2>
 
             <p>
                 Descubra novos destinos e compartilhe suas experiências
@@ -344,7 +396,9 @@
             </p>
 
             <a href="cadastro.html" class="botao-chamada">
+
                 Criar minha conta
+
             </a>
 
         </section>
@@ -353,172 +407,239 @@
 
 
     <!-- RODAPÉ -->
+
     <footer class="footer">
 
         <div class="footer-conteudo">
 
             <div class="footer-logo">
+
                 <h2>TripInsight</h2>
-                <p>Mais informação para viagens melhores.</p>
+
+                <p>
+                    Mais informação para viagens melhores.
+                </p>
+
             </div>
 
         </div>
 
         <div class="footer-final">
-            <p>© 2026 TripInsight. Todos os direitos reservados.</p>
+
+            <p>
+                © 2026 TripInsight. Todos os direitos reservados.
+            </p>
+
         </div>
 
     </footer>
 
 
+    <!-- CABEÇALHO COMPARTILHADO -->
+
+    <script src="../JS/header.js"></script>
+
+
     <!-- PESQUISA DOS DESTINOS EM DESTAQUE -->
+
     <script>
-        const formularioPesquisa = document.getElementById("pesquisaForm");
-        const campoPesquisa = document.getElementById("campoPesquisa");
-        const mensagemPesquisa = document.getElementById("mensagemPesquisa");
-        const cards = document.querySelectorAll(".card[data-destino]");
-        const semResultados = document.getElementById("semResultados");
 
-        formularioPesquisa.addEventListener("submit", function(event) {
-            event.preventDefault();
+        const formularioPesquisa =
+            document.getElementById("pesquisaForm");
 
-            const pesquisa = campoPesquisa.value
-                .trim()
-                .toLowerCase();
+        const campoPesquisa =
+            document.getElementById("campoPesquisa");
 
-            if (!pesquisa) {
-                mensagemPesquisa.textContent = "Digite o nome de um destino.";
-                return;
-            }
+        const mensagemPesquisa =
+            document.getElementById("mensagemPesquisa");
 
-            let encontrados = 0;
+        const cards =
+            document.querySelectorAll(".card[data-destino]");
 
-            cards.forEach(function(card) {
-                const destino = card.dataset.destino.toLowerCase();
+        const semResultados =
+            document.getElementById("semResultados");
 
-                if (destino.includes(pesquisa)) {
-                    card.style.display = "block";
-                    encontrados++;
-                } else {
-                    card.style.display = "none";
+
+        formularioPesquisa.addEventListener(
+            "submit",
+            function (event) {
+
+                event.preventDefault();
+
+                const pesquisa = campoPesquisa.value
+                    .trim()
+                    .toLowerCase();
+
+                if (!pesquisa) {
+
+                    mensagemPesquisa.textContent =
+                        "Digite o nome de um destino.";
+
+                    return;
+
                 }
-            });
 
-            mensagemPesquisa.textContent = encontrados
-                ? encontrados + (encontrados === 1
-                    ? " destino encontrado."
-                    : " destinos encontrados.")
-                : "Não encontramos esse destino entre os destaques.";
+                let encontrados = 0;
 
-            semResultados.style.display = encontrados === 0
-                ? "block"
-                : "none";
+                cards.forEach(function (card) {
 
-            document.getElementById("experiencias").scrollIntoView({
-                behavior: "smooth"
-            });
-        });
+                    const destino =
+                        card.dataset.destino.toLowerCase();
 
-        campoPesquisa.addEventListener("input", function() {
-            if (!campoPesquisa.value.trim()) {
-                cards.forEach(function(card) {
-                    card.style.display = "block";
+                    if (destino.includes(pesquisa)) {
+
+                        card.style.display = "block";
+
+                        encontrados++;
+
+                    } else {
+
+                        card.style.display = "none";
+
+                    }
+
                 });
 
-                mensagemPesquisa.textContent = "";
-                semResultados.style.display = "none";
+                mensagemPesquisa.textContent = encontrados
+                    ? encontrados + (
+                        encontrados === 1
+                            ? " destino encontrado."
+                            : " destinos encontrados."
+                    )
+                    : "Não encontramos esse destino entre os destaques.";
+
+                semResultados.style.display =
+                    encontrados === 0
+                        ? "block"
+                        : "none";
+
+                document
+                    .getElementById("experiencias")
+                    .scrollIntoView({
+                        behavior: "smooth"
+                    });
+
             }
-        });
-    </script>
-
-
-    <!-- CONTROLE DO MENU E DA ÁREA DO USUÁRIO -->
-    <script>
-        let usuarioLogado = null;
-
-        try {
-            usuarioLogado = JSON.parse(
-                localStorage.getItem("usuario")
-            );
-        } catch (erro) {
-            localStorage.removeItem("usuario");
-        }
-
-        const botaoEntrar = document.getElementById("botaoEntrar");
-        const botaoPerfil = document.getElementById("botaoPerfil");
-        const fotoCabecalho = document.getElementById("fotoCabecalho");
-        const inicialCabecalho = document.getElementById("inicialCabecalho");
-        const menuUsuario = document.getElementById("menuUsuario");
-
-        const botaoExplorar = document.getElementById("botaoExplorar");
-        const linkVerMais = document.getElementById("linkVerMais");
-        const botaoCadastro = document.getElementById("botaoCadastro");
-        const chamadaFinal = document.getElementById("chamadaFinal");
-
-        const usuarioEstaLogado = Boolean(
-            usuarioLogado &&
-            usuarioLogado.id
         );
 
 
-        if (usuarioEstaLogado) {
+        campoPesquisa.addEventListener(
+            "input",
+            function () {
 
-            // MENU PARA USUÁRIO LOGADO
+                if (!campoPesquisa.value.trim()) {
 
-            menuUsuario.style.display = "flex";
+                    cards.forEach(function (card) {
 
-            botaoEntrar.style.display = "none";
-            botaoPerfil.style.display = "flex";
+                        card.style.display = "block";
 
-            // Mantém os destinos disponíveis para o usuário logado.
-            botaoExplorar.href = "destinos.html";
-            botaoExplorar.innerHTML = 'Explorar destinos <span>→</span>';
+                    });
 
-            linkVerMais.href = "destinos.html";
-            linkVerMais.innerHTML = 'Ver destinos <span>→</span>';
+                    mensagemPesquisa.textContent = "";
 
-            // Esconde chamadas de cadastro para quem já possui conta.
-            botaoCadastro.style.display = "none";
-            chamadaFinal.style.display = "none";
+                    semResultados.style.display = "none";
 
-            inicialCabecalho.textContent =
-                usuarioLogado.nome?.charAt(0).toUpperCase() || "U";
+                }
 
-            if (usuarioLogado.foto_perfil) {
+            }
+        );
 
-                fotoCabecalho.src =
-                    "http://127.0.0.1:8000/" + usuarioLogado.foto_perfil;
+    </script>
 
-                fotoCabecalho.style.display = "block";
-                inicialCabecalho.style.display = "none";
 
-            } else {
+    <!-- CONTROLE DO CONTEÚDO PARA USUÁRIOS E VISITANTES -->
 
-                fotoCabecalho.style.display = "none";
-                inicialCabecalho.style.display = "flex";
+    <script>
+
+        function atualizarConteudoInicio() {
+
+            let usuarioLogado = null;
+
+            try {
+
+                usuarioLogado = JSON.parse(
+                    localStorage.getItem("usuario")
+                );
+
+            } catch (erro) {
+
+                console.error(
+                    "Erro ao identificar usuário:",
+                    erro
+                );
 
             }
 
-        } else {
 
-            // MENU PARA VISITANTES
+            const usuarioEstaLogado = Boolean(
+                usuarioLogado &&
+                usuarioLogado.id
+            );
 
-            menuUsuario.style.display = "none";
 
-            botaoEntrar.style.display = "inline-block";
-            botaoPerfil.style.display = "none";
+            const botaoCadastro =
+                document.getElementById("botaoCadastro");
 
-            botaoExplorar.href = "destinos.html";
-            botaoExplorar.innerHTML = 'Explorar destinos <span>→</span>';
+            const chamadaFinal =
+                document.getElementById("chamadaFinal");
 
-            linkVerMais.href = "destinos.html";
-            linkVerMais.innerHTML = 'Ver destinos <span>→</span>';
 
-            botaoCadastro.style.display = "inline-flex";
-            chamadaFinal.style.display = "block";
+            if (usuarioEstaLogado) {
+
+                // Esconde as chamadas de cadastro
+                // para usuários que já possuem conta.
+
+                botaoCadastro.style.display = "none";
+
+                chamadaFinal.style.display = "none";
+
+            } else {
+
+                // Exibe as chamadas de cadastro
+                // para visitantes do site.
+
+                botaoCadastro.style.display = "inline-flex";
+
+                chamadaFinal.style.display = "block";
+
+            }
 
         }
+
+
+        /* INICIALIZAR CONTEÚDO */
+
+        atualizarConteudoInicio();
+
+
+        /* ATUALIZAR AO RETORNAR À PÁGINA */
+
+        window.addEventListener(
+            "pageshow",
+            atualizarConteudoInicio
+        );
+
+
+        /* ATUALIZAR QUANDO O LOGIN MUDAR EM OUTRA ABA */
+
+        window.addEventListener(
+            "storage",
+            function (evento) {
+
+                if (
+                    evento.key === "usuario" ||
+                    evento.key === null
+                ) {
+
+                    atualizarConteudoInicio();
+
+                }
+
+            }
+        );
+
     </script>
 
 </body>
+
 </html>

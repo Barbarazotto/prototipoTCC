@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -9,65 +10,15 @@
     <title>Dashboard | TripInsight</title>
 
     <link rel="stylesheet" href="../CSS/dashboard.css">
+    <link rel="stylesheet" href="../CSS/header.css">
+
 </head>
 
 <body>
 
-    <!-- CABEÇALHO -->
+    <!-- CABEÇALHO PADRONIZADO -->
 
-    <header class="header">
-
-        <a href="dashboard.html" class="logo">
-            <span class="logo-icon">✈</span>
-            <h1>TripInsight</h1>
-        </a>
-
-        <nav class="nav" id="menuNavegacao">
-
-            <a href="index.html">
-                Início
-            </a>
-
-            <a href="dashboard.html" class="ativo">
-                Dashboard
-            </a>
-
-            <a href="destinos.html">
-                Destinos
-            </a>
-
-            <a href="experiencias.html">
-                Experiências
-            </a>
-
-            <a href="dicas.html">
-                Dicas
-            </a>
-
-        </nav>
-
-        <div class="area-usuario">
-
-            <a href="perfil.html"
-               class="botao-perfil"
-               aria-label="Acessar meu perfil"
-               title="Meu perfil">
-
-                <img
-                    id="fotoUsuario"
-                    src=""
-                    alt="Foto de perfil"
-                    style="display: none;">
-
-                <span id="inicialUsuario">
-                    B
-                </span>
-
-            </a>
-
-        </div>
-
-    </header>
+    <div id="headerTripInsight"></div>
 
 
     <!-- CONTEÚDO PRINCIPAL -->
@@ -398,6 +349,9 @@
     </main>
 
 
+    <!-- JAVASCRIPT -->
+
+    <script src="../JS/header.js"></script>
     <script src="../JS/dashboard.js"></script>
 
 </body>

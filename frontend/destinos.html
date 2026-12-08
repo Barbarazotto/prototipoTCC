@@ -10,64 +10,15 @@
     <title>Destinos | TripInsight</title>
 
     <link rel="stylesheet" href="../CSS/destinos.css">
+    <link rel="stylesheet" href="../CSS/header.css">
+
 </head>
 
 <body>
 
-    <!-- CABEÇALHO -->
+    <!-- CABEÇALHO PADRONIZADO -->
 
-    <header class="header">
-
-        <a href="index.html" class="logo" id="logoTripInsight">
-            <span class="logo-icon">✈</span>
-            <h1>TripInsight</h1>
-        </a>
-
-        <!-- MENU DO USUÁRIO LOGADO -->
-
-        <nav class="nav">
-
-            <div id="menuUsuario" style="display: none;">
-
-                <a href="index.html">Início</a>
-                <a href="dashboard.html">Dashboard</a>
-                <a href="destinos.html" class="ativo">Destinos</a>
-                <a href="experiencias.html">Experiências</a>
-                <a href="dicas.html">Dicas</a>
-
-            </div>
-
-        </nav>
-
-        <!-- ÁREA DO USUÁRIO -->
-
-        <div class="area-usuario">
-
-            <a href="login.html" class="botao-entrar" id="botaoEntrar">
-                Entrar
-            </a>
-
-            <a href="perfil.html"
-               class="botao-perfil"
-               id="botaoPerfil"
-               aria-label="Acessar meu perfil"
-               title="Meu perfil"
-               style="display: none;">
-
-                <img
-                    src=""
-                    alt="Foto de perfil"
-                    id="fotoCabecalho"
-                    style="display: none;"
-                >
-
-                <span id="inicialCabecalho"></span>
-
-            </a>
-
-        </div>
-
-    </header>
+    <div id="headerTripInsight"></div>
 
 
     <!-- VOLTAR: VISÍVEL APENAS PARA VISITANTES -->
@@ -87,7 +38,9 @@
 
         <section class="topo">
 
-            <span class="subtitulo">DESCUBRA NOVOS LUGARES</span>
+            <span class="subtitulo">
+                DESCUBRA NOVOS LUGARES
+            </span>
 
             <h2>Explore destinos pelo Brasil</h2>
 
@@ -142,7 +95,9 @@
 
                 <div class="conteudo-card">
 
-                    <span class="local-destino">RIO GRANDE DO SUL</span>
+                    <span class="local-destino">
+                        RIO GRANDE DO SUL
+                    </span>
 
                     <h3>Gramado</h3>
 
@@ -177,7 +132,9 @@
 
                 <div class="conteudo-card">
 
-                    <span class="local-destino">PERNAMBUCO</span>
+                    <span class="local-destino">
+                        PERNAMBUCO
+                    </span>
 
                     <h3>Porto de Galinhas</h3>
 
@@ -212,7 +169,9 @@
 
                 <div class="conteudo-card">
 
-                    <span class="local-destino">BAHIA</span>
+                    <span class="local-destino">
+                        BAHIA
+                    </span>
 
                     <h3>Salvador</h3>
 
@@ -247,7 +206,9 @@
 
                 <div class="conteudo-card">
 
-                    <span class="local-destino">RIO DE JANEIRO</span>
+                    <span class="local-destino">
+                        RIO DE JANEIRO
+                    </span>
 
                     <h3>Rio de Janeiro</h3>
 
@@ -282,7 +243,9 @@
 
                 <div class="conteudo-card">
 
-                    <span class="local-destino">PARANÁ</span>
+                    <span class="local-destino">
+                        PARANÁ
+                    </span>
 
                     <h3>Foz do Iguaçu</h3>
 
@@ -317,7 +280,9 @@
 
                 <div class="conteudo-card">
 
-                    <span class="local-destino">ALAGOAS</span>
+                    <span class="local-destino">
+                        ALAGOAS
+                    </span>
 
                     <h3>Maragogi</h3>
 
@@ -352,7 +317,9 @@
 
                 <div class="conteudo-card">
 
-                    <span class="local-destino">MARANHÃO</span>
+                    <span class="local-destino">
+                        MARANHÃO
+                    </span>
 
                     <h3>Lençóis Maranhenses</h3>
 
@@ -387,7 +354,9 @@
 
                 <div class="conteudo-card">
 
-                    <span class="local-destino">MATO GROSSO DO SUL</span>
+                    <span class="local-destino">
+                        MATO GROSSO DO SUL
+                    </span>
 
                     <h3>Bonito</h3>
 
@@ -422,7 +391,9 @@
 
                 <div class="conteudo-card">
 
-                    <span class="local-destino">SÃO PAULO</span>
+                    <span class="local-destino">
+                        SÃO PAULO
+                    </span>
 
                     <h3>Campos do Jordão</h3>
 
@@ -452,98 +423,92 @@
     </main>
 
 
-    <!-- CONTROLE DO MENU E DA ÁREA DO USUÁRIO -->
+    <!-- CABEÇALHO COMPARTILHADO -->
+
+    <script src="../JS/header.js"></script>
+
+
+    <!-- CONTROLE DO CONTEÚDO PARA VISITANTES -->
 
     <script>
 
-        let usuarioLogado = null;
+        function atualizarConteudoDestinos() {
 
-        try {
+            let usuarioLogado = null;
 
-            usuarioLogado = JSON.parse(
-                localStorage.getItem("usuario")
-            );
+            try {
 
-        } catch (erro) {
+                usuarioLogado = JSON.parse(
+                    localStorage.getItem("usuario")
+                );
 
-            localStorage.removeItem("usuario");
+            } catch (erro) {
 
-        }
-
-        const estaLogadoNaPagina = Boolean(
-            usuarioLogado &&
-            usuarioLogado.id
-        );
-
-        const logoTripInsight =
-            document.getElementById("logoTripInsight");
-
-        const menuUsuario =
-            document.getElementById("menuUsuario");
-
-        const voltarContainer =
-            document.getElementById("voltarContainer");
-
-        const botaoEntrar =
-            document.getElementById("botaoEntrar");
-
-        const botaoPerfil =
-            document.getElementById("botaoPerfil");
-
-        const fotoCabecalho =
-            document.getElementById("fotoCabecalho");
-
-        const inicialCabecalho =
-            document.getElementById("inicialCabecalho");
-
-
-        if (estaLogadoNaPagina) {
-
-            // MENU PARA USUÁRIO LOGADO
-
-            logoTripInsight.href = "dashboard.html";
-
-            menuUsuario.style.display = "flex";
-
-            voltarContainer.style.display = "none";
-
-            botaoEntrar.style.display = "none";
-
-            botaoPerfil.style.display = "flex";
-
-            inicialCabecalho.textContent =
-                usuarioLogado.nome?.charAt(0).toUpperCase() || "U";
-
-            if (usuarioLogado.foto_perfil) {
-
-                fotoCabecalho.src =
-                    "http://127.0.0.1:8000/" + usuarioLogado.foto_perfil;
-
-                fotoCabecalho.style.display = "block";
-                inicialCabecalho.style.display = "none";
-
-            } else {
-
-                fotoCabecalho.style.display = "none";
-                inicialCabecalho.style.display = "flex";
+                console.error(
+                    "Erro ao identificar usuário:",
+                    erro
+                );
 
             }
 
-        } else {
 
-            // MENU PARA VISITANTES
+            const estaLogadoNaPagina = Boolean(
+                usuarioLogado &&
+                usuarioLogado.id
+            );
 
-            logoTripInsight.href = "index.html";
 
-            menuUsuario.style.display = "none";
+            const voltarContainer =
+                document.getElementById("voltarContainer");
 
-            voltarContainer.style.display = "block";
 
-            botaoEntrar.style.display = "inline-flex";
+            if (estaLogadoNaPagina) {
 
-            botaoPerfil.style.display = "none";
+                // Esconde o botão voltar para usuários logados.
+
+                voltarContainer.style.display = "none";
+
+            } else {
+
+                // Exibe o botão voltar para visitantes.
+
+                voltarContainer.style.display = "block";
+
+            }
 
         }
+
+
+        /* INICIALIZAR CONTEÚDO */
+
+        atualizarConteudoDestinos();
+
+
+        /* ATUALIZAR AO RETORNAR À PÁGINA */
+
+        window.addEventListener(
+            "pageshow",
+            atualizarConteudoDestinos
+        );
+
+
+        /* ATUALIZAR QUANDO A SESSÃO MUDAR EM OUTRA ABA */
+
+        window.addEventListener(
+            "storage",
+            function (evento) {
+
+                if (
+                    evento.key === "usuario" ||
+                    evento.key === null
+                ) {
+
+                    atualizarConteudoDestinos();
+
+                }
+
+            }
+        );
 
     </script>
 

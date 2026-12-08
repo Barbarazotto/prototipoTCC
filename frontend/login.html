@@ -8,7 +8,7 @@
 
     <title>Login | TripInsight</title>
 
-    <link rel="stylesheet" href="../css/login.css">
+    <link rel="stylesheet" href="../CSS/login.css">
 </head>
 
 <body>
@@ -36,6 +36,7 @@
                 type="email"
                 id="email"
                 placeholder="seu@email.com"
+                autocomplete="email"
                 required
             >
 
@@ -49,6 +50,7 @@
                     type="password"
                     id="senha"
                     placeholder="Digite sua senha"
+                    autocomplete="current-password"
                     required
                 >
 
@@ -68,9 +70,11 @@
             </div>
 
             <div class="recuperar-senha">
-                <a href="redefinir-senha.html">
+
+                <a href="recuperar-senha.html">
                     Esqueceu sua senha?
                 </a>
+
             </div>
 
             <button
@@ -97,8 +101,9 @@
 
     </div>
 
-    <script src="../js/login.js"></script>
+    <script src="../JS/login.js"></script>
 
 </body>
 
 </html>
+

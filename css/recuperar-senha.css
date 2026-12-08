@@ -1,0 +1,306 @@
+
+/* =========================================================
+   TRIPINSIGHT | RECUPERAR SENHA
+========================================================= */
+
+
+/* CONFIGURAÇÕES GERAIS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    padding: 24px;
+    background: #f3f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* CONTAINER PRINCIPAL */
+
+.login-container {
+    width: 100%;
+    max-width: 460px;
+    background: #ffffff;
+    padding: 40px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+
+/* LOGO */
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    color: #2563eb;
+}
+
+.logo span {
+    font-size: 25px;
+}
+
+.logo h1 {
+    font-size: 25px;
+    font-weight: 700;
+}
+
+
+/* TÍTULO */
+
+.login-container h2 {
+    font-size: 27px;
+    font-weight: 700;
+    color: #111827;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.subtitulo {
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.7;
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+
+/* FORMULÁRIO */
+
+#recuperarForm {
+    display: flex;
+    flex-direction: column;
+}
+
+#recuperarForm label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #253047;
+    margin-bottom: 8px;
+}
+
+
+/* CAMPO DE E-MAIL */
+
+#recuperarForm input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #ffffff;
+    font-size: 14px;
+    color: #253047;
+    outline: none;
+    transition: 0.3s;
+}
+
+#recuperarForm input::placeholder {
+    color: #9ca3af;
+}
+
+#recuperarForm input:hover {
+    border-color: #93b4f5;
+}
+
+#recuperarForm input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+
+/* BOTÃO DE RECUPERAÇÃO */
+
+.botao-login {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 24px;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.botao-login:hover:not(:disabled) {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.botao-login:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.botao-login:disabled {
+    background: #93b4f5;
+    cursor: not-allowed;
+}
+
+
+/* MENSAGENS DO FORMULÁRIO */
+
+#mensagem {
+    margin-top: 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#mensagem:empty {
+    display: none;
+}
+
+#mensagem.sucesso {
+    padding: 12px;
+    border: 1px solid #bbf7d0;
+    border-radius: 7px;
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+#mensagem.erro {
+    padding: 12px;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+#mensagem.carregando {
+    color: #2563eb;
+}
+
+
+/* INFORMAÇÕES SOBRE A RECUPERAÇÃO */
+
+.informacao-recuperacao {
+    margin-top: 24px;
+    padding: 16px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+}
+
+.informacao-recuperacao p {
+    position: relative;
+    padding-left: 14px;
+    color: #536078;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.informacao-recuperacao p::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 5px;
+    height: 5px;
+    background: #2563eb;
+    border-radius: 50%;
+}
+
+.informacao-recuperacao p + p {
+    margin-top: 10px;
+}
+
+
+/* VOLTAR AO LOGIN */
+
+.cadastro-texto {
+    margin-top: 26px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #6b7280;
+}
+
+.cadastro-texto a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.cadastro-texto a:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+
+/* ACESSIBILIDADE */
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 4px;
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 16px;
+    }
+
+    .login-container {
+        padding: 30px 24px;
+        border-radius: 12px;
+    }
+
+    .logo h1 {
+        font-size: 23px;
+    }
+
+    .login-container h2 {
+        font-size: 24px;
+    }
+
+    .subtitulo {
+        font-size: 13px;
+    }
+
+    #recuperarForm input {
+        font-size: 13px;
+    }
+
+    .botao-login {
+        font-size: 13px;
+    }
+
+    .informacao-recuperacao {
+        padding: 14px;
+    }
+
+}
+
+
+/* REDUZIR ANIMAÇÕES */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+}

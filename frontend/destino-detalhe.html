@@ -10,76 +10,63 @@
     <title>Detalhes do destino | TripInsight</title>
 
     <link rel="stylesheet" href="../CSS/destino-detalhe.css">
+    <link rel="stylesheet" href="../CSS/header.css">
+
 </head>
 
 <body>
 
-    <!-- CABEÇALHO -->
-    <header class="header">
+    <!-- CABEÇALHO PADRONIZADO -->
 
-        <a href="dashboard.html" class="logo">
-            <span class="logo-icon">✈</span>
-            <h1>TripInsight</h1>
-        </a>
-
-        <nav class="nav" id="menuUsuario">
-            <a href="index.html">Início</a>
-            <a href="dashboard.html">Dashboard</a>
-            <a href="destinos.html" class="ativo">Destinos</a>
-            <a href="experiencias.html">Experiências</a>
-            <a href="dicas.html">Dicas</a>
-        </nav>
-
-        <div class="area-usuario">
-            <a href="perfil.html" class="botao-perfil"
-               id="botaoPerfil"
-               aria-label="Acessar meu perfil"
-               title="Meu perfil">
-
-                <img src="" alt="Foto de perfil"
-                     id="fotoUsuario"
-                     style="display: none;">
-
-                <span id="inicialUsuario">U</span>
-            </a>
-        </div>
-
-    </header>
+    <div id="headerTripInsight"></div>
 
 
     <main>
 
         <!-- VOLTAR PARA DESTINOS -->
+
         <div class="voltar-container">
+
             <a href="destinos.html" class="botao-voltar">
                 ← Voltar para destinos
             </a>
+
         </div>
 
 
         <!-- APRESENTAÇÃO DO DESTINO -->
+
         <section class="destino-hero">
 
-            <img id="imagemDestino"
-                 src=""
-                 alt=""
-                 class="imagem-principal">
+            <img
+                id="imagemDestino"
+                src=""
+                alt=""
+                class="imagem-principal"
+            >
 
             <div class="hero-overlay"></div>
 
             <div class="hero-conteudo">
 
-                <span id="estadoDestino" class="estado-destino"></span>
+                <span
+                    id="estadoDestino"
+                    class="estado-destino">
+                </span>
 
-                <h2 id="nomeDestino">Carregando destino...</h2>
+                <h2 id="nomeDestino">
+                    Carregando destino...
+                </h2>
 
                 <p id="resumoDestino"></p>
 
                 <div class="hero-acoes">
 
-                    <button type="button"
-                            class="botao-plano"
-                            id="btnAdicionarPlano">
+                    <button
+                        type="button"
+                        class="botao-plano"
+                        id="btnAdicionarPlano"
+                    >
                         + Adicionar ao Plano de viagem
                     </button>
 
@@ -91,12 +78,17 @@
 
 
         <!-- CONTEÚDO PRINCIPAL -->
+
         <section class="conteudo-destino">
 
+
             <!-- SOBRE O DESTINO -->
+
             <section class="informacoes-principais">
 
-                <span class="subtitulo">CONHEÇA O DESTINO</span>
+                <span class="subtitulo">
+                    CONHEÇA O DESTINO
+                </span>
 
                 <h2>Sobre o lugar</h2>
 
@@ -106,59 +98,93 @@
 
 
             <!-- PONTOS TURÍSTICOS -->
+
             <section class="secao-detalhes">
 
                 <div class="titulo-secao">
-                    <span class="subtitulo">LUGARES PARA CONHECER</span>
+
+                    <span class="subtitulo">
+                        LUGARES PARA CONHECER
+                    </span>
+
                     <h2>Principais pontos turísticos</h2>
+
                 </div>
 
-                <div class="lista-informacoes" id="pontosTuristicos"></div>
+                <div
+                    class="lista-informacoes"
+                    id="pontosTuristicos">
+                </div>
 
             </section>
 
 
             <!-- ATIVIDADES -->
+
             <section class="secao-detalhes">
 
                 <div class="titulo-secao">
-                    <span class="subtitulo">APROVEITE A VIAGEM</span>
+
+                    <span class="subtitulo">
+                        APROVEITE A VIAGEM
+                    </span>
+
                     <h2>O que fazer</h2>
+
                 </div>
 
-                <div class="lista-informacoes" id="atividadesDestino"></div>
+                <div
+                    class="lista-informacoes"
+                    id="atividadesDestino">
+                </div>
 
             </section>
 
 
             <!-- MELHOR ÉPOCA -->
+
             <section class="secao-detalhes">
 
                 <div class="titulo-secao">
-                    <span class="subtitulo">ESCOLHA QUANDO VIAJAR</span>
+
+                    <span class="subtitulo">
+                        ESCOLHA QUANDO VIAJAR
+                    </span>
+
                     <h2>Melhor época para visitar</h2>
+
                 </div>
 
                 <div class="bloco-informacao destaque-informacao">
+
                     <p id="melhorEpoca"></p>
+
                 </div>
 
             </section>
 
 
             <!-- TRANSPORTE E HOSPEDAGEM -->
+
             <section class="secao-detalhes">
 
                 <div class="titulo-secao">
-                    <span class="subtitulo">ORGANIZE SUA VIAGEM</span>
+
+                    <span class="subtitulo">
+                        ORGANIZE SUA VIAGEM
+                    </span>
+
                     <h2>Transporte e hospedagem</h2>
+
                 </div>
 
                 <div class="duas-colunas">
 
                     <article class="bloco-informacao">
 
-                        <div class="icone-informacao">✈</div>
+                        <div class="icone-informacao">
+                            ✈
+                        </div>
 
                         <h3>Transporte</h3>
 
@@ -168,7 +194,9 @@
 
                     <article class="bloco-informacao">
 
-                        <div class="icone-informacao">⌂</div>
+                        <div class="icone-informacao">
+                            ⌂
+                        </div>
 
                         <h3>Hospedagem</h3>
 
@@ -182,11 +210,17 @@
 
 
             <!-- COMPARAÇÃO DE CUSTOS -->
-            <section class="secao-detalhes secao-orcamento" id="secaoOrcamento">
+
+            <section
+                class="secao-detalhes secao-orcamento"
+                id="secaoOrcamento"
+            >
 
                 <div class="titulo-secao">
 
-                    <span class="subtitulo">PLANEJE SEUS GASTOS</span>
+                    <span class="subtitulo">
+                        PLANEJE SEUS GASTOS
+                    </span>
 
                     <h2>Quanto custa viajar para este destino?</h2>
 
@@ -199,17 +233,22 @@
 
 
                 <!-- SELEÇÃO DO PERFIL -->
+
                 <div class="seletor-orcamento">
 
-                    <button type="button"
-                            class="opcao-orcamento ativa"
-                            data-perfil="solo">
+                    <button
+                        type="button"
+                        class="opcao-orcamento ativa"
+                        data-perfil="solo"
+                    >
                         Viajando sozinho
                     </button>
 
-                    <button type="button"
-                            class="opcao-orcamento"
-                            data-perfil="familia">
+                    <button
+                        type="button"
+                        class="opcao-orcamento"
+                        data-perfil="familia"
+                    >
                         Família (4 pessoas)
                     </button>
 
@@ -217,6 +256,7 @@
 
 
                 <!-- INFORMAÇÕES GERAIS DO ORÇAMENTO -->
+
                 <div class="resumo-orcamento">
 
                     <div class="resumo-orcamento-texto">
@@ -250,23 +290,28 @@
 
 
                 <!-- TABELA DE CUSTOS -->
+
                 <div class="tabela-container">
 
                     <table class="tabela-orcamento">
 
                         <thead>
+
                             <tr>
                                 <th>Categoria</th>
                                 <th>Estimativa de gastos</th>
                             </tr>
+
                         </thead>
 
                         <tbody id="tabelaCustos">
 
                             <tr>
+
                                 <td colspan="2">
                                     Carregando comparação de preços...
                                 </td>
+
                             </tr>
 
                         </tbody>
@@ -277,25 +322,43 @@
 
 
                 <!-- INFORMAÇÕES DA PESQUISA -->
+
                 <div class="detalhes-pesquisa">
 
                     <div>
+
                         <strong>Duração considerada</strong>
-                        <span id="duracaoOrcamento">A definir</span>
+
+                        <span id="duracaoOrcamento">
+                            A definir
+                        </span>
+
                     </div>
 
                     <div>
+
                         <strong>Passagens</strong>
-                        <span id="passagensOrcamento">A verificar</span>
+
+                        <span id="passagensOrcamento">
+                            A verificar
+                        </span>
+
                     </div>
 
                     <div>
+
                         <strong>Estilo de viagem</strong>
-                        <span id="estiloOrcamento">Econômico</span>
+
+                        <span id="estiloOrcamento">
+                            Econômico
+                        </span>
+
                     </div>
 
                 </div>
 
+
+                <!-- FONTES E REFERÊNCIAS -->
 
                 <div class="fontes-orcamento">
 
@@ -309,7 +372,12 @@
                     </p>
 
                     <div id="fontesPrecos">
-                        <p>As fontes serão apresentadas junto aos valores pesquisados.</p>
+
+                        <p>
+                            As fontes serão apresentadas junto aos valores
+                            pesquisados.
+                        </p>
+
                     </div>
 
                 </div>
@@ -318,11 +386,17 @@
 
 
             <!-- AVALIAÇÕES DO DESTINO -->
-            <section class="secao-detalhes secao-avaliacoes" id="secaoAvaliacoes">
+
+            <section
+                class="secao-detalhes secao-avaliacoes"
+                id="secaoAvaliacoes"
+            >
 
                 <div class="titulo-secao">
 
-                    <span class="subtitulo">OPINIÃO DOS VIAJANTES</span>
+                    <span class="subtitulo">
+                        OPINIÃO DOS VIAJANTES
+                    </span>
 
                     <h2>Avaliações do destino</h2>
 
@@ -337,10 +411,15 @@
 
                     <div class="media-avaliacao">
 
-                        <strong id="mediaAvaliacoes">--</strong>
+                        <strong id="mediaAvaliacoes">
+                            --
+                        </strong>
 
-                        <div class="estrelas-media" id="estrelasMedia"
-                             aria-label="Média das avaliações">
+                        <div
+                            class="estrelas-media"
+                            id="estrelasMedia"
+                            aria-label="Média das avaliações"
+                        >
                             ☆ ☆ ☆ ☆ ☆
                         </div>
 
@@ -350,7 +429,11 @@
 
                     </div>
 
-                    <div class="lista-avaliacoes" id="listaAvaliacoes">
+
+                    <div
+                        class="lista-avaliacoes"
+                        id="listaAvaliacoes"
+                    >
 
                         <p class="mensagem-vazia">
                             Ainda não existem avaliações para este destino.
@@ -364,6 +447,7 @@
 
 
                 <!-- FORMULÁRIO DE AVALIAÇÃO -->
+
                 <div class="formulario-avaliacao">
 
                     <h3>Avalie este destino</h3>
@@ -379,52 +463,90 @@
                             Sua nota
                         </label>
 
-                        <div class="seletor-estrelas"
-                             id="seletorEstrelas"
-                             role="group"
-                             aria-label="Selecione uma nota de uma a cinco estrelas">
+                        <div
+                            class="seletor-estrelas"
+                            id="seletorEstrelas"
+                            role="group"
+                            aria-label="Selecione uma nota de uma a cinco estrelas"
+                        >
 
-                            <button type="button" data-nota="1"
-                                    aria-label="1 estrela">☆</button>
+                            <button
+                                type="button"
+                                data-nota="1"
+                                aria-label="1 estrela"
+                            >
+                                ☆
+                            </button>
 
-                            <button type="button" data-nota="2"
-                                    aria-label="2 estrelas">☆</button>
+                            <button
+                                type="button"
+                                data-nota="2"
+                                aria-label="2 estrelas"
+                            >
+                                ☆
+                            </button>
 
-                            <button type="button" data-nota="3"
-                                    aria-label="3 estrelas">☆</button>
+                            <button
+                                type="button"
+                                data-nota="3"
+                                aria-label="3 estrelas"
+                            >
+                                ☆
+                            </button>
 
-                            <button type="button" data-nota="4"
-                                    aria-label="4 estrelas">☆</button>
+                            <button
+                                type="button"
+                                data-nota="4"
+                                aria-label="4 estrelas"
+                            >
+                                ☆
+                            </button>
 
-                            <button type="button" data-nota="5"
-                                    aria-label="5 estrelas">☆</button>
+                            <button
+                                type="button"
+                                data-nota="5"
+                                aria-label="5 estrelas"
+                            >
+                                ☆
+                            </button>
 
                         </div>
 
-                        <input type="hidden"
-                               id="notaAvaliacao"
-                               name="nota"
-                               value="">
+
+                        <input
+                            type="hidden"
+                            id="notaAvaliacao"
+                            name="nota"
+                            value=""
+                        >
+
 
                         <label for="comentarioAvaliacao">
                             Comentário (opcional)
                         </label>
 
-                        <textarea id="comentarioAvaliacao"
-                                  name="comentario"
-                                  rows="4"
-                                  maxlength="1000"
-                                  placeholder="Conte um pouco sobre sua experiência..."></textarea>
+                        <textarea
+                            id="comentarioAvaliacao"
+                            name="comentario"
+                            rows="4"
+                            maxlength="1000"
+                            placeholder="Conte um pouco sobre sua experiência..."
+                        ></textarea>
 
-                        <button type="submit"
-                                class="botao-principal"
-                                id="btnEnviarAvaliacao">
+
+                        <button
+                            type="submit"
+                            class="botao-principal"
+                            id="btnEnviarAvaliacao"
+                        >
                             Enviar avaliação
                         </button>
 
-                        <p id="mensagemAvaliacao"
-                           class="mensagem-formulario"
-                           aria-live="polite"></p>
+                        <p
+                            id="mensagemAvaliacao"
+                            class="mensagem-formulario"
+                            aria-live="polite"
+                        ></p>
 
                     </form>
 
@@ -434,11 +556,14 @@
 
 
             <!-- RELATOS DE VIAJANTES -->
+
             <section class="secao-detalhes secao-relatos">
 
                 <div class="titulo-secao">
 
-                    <span class="subtitulo">EXPERIÊNCIAS REAIS</span>
+                    <span class="subtitulo">
+                        EXPERIÊNCIAS REAIS
+                    </span>
 
                     <h2>O que outros viajantes contam</h2>
 
@@ -449,7 +574,11 @@
 
                 </div>
 
-                <div class="lista-relatos" id="listaRelatos">
+
+                <div
+                    class="lista-relatos"
+                    id="listaRelatos"
+                >
 
                     <p class="mensagem-vazia">
                         Os relatos de viajantes serão apresentados aqui
@@ -462,6 +591,7 @@
 
 
             <!-- AVISO -->
+
             <div class="aviso-destino">
 
                 <p>
@@ -476,6 +606,7 @@
 
 
             <!-- FINAL -->
+
             <section class="final-destino">
 
                 <h2>Gostou desse destino?</h2>
@@ -485,7 +616,10 @@
                     sua próxima viagem.
                 </p>
 
-                <a href="destinos.html" class="botao-principal">
+                <a
+                    href="destinos.html"
+                    class="botao-principal"
+                >
                     Ver outros destinos →
                 </a>
 
@@ -497,15 +631,21 @@
 
 
     <!-- RODAPÉ -->
+
     <footer class="footer">
 
-        <p>© 2026 TripInsight. Todos os direitos reservados.</p>
+        <p>
+            © 2026 TripInsight. Todos os direitos reservados.
+        </p>
 
     </footer>
 
 
+    <!-- JAVASCRIPT -->
+
+    <script src="../JS/header.js"></script>
     <script src="../JS/destino-detalhe.js"></script>
 
 </body>
-</html>
 
+</html>

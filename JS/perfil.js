@@ -1,3 +1,4 @@
+
 const usuario = JSON.parse(localStorage.getItem("usuario"));
 
 const modalEdicao = document.getElementById("modalEdicao");
@@ -34,9 +35,9 @@ let fotoDeveSerRemovida = false;
 
 /* VERIFICAÇÃO DO USUÁRIO */
 
-if (!usuario) {
+if (!usuario || !usuario.id) {
 
-    window.location.href = "login.html";
+    window.location.replace("index.html");
 
 } else {
 
@@ -392,6 +393,17 @@ salvarEdicao.addEventListener("click", async () => {
         mostrarDadosUsuario();
 
 
+        /* ATUALIZAR CABEÇALHO PADRONIZADO */
+
+        if (
+            typeof window.atualizarHeaderTripInsight === "function"
+        ) {
+
+            window.atualizarHeaderTripInsight();
+
+        }
+
+
         mostrarMensagem(
             "Perfil atualizado com sucesso!",
             "sucesso"
@@ -457,12 +469,62 @@ function mostrarMensagem(texto, tipo) {
 }
 
 
-/* SAIR */
+/* VERIFICAR SESSÃO */
+
+function verificarSessao() {
+
+    let usuarioAtual = null;
+
+    try {
+
+        usuarioAtual = JSON.parse(
+            localStorage.getItem("usuario")
+        );
+
+    } catch (erro) {
+
+        console.error("Erro ao verificar sessão:", erro);
+
+    }
+
+    if (
+        !usuarioAtual ||
+        !usuarioAtual.id ||
+        !usuario ||
+        String(usuarioAtual.id) !== String(usuario.id)
+    ) {
+
+        window.location.replace("index.html");
+
+    }
+
+}
+
+
+/* VERIFICAR AO VOLTAR PELO NAVEGADOR */
+
+window.addEventListener("pageshow", verificarSessao);
+
+
+/* VERIFICAR SAÍDA EM OUTRA ABA */
+
+window.addEventListener("storage", (event) => {
+
+    if (event.key === "usuario" || event.key === null) {
+
+        verificarSessao();
+
+    }
+
+});
+
+
+/* SAIR DA CONTA */
 
 document.getElementById("sair").addEventListener("click", () => {
 
     localStorage.removeItem("usuario");
 
-    window.location.href = "login.html";
+    window.location.replace("index.html");
 
 });

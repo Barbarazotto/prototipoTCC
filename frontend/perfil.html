@@ -5,40 +5,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gerencie seu perfil, suas experiências, viagens e informações pessoais no TripInsight.">
 
     <title>Meu perfil | TripInsight</title>
 
-    <link rel="stylesheet" href="../css/perfil.css">
+    <link rel="stylesheet" href="../CSS/perfil.css">
+    <link rel="stylesheet" href="../CSS/header.css">
+
 </head>
 
 <body>
 
-    <header>
+    <!-- CABEÇALHO PADRONIZADO -->
 
-        <div class="logo">
-            <span class="aviao">✈</span>
-            <h1>TripInsight</h1>
-        </div>
+    <div id="headerTripInsight"></div>
 
-        <nav>
-            <a href="index.html">Início</a>
-            <a href="dashboard.html">Dashboard</a>
-            <a href="experiencias.html">Experiências</a>
-            <a href="dicas.html">Dicas</a>
-        </nav>
 
-        <div class="header-acoes">
-
-            <button
-                class="perfil-btn ativo"
-                onclick="window.location.href='perfil.html'">
-                Perfil
-            </button>
-
-        </div>
-
-    </header>
-
+    <!-- CONTEÚDO PRINCIPAL -->
 
     <main>
 
@@ -85,7 +68,7 @@
                     Configurações
                 </a>
 
-                <button id="sair">
+                <button type="button" id="sair">
                     <span>↪</span>
                     Sair
                 </button>
@@ -93,7 +76,7 @@
             </aside>
 
 
-            <!-- CONTEÚDO -->
+            <!-- CONTEÚDO DO PERFIL -->
 
             <div class="conteudo-perfil">
 
@@ -105,9 +88,18 @@
                     <div class="perfil-identificacao">
 
                         <div class="avatar">
-                            <span id="inicialUsuario">U</span>
-                            <img id="fotoUsuario" src="" alt="Foto de perfil">
+
+                            <span id="inicialUsuario">
+                                U
+                            </span>
+
+                            <img
+                                id="fotoUsuario"
+                                alt="Foto de perfil"
+                            >
+
                         </div>
+
 
                         <div class="dados-principais">
 
@@ -116,10 +108,14 @@
                             </h3>
 
                             <p id="emailUsuario">
-                                email@email.com
+                                Carregando e-mail...
                             </p>
 
-                            <button class="editar-btn" id="abrirEdicao">
+                            <button
+                                type="button"
+                                class="editar-btn"
+                                id="abrirEdicao"
+                            >
                                 Editar perfil
                             </button>
 
@@ -128,26 +124,51 @@
                     </div>
 
 
+                    <!-- ESTATÍSTICAS DO USUÁRIO -->
+
                     <div class="estatisticas">
 
                         <div class="estatistica">
+
                             <strong>0</strong>
-                            <span>Experiências</span>
+
+                            <span>
+                                Experiências
+                            </span>
+
                         </div>
 
-                        <div class="estatistica">
-                            <strong>0</strong>
-                            <span>Favoritos</span>
-                        </div>
 
                         <div class="estatistica">
+
                             <strong>0</strong>
-                            <span>Avaliações</span>
+
+                            <span>
+                                Favoritos
+                            </span>
+
                         </div>
 
+
                         <div class="estatistica">
+
                             <strong>0</strong>
-                            <span>Viagens</span>
+
+                            <span>
+                                Avaliações
+                            </span>
+
+                        </div>
+
+
+                        <div class="estatistica">
+
+                            <strong>0</strong>
+
+                            <span>
+                                Viagens
+                            </span>
+
                         </div>
 
                     </div>
@@ -198,7 +219,7 @@
                             </span>
 
                             <strong id="emailPerfil">
-                                email@email.com
+                                Carregando e-mail...
                             </strong>
 
                         </div>
@@ -208,7 +229,7 @@
                 </section>
 
 
-                <!-- EXPERIÊNCIAS -->
+                <!-- MINHAS EXPERIÊNCIAS -->
 
                 <section class="minhas-experiencias">
 
@@ -233,6 +254,8 @@
                     </div>
 
 
+                    <!-- ESTADO VAZIO -->
+
                     <div class="experiencia-vazia">
 
                         <div class="icone-vazio">
@@ -249,7 +272,9 @@
                         </p>
 
                         <button
-                            onclick="window.location.href='experiencias.html#areaFormulario'">
+                            type="button"
+                            onclick="window.location.href='experiencias.html#areaFormulario'"
+                        >
                             Compartilhar experiência
                         </button>
 
@@ -265,7 +290,9 @@
     </main>
 
 
-    <!-- MODAL DE EDIÇÃO -->
+    <!-- =====================================================
+         MODAL DE EDIÇÃO DO PERFIL
+    ====================================================== -->
 
     <div id="modalEdicao" class="modal">
 
@@ -274,23 +301,30 @@
             <div class="modal-cabecalho">
 
                 <div>
-                    <h3>Editar perfil</h3>
+
+                    <h3>
+                        Editar perfil
+                    </h3>
 
                     <p>
                         Atualize suas informações do TripInsight.
                     </p>
+
                 </div>
 
                 <button
+                    type="button"
                     id="fecharEdicao"
-                    class="fechar-modal">
+                    class="fechar-modal"
+                    aria-label="Fechar edição de perfil"
+                >
                     ×
                 </button>
 
             </div>
 
 
-            <!-- FOTO -->
+            <!-- FOTO DE PERFIL -->
 
             <div class="foto-edicao">
 
@@ -302,8 +336,8 @@
 
                     <img
                         id="previewFoto"
-                        src=""
-                        alt="Foto de perfil">
+                        alt="Prévia da foto de perfil"
+                    >
 
                 </div>
 
@@ -312,18 +346,22 @@
 
                     <label
                         for="fotoPerfil"
-                        class="foto-btn">
+                        class="foto-btn"
+                    >
                         Alterar foto
                     </label>
 
                     <input
                         type="file"
                         id="fotoPerfil"
-                        accept="image/png, image/jpeg, image/webp">
+                        accept="image/png, image/jpeg, image/webp"
+                    >
 
                     <button
+                        type="button"
                         id="removerFoto"
-                        class="remover-foto">
+                        class="remover-foto"
+                    >
                         Remover foto
                     </button>
 
@@ -336,7 +374,7 @@
             </div>
 
 
-            <!-- NOME -->
+            <!-- NOME COMPLETO -->
 
             <div class="campo-edicao">
 
@@ -347,7 +385,9 @@
                 <input
                     type="text"
                     id="nomeEdicao"
-                    placeholder="Seu nome">
+                    placeholder="Seu nome"
+                    autocomplete="name"
+                >
 
             </div>
 
@@ -363,30 +403,40 @@
                 <input
                     type="email"
                     id="emailEdicao"
-                    placeholder="seu@email.com">
+                    placeholder="seu@email.com"
+                    autocomplete="email"
+                >
 
             </div>
 
+
+            <!-- MENSAGEM DE RETORNO -->
 
             <div
                 id="mensagemEdicao"
-                class="mensagem-edicao">
+                class="mensagem-edicao"
+                aria-live="polite"
+            >
             </div>
 
 
-            <!-- BOTÕES -->
+            <!-- BOTÕES DO MODAL -->
 
             <div class="acoes-edicao">
 
                 <button
+                    type="button"
                     id="cancelarEdicao"
-                    class="cancelar-btn">
+                    class="cancelar-btn"
+                >
                     Cancelar
                 </button>
 
                 <button
+                    type="button"
                     id="salvarEdicao"
-                    class="salvar-btn">
+                    class="salvar-btn"
+                >
                     Salvar alterações
                 </button>
 
@@ -397,9 +447,15 @@
     </div>
 
 
-    <script src="../js/perfil.js"></script>
+    <!-- CABEÇALHO COMPARTILHADO -->
+
+    <script src="../JS/header.js"></script>
+
+
+    <!-- FUNCIONALIDADES DO PERFIL -->
+
+    <script src="../JS/perfil.js"></script>
 
 </body>
 
 </html>
-

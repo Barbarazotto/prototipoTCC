@@ -1,0 +1,331 @@
+
+/* =========================================================
+   TRIPINSIGHT | CABEÇALHO PADRÃO
+========================================================= */
+
+.trip-header,
+.trip-header * {
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.trip-header {
+    width: 100%;
+    min-height: 82px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #ffffff;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    position: relative;
+    z-index: 100;
+}
+
+.trip-header a {
+    text-decoration: none;
+}
+
+.trip-header [hidden] {
+    display: none !important;
+}
+
+
+/* LOGO */
+
+.trip-logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.trip-logo-icon {
+    color: #2563eb;
+    font-size: 25px;
+}
+
+.trip-logo-text {
+    color: #2563eb;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+
+/* MENU PRINCIPAL */
+
+.trip-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 35px;
+}
+
+.trip-nav a {
+    color: #536078;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.trip-nav a:hover,
+.trip-nav a.ativo {
+    color: #2563eb;
+}
+
+.trip-nav a.ativo {
+    font-weight: 700;
+}
+
+
+/* ÁREA DO USUÁRIO LOGADO */
+
+.trip-area-usuario {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+
+/* FOTO DE PERFIL */
+
+.trip-botao-perfil {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid #dbeafe;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.trip-botao-perfil:hover {
+    border-color: #2563eb;
+    transform: scale(1.05);
+}
+
+.trip-botao-perfil.ativo {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.trip-botao-perfil img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.trip-inicial-usuario {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+
+/* ÁREA DO VISITANTE */
+
+.trip-area-visitante {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+
+/* BOTÃO ENTRAR */
+
+.trip-btn-entrar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 22px;
+    background: #ffffff;
+    color: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.trip-btn-entrar:hover {
+    background: #eff6ff;
+}
+
+
+/* BOTÃO CRIAR CONTA */
+
+.trip-btn-cadastro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 22px;
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #2563eb;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.trip-btn-cadastro:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+
+/* ACESSIBILIDADE */
+
+.trip-header a:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 4px;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 1000px) {
+
+    .trip-header {
+        padding: 0 5%;
+    }
+
+    .trip-nav {
+        gap: 20px;
+    }
+
+    .trip-nav a {
+        font-size: 13px;
+    }
+
+}
+
+
+@media (max-width: 800px) {
+
+    .trip-header {
+        min-height: 75px;
+        padding: 15px 5%;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .trip-logo-text {
+        font-size: 20px;
+    }
+
+    .trip-logo-icon {
+        font-size: 22px;
+    }
+
+    .trip-nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px 23px;
+        padding-top: 8px;
+    }
+
+    .trip-nav a {
+        font-size: 12px;
+    }
+
+    .trip-area-usuario {
+        margin-left: auto;
+    }
+
+    .trip-botao-perfil {
+        width: 39px;
+        height: 39px;
+    }
+
+    .trip-area-visitante {
+        margin-left: auto;
+        gap: 8px;
+    }
+
+    .trip-btn-entrar,
+    .trip-btn-cadastro {
+        padding: 10px 15px;
+        font-size: 12px;
+    }
+
+}
+
+
+@media (max-width: 400px) {
+
+    .trip-header {
+        padding: 15px 4%;
+        gap: 10px;
+    }
+
+    .trip-logo {
+        gap: 5px;
+    }
+
+    .trip-logo-text {
+        font-size: 18px;
+    }
+
+    .trip-logo-icon {
+        font-size: 20px;
+    }
+
+    .trip-nav {
+        gap: 13px 16px;
+    }
+
+    .trip-nav a {
+        font-size: 11px;
+    }
+
+    .trip-botao-perfil {
+        width: 36px;
+        height: 36px;
+    }
+
+    .trip-area-visitante {
+        gap: 6px;
+    }
+
+    .trip-btn-entrar,
+    .trip-btn-cadastro {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .trip-header *,
+    .trip-header *::before,
+    .trip-header *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}

@@ -5,28 +5,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Encontre dicas de economia, hospedagem, transporte e planejamento para sua próxima viagem.">
 
     <title>Dicas | TripInsight</title>
 
-    <link rel="stylesheet" href="../css/dicas.css">
+    <link rel="stylesheet" href="../CSS/dicas.css">
+    <link rel="stylesheet" href="../CSS/header.css">
+
 </head>
 
 <body>
 
-    <header>
+    <!-- CABEÇALHO PADRONIZADO -->
 
-        <div class="logo">
-            <span class="aviao">✈</span>
-            <h1>TripInsight</h1>
-        </div>
+    <div id="headerTripInsight"></div>
 
-    </header>
 
-    <div class="voltar-container">
+    <!-- VOLTAR: VISÍVEL APENAS PARA VISITANTES -->
+
+    <div class="voltar-container" id="voltarContainer">
+
         <a href="index.html" class="botao-voltar">
             ← Voltar
         </a>
+
     </div>
+
 
     <main>
 
@@ -57,9 +61,11 @@
             <input
                 type="text"
                 id="pesquisaDica"
-                placeholder="Pesquise uma dica...">
+                placeholder="Pesquise uma dica..."
+                aria-label="Pesquisar dica"
+            >
 
-            <button id="buscarDica">
+            <button type="button" id="buscarDica">
                 Buscar
             </button>
 
@@ -70,23 +76,43 @@
 
         <section class="categorias">
 
-            <button class="categoria ativo" data-categoria="todas">
+            <button
+                type="button"
+                class="categoria ativo"
+                data-categoria="todas"
+            >
                 Todas
             </button>
 
-            <button class="categoria" data-categoria="economia">
+            <button
+                type="button"
+                class="categoria"
+                data-categoria="economia"
+            >
                 Economia
             </button>
 
-            <button class="categoria" data-categoria="hospedagem">
+            <button
+                type="button"
+                class="categoria"
+                data-categoria="hospedagem"
+            >
                 Hospedagem
             </button>
 
-            <button class="categoria" data-categoria="transporte">
+            <button
+                type="button"
+                class="categoria"
+                data-categoria="transporte"
+            >
                 Transporte
             </button>
 
-            <button class="categoria" data-categoria="planejamento">
+            <button
+                type="button"
+                class="categoria"
+                data-categoria="planejamento"
+            >
                 Planejamento
             </button>
 
@@ -97,14 +123,20 @@
 
         <section class="lista-dicas">
 
+
+            <!-- ECONOMIA DURANTE A VIAGEM -->
+
             <div
                 class="card-dica"
                 data-categoria="economia"
-                data-titulo="Como economizar durante a viagem">
+                data-titulo="Como economizar durante a viagem"
+            >
 
                 <div class="icone">R$</div>
 
-                <span class="categoria-card">Economia</span>
+                <span class="categoria-card">
+                    Economia
+                </span>
 
                 <h3>Como economizar durante a viagem</h3>
 
@@ -120,14 +152,19 @@
             </div>
 
 
+            <!-- HOSPEDAGEM -->
+
             <div
                 class="card-dica"
                 data-categoria="hospedagem"
-                data-titulo="Como economizar na hospedagem">
+                data-titulo="Como economizar na hospedagem"
+            >
 
                 <div class="icone">H</div>
 
-                <span class="categoria-card">Hospedagem</span>
+                <span class="categoria-card">
+                    Hospedagem
+                </span>
 
                 <h3>Como economizar na hospedagem</h3>
 
@@ -143,14 +180,19 @@
             </div>
 
 
+            <!-- TRANSPORTE -->
+
             <div
                 class="card-dica"
                 data-categoria="transporte"
-                data-titulo="Economizando no transporte">
+                data-titulo="Economizando no transporte"
+            >
 
                 <div class="icone">T</div>
 
-                <span class="categoria-card">Transporte</span>
+                <span class="categoria-card">
+                    Transporte
+                </span>
 
                 <h3>Economizando no transporte</h3>
 
@@ -166,14 +208,19 @@
             </div>
 
 
+            <!-- PLANEJAMENTO FINANCEIRO -->
+
             <div
                 class="card-dica"
                 data-categoria="planejamento"
-                data-titulo="Planeje seus gastos">
+                data-titulo="Planeje seus gastos"
+            >
 
                 <div class="icone">P</div>
 
-                <span class="categoria-card">Planejamento</span>
+                <span class="categoria-card">
+                    Planejamento
+                </span>
 
                 <h3>Planeje seus gastos</h3>
 
@@ -189,14 +236,19 @@
             </div>
 
 
+            <!-- ORGANIZAÇÃO DA BAGAGEM -->
+
             <div
                 class="card-dica"
                 data-categoria="planejamento"
-                data-titulo="O que levar na viagem">
+                data-titulo="O que levar na viagem"
+            >
 
                 <div class="icone">✓</div>
 
-                <span class="categoria-card">Planejamento</span>
+                <span class="categoria-card">
+                    Planejamento
+                </span>
 
                 <h3>O que levar na viagem</h3>
 
@@ -212,14 +264,19 @@
             </div>
 
 
+            <!-- COMPARAÇÃO DE PREÇOS -->
+
             <div
                 class="card-dica"
                 data-categoria="economia"
-                data-titulo="Compare preços antes de comprar">
+                data-titulo="Compare preços antes de comprar"
+            >
 
                 <div class="icone">%</div>
 
-                <span class="categoria-card">Economia</span>
+                <span class="categoria-card">
+                    Economia
+                </span>
 
                 <h3>Compare preços antes de comprar</h3>
 
@@ -237,6 +294,8 @@
         </section>
 
 
+        <!-- NENHUM RESULTADO -->
+
         <p id="nenhumaDica">
             Nenhuma dica encontrada.
         </p>
@@ -244,7 +303,95 @@
     </main>
 
 
-    <script src="../js/dicas.js"></script>
+    <!-- CABEÇALHO COMPARTILHADO -->
+
+    <script src="../JS/header.js"></script>
+
+
+    <!-- CONTROLE DO CONTEÚDO PARA VISITANTES -->
+
+    <script>
+
+        function atualizarConteudoDicas() {
+
+            let usuarioLogado = null;
+
+            try {
+
+                usuarioLogado = JSON.parse(
+                    localStorage.getItem("usuario")
+                );
+
+            } catch (erro) {
+
+                console.error(
+                    "Erro ao identificar usuário:",
+                    erro
+                );
+
+            }
+
+
+            const estaLogadoNaPagina = Boolean(
+                usuarioLogado &&
+                usuarioLogado.id
+            );
+
+
+            const voltarContainer =
+                document.getElementById("voltarContainer");
+
+
+            if (estaLogadoNaPagina) {
+
+                voltarContainer.style.display = "none";
+
+            } else {
+
+                voltarContainer.style.display = "block";
+
+            }
+
+        }
+
+
+        /* INICIALIZAR CONTEÚDO */
+
+        atualizarConteudoDicas();
+
+
+        /* ATUALIZAR AO RETORNAR À PÁGINA */
+
+        window.addEventListener(
+            "pageshow",
+            atualizarConteudoDicas
+        );
+
+
+        /* ATUALIZAR QUANDO A SESSÃO MUDAR EM OUTRA ABA */
+
+        window.addEventListener(
+            "storage",
+            function (evento) {
+
+                if (
+                    evento.key === "usuario" ||
+                    evento.key === null
+                ) {
+
+                    atualizarConteudoDicas();
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+    <!-- FUNCIONALIDADES DAS DICAS -->
+
+    <script src="../JS/dicas.js"></script>
 
 </body>
 

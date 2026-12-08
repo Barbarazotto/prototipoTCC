@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recuperar senha | TripInsight</title>
+
+    <link rel="stylesheet" href="../CSS/recuperar-senha.css">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- LOGO -->
+
+        <div class="logo">
+            <span>✈</span>
+            <h1>TripInsight</h1>
+        </div>
+
+
+        <!-- TÍTULO -->
+
+        <h2>Recuperar senha</h2>
+
+        <p class="subtitulo">
+            Esqueceu sua senha? Não se preocupe!
+            Informe seu e-mail cadastrado para receber
+            um link de recuperação.
+        </p>
+
+
+        <!-- FORMULÁRIO -->
+
+        <form id="recuperarForm">
+
+            <label for="email">
+                E-mail
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Digite seu e-mail cadastrado"
+                autocomplete="email"
+                required
+            >
+
+
+            <!-- BOTÃO -->
+
+            <button
+                type="submit"
+                class="botao-login"
+                id="botaoRecuperar">
+
+                Enviar link de recuperação
+
+            </button>
+
+        </form>
+
+
+        <!-- MENSAGENS -->
+
+        <p
+            id="mensagem"
+            role="status"
+            aria-live="polite">
+        </p>
+
+
+        <!-- INFORMAÇÕES -->
+
+        <div class="informacao-recuperacao">
+
+            <p>
+                Por segurança, o link de recuperação
+                será válido por 15 minutos.
+            </p>
+
+            <p>
+                Caso não receba o e-mail, verifique
+                também sua caixa de spam.
+            </p>
+
+        </div>
+
+
+        <!-- VOLTAR AO LOGIN -->
+
+        <p class="cadastro-texto">
+
+            Lembrou sua senha?
+
+            <a href="login.html">
+                Voltar ao login
+            </a>
+
+        </p>
+
+    </div>
+
+
+    <script src="../JS/recuperar-senha.js"></script>
+
+</body>
+
+</html>

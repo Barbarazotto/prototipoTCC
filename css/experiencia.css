@@ -1,4 +1,6 @@
 
+/* CONFIGURAÇÕES GERAIS */
+
 * {
     margin: 0;
     padding: 0;
@@ -9,6 +11,10 @@ body {
     font-family: Arial, Helvetica, sans-serif;
     background: #f5f7fb;
     color: #1e293b;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 
@@ -141,6 +147,12 @@ button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
     transform: none !important;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
 }
 
 
@@ -298,6 +310,7 @@ button:disabled {
 .lista-experiencias {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: 22px;
 }
 
@@ -309,7 +322,8 @@ button:disabled {
     border: 1px solid #e5eaf2;
     border-radius: 13px;
     padding: 25px;
-    transition: 0.2s;
+    min-width: 0;
+    transition: box-shadow 0.2s, transform 0.2s;
 }
 
 .card-experiencia:hover {
@@ -354,6 +368,7 @@ button:disabled {
     font-size: 14px;
     color: #1e293b;
     margin-bottom: 4px;
+    overflow-wrap: anywhere;
 }
 
 .informacoes-usuario span {
@@ -369,6 +384,7 @@ button:disabled {
     align-items: center;
     gap: 8px;
     margin-left: auto;
+    flex-shrink: 0;
 }
 
 .botao-editar-experiencia,
@@ -408,12 +424,14 @@ button:disabled {
     font-size: 12px;
     font-weight: 600;
     margin-bottom: 9px;
+    overflow-wrap: anywhere;
 }
 
 .titulo-card {
     color: #172554;
     font-size: 19px;
     margin-bottom: 12px;
+    overflow-wrap: anywhere;
 }
 
 .relato-card {
@@ -450,7 +468,386 @@ button:disabled {
 }
 
 
-/* ESTADOS */
+/* INTERAÇÕES DA EXPERIÊNCIA */
+
+.interacoes-experiencia {
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #eef2f7;
+}
+
+.botoes-interacao {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.botao-comentarios {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.botao-comentarios i {
+    font-size: 16px;
+}
+
+.botao-comentarios:hover {
+    background: #dbeafe;
+    border-color: #bfdbfe;
+}
+
+.botao-comentarios[aria-expanded="true"] {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+
+/* ÁREA DE COMENTÁRIOS */
+
+.area-comentarios {
+    margin-top: 18px;
+    padding: 20px;
+    background: #f8faff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    animation: aparecer 0.25s ease;
+}
+
+.cabecalho-comentarios {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.cabecalho-comentarios h3 {
+    font-size: 17px;
+    color: #172554;
+    margin-bottom: 7px;
+}
+
+.cabecalho-comentarios p {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.botao-fechar-comentarios {
+    width: 30px;
+    height: 30px;
+    background: #eaf0f8;
+    border: none;
+    border-radius: 7px;
+    color: #64748b;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: 0.2s;
+}
+
+.botao-fechar-comentarios:hover {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+
+/* FORMULÁRIO DE COMENTÁRIOS */
+
+.form-comentario {
+    margin-bottom: 20px;
+}
+
+.novo-comentario {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+}
+
+.avatar-comentario-atual,
+.avatar-comentario {
+    width: 36px;
+    height: 36px;
+    background: #dbeafe;
+    color: #2563eb;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.avatar-comentario-atual img,
+.avatar-comentario img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.campo-novo-comentario {
+    flex: 1;
+    min-width: 0;
+}
+
+.campo-comentario {
+    display: block;
+    width: 100%;
+    min-height: 85px;
+    max-height: 250px;
+    padding: 12px 13px;
+    border: 1px solid #dbe2ea;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    outline: none;
+    resize: vertical;
+    transition: 0.2s;
+}
+
+.campo-comentario::placeholder {
+    color: #94a3b8;
+}
+
+.campo-comentario:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09);
+}
+
+.acoes-novo-comentario {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.limite-comentario {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.limite-comentario.limite-atingido {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.botao-enviar-comentario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.botao-enviar-comentario:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.mensagem-comentario {
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+.mensagem-comentario:empty {
+    display: none;
+}
+
+.mensagem-comentario.sucesso {
+    color: #16a34a;
+}
+
+.mensagem-comentario.erro {
+    color: #dc2626;
+}
+
+
+/* LISTAGEM DE COMENTÁRIOS */
+
+.lista-comentarios {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 18px;
+    max-height: 450px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.lista-comentarios::-webkit-scrollbar {
+    width: 5px;
+}
+
+.lista-comentarios::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+
+/* COMENTÁRIO INDIVIDUAL */
+
+.card-comentario {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px;
+    background: #ffffff;
+    border: 1px solid #e8edf5;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.card-comentario:hover {
+    border-color: #dbeafe;
+}
+
+.conteudo-comentario {
+    flex: 1;
+    min-width: 0;
+}
+
+.topo-comentario {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+}
+
+.informacoes-comentario {
+    flex: 1;
+    min-width: 0;
+}
+
+.nome-autor-comentario {
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 3px;
+    overflow-wrap: anywhere;
+}
+
+.data-comentario {
+    color: #64748b;
+    font-size: 10px;
+}
+
+.texto-comentario {
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* AÇÕES DO COMENTÁRIO */
+
+.acoes-comentario {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.botao-excluir-comentario {
+    width: 29px;
+    height: 29px;
+    background: #fef2f2;
+    color: #dc2626;
+    border: none;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.botao-excluir-comentario:hover {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+
+/* ESTADOS DOS COMENTÁRIOS */
+
+.carregando-comentarios,
+.comentarios-vazios,
+.erro-comentarios {
+    text-align: center;
+    padding: 20px 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+.carregando-comentarios i {
+    color: #2563eb;
+    margin-right: 6px;
+}
+
+.comentarios-vazios i {
+    display: block;
+    color: #93c5fd;
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.comentarios-vazios h4 {
+    color: #334155;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.erro-comentarios {
+    background: #fef2f2;
+    border: 1px solid #fee2e2;
+    color: #dc2626;
+    border-radius: 8px;
+}
+
+
+/* ESTADOS DAS EXPERIÊNCIAS */
 
 .carregando,
 .vazio,
@@ -530,6 +927,10 @@ button:disabled {
         width: 92%;
     }
 
+    .area-comentarios {
+        padding: 16px;
+    }
+
 }
 
 @media (max-width: 750px) {
@@ -598,6 +999,10 @@ button:disabled {
         width: 100%;
     }
 
+    .card-experiencia {
+        padding: 20px;
+    }
+
     .acoes-experiencia {
         gap: 5px;
     }
@@ -608,5 +1013,90 @@ button:disabled {
         height: 33px;
     }
 
+    .area-comentarios {
+        padding: 14px;
+    }
+
+    .cabecalho-comentarios h3 {
+        font-size: 16px;
+    }
+
+    .avatar-comentario-atual,
+    .avatar-comentario {
+        width: 31px;
+        height: 31px;
+        font-size: 12px;
+    }
+
+    .novo-comentario {
+        gap: 8px;
+    }
+
+    .card-comentario {
+        padding: 11px;
+        gap: 8px;
+    }
+
+    .campo-comentario {
+        min-height: 90px;
+        font-size: 13px;
+    }
+
+    .botao-enviar-comentario {
+        padding: 10px 12px;
+        font-size: 11px;
+    }
+
+    .lista-comentarios {
+        max-height: 380px;
+    }
+
 }
+
+@media (max-width: 380px) {
+
+    .card-experiencia {
+        padding: 15px;
+    }
+
+    .area-comentarios {
+        padding: 11px;
+    }
+
+    .novo-comentario {
+        flex-direction: column;
+    }
+
+    .campo-novo-comentario {
+        width: 100%;
+    }
+
+    .acoes-novo-comentario {
+        gap: 8px;
+    }
+
+}
+
+
+/* ACESSIBILIDADE */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    .card-experiencia:hover,
+    .botao-publicar:hover,
+    .botao-enviar:hover,
+    .botao-enviar-comentario:hover {
+        transform: none;
+    }
+
+}
+
 

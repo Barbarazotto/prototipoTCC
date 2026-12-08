@@ -1,4 +1,8 @@
 
+/* =====================================================
+   CONFIGURAÇÕES GERAIS
+===================================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -12,35 +16,10 @@ body {
     min-height: 100vh;
 }
 
-/* HEADER */
 
-header {
-    height: 62px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 0 55px;
-    background: white;
-    border-bottom: 1px solid #e8ebf0;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.logo .aviao {
-    color: #2563eb;
-    font-size: 15px;
-}
-
-.logo h1 {
-    color: #2563eb;
-    font-size: 17px;
-}
-
-/* BOTÃO VOLTAR */
+/* =====================================================
+   BOTÃO VOLTAR
+===================================================== */
 
 .voltar-container {
     max-width: 1100px;
@@ -62,7 +41,10 @@ header {
     color: #2563eb;
 }
 
-/* CONTEÚDO */
+
+/* =====================================================
+   CONTEÚDO PRINCIPAL
+===================================================== */
 
 main {
     max-width: 1100px;
@@ -70,7 +52,10 @@ main {
     padding: 25px 25px 60px;
 }
 
-/* TOPO */
+
+/* =====================================================
+   TOPO
+===================================================== */
 
 .topo {
     margin-bottom: 25px;
@@ -94,7 +79,10 @@ main {
     line-height: 1.5;
 }
 
-/* PESQUISA */
+
+/* =====================================================
+   PESQUISA
+===================================================== */
 
 .pesquisa {
     display: flex;
@@ -131,7 +119,10 @@ main {
     background: #1e4fd6;
 }
 
-/* CATEGORIAS */
+
+/* =====================================================
+   CATEGORIAS
+===================================================== */
 
 .categorias {
     display: flex;
@@ -161,13 +152,21 @@ main {
     color: white;
 }
 
-/* CARDS */
+
+/* =====================================================
+   LISTA DE DICAS
+===================================================== */
 
 .lista-dicas {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 18px;
 }
+
+
+/* =====================================================
+   CARDS DAS DICAS
+===================================================== */
 
 .card-dica {
     background: white;
@@ -181,6 +180,9 @@ main {
     transform: translateY(-3px);
     box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
 }
+
+
+/* ÍCONES */
 
 .icone {
     width: 42px;
@@ -196,6 +198,9 @@ main {
     font-size: 14px;
 }
 
+
+/* CATEGORIA DO CARD */
+
 .categoria-card {
     display: inline-block;
     color: #2563eb;
@@ -204,11 +209,17 @@ main {
     margin-bottom: 8px;
 }
 
+
+/* TÍTULO DA DICA */
+
 .card-dica h3 {
     font-size: 15px;
     margin-bottom: 9px;
     line-height: 1.3;
 }
+
+
+/* DESCRIÇÃO DA DICA */
 
 .card-dica p {
     color: #737b89;
@@ -216,6 +227,9 @@ main {
     line-height: 1.6;
     margin-bottom: 15px;
 }
+
+
+/* LINK PARA LER A DICA */
 
 .card-dica a {
     color: #2563eb;
@@ -228,7 +242,10 @@ main {
     text-decoration: underline;
 }
 
-/* NENHUMA DICA */
+
+/* =====================================================
+   NENHUMA DICA ENCONTRADA
+===================================================== */
 
 #nenhumaDica {
     display: none;
@@ -238,13 +255,12 @@ main {
     padding: 40px;
 }
 
-/* RESPONSIVIDADE */
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
 
 @media (max-width: 800px) {
-
-    header {
-        padding: 0 20px;
-    }
 
     .voltar-container {
         padding: 18px 20px 0;
@@ -257,7 +273,9 @@ main {
     .lista-dicas {
         grid-template-columns: repeat(2, 1fr);
     }
+
 }
+
 
 @media (max-width: 550px) {
 
@@ -280,4 +298,5 @@ main {
     .topo h2 {
         font-size: 23px;
     }
+
 }
