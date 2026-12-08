@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -33,4 +32,3 @@ SessionLocal = sessionmaker(
 )
 
 Base = declarative_base()
-
