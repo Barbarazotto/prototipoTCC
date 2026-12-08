@@ -3,337 +3,610 @@
 <html lang="pt-BR">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="Planeje suas viagens com o TripInsight. Organize destinos, datas, viajantes e orçamento em um só lugar.">
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Organize sua próxima viagem, personalize seu roteiro e acompanhe seu orçamento com o TripInsight.">
 
     <title>Planejar viagem | TripInsight</title>
 
+    <!-- PREFERÊNCIAS -->
+
+    <script src="../JS/preferencias.js"></script>
+
+    <!-- ESTILOS -->
+
     <link rel="stylesheet" href="../CSS/planejamento.css">
+    <link rel="stylesheet" href="../CSS/header.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
+
+    <!-- ÍCONES -->
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
 </head>
 
 <body>
 
-    <!-- CABEÇALHO -->
+    <!-- CABEÇALHO PADRONIZADO -->
 
-    <header class="header">
-
-        <a href="dashboard.html" class="logo">
-            <span class="logo-icon">✈</span>
-            <h1>TripInsight</h1>
-        </a>
-
-        <nav class="nav" id="menuNavegacao">
-
-            <a href="index.html">Início</a>
-
-            <a href="dashboard.html">Dashboard</a>
-
-            <a href="destinos.html">Destinos</a>
-
-            <a href="experiencias.html">Experiências</a>
-
-            <a href="dicas.html">Dicas</a>
-
-        </nav>
-
-        <div class="area-usuario">
-
-            <a href="perfil.html"
-               class="botao-perfil"
-               aria-label="Acessar meu perfil"
-               title="Meu perfil">
-
-                <img
-                    id="fotoUsuario"
-                    src=""
-                    alt="Foto de perfil"
-                    style="display: none;">
-
-                <span id="inicialUsuario">U</span>
-
-            </a>
-
-        </div>
-
-    </header>
+    <div id="headerTripInsight"></div>
 
 
     <!-- CONTEÚDO PRINCIPAL -->
 
     <main class="pagina-planejamento">
 
-        <!-- INTRODUÇÃO -->
 
-        <section class="introducao-planejamento">
+        <!-- BANNER PRINCIPAL -->
 
-            <a href="dashboard.html" class="link-voltar">
-                ← Voltar ao Dashboard
-            </a>
+        <section class="hero-planejamento">
 
-            <div class="introducao-conteudo">
+            <div class="hero-decoracao" aria-hidden="true">
 
-                <span class="tag">
-                    SEU PRÓXIMO DESTINO COMEÇA AQUI
+                <div class="circulo-decorativo circulo-um"></div>
+                <div class="circulo-decorativo circulo-dois"></div>
+
+                <i class="fa-solid fa-plane-aviao fa-plane"></i>
+
+            </div>
+
+            <div class="hero-conteudo">
+
+                <a href="dashboard.html" class="link-voltar">
+
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+
+                    Voltar ao Dashboard
+
+                </a>
+
+                <span class="hero-tag">
+
+                    <i class="fa-solid fa-compass" aria-hidden="true"></i>
+
+                    SUA PRÓXIMA AVENTURA
+
                 </span>
 
-                <h2>
-                    Vamos planejar sua próxima viagem?
-                </h2>
+                <h1>
+                    Grandes viagens começam
+                    <span>com um bom plano.</span>
+                </h1>
 
                 <p>
-                    Conte um pouco sobre a viagem que deseja fazer.
-                    Vamos reunir as informações necessárias para ajudar
-                    você a organizar seu roteiro e comparar os gastos.
+                    Escolha seu próximo destino, organize suas ideias
+                    e transforme seus sonhos em experiências inesquecíveis.
+                    Nós ajudamos você a cuidar dos detalhes.
                 </p>
+
+                <div class="hero-beneficios">
+
+                    <span>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        Planejamentos ilimitados
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        Controle de gastos
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        Totalmente personalizável
+                    </span>
+
+                </div>
 
             </div>
 
         </section>
 
 
-        <!-- FORMULÁRIO -->
+        <!-- PROGRESSO DO PLANEJAMENTO -->
 
-        <section class="area-formulario">
+        <section class="progresso-planejamento"
+            aria-label="Progresso do planejamento">
 
-            <div class="formulario-cabecalho">
+            <div class="progresso-cabecalho">
 
                 <div>
-                    <span class="tag">NOVO PLANEJAMENTO</span>
 
-                    <h2>Informações da viagem</h2>
+                    <span class="tag">CADA DETALHE IMPORTA</span>
+
+                    <h2>Monte sua viagem</h2>
 
                     <p>
-                        Preencha os dados abaixo para começar.
-                        Você poderá criar quantos planejamentos quiser.
+                        Preencha as informações para personalizar seu planejamento.
                     </p>
+
                 </div>
 
-                <div class="contador-etapa">
-                    <span>01</span>
-                    <small>Novo plano</small>
+                <div class="progresso-percentual">
+
+                    <strong id="percentualProgresso">0%</strong>
+
+                    <span>Concluído</span>
+
                 </div>
 
             </div>
 
+            <div class="barra-progresso"
+                id="barraProgresso"
+                role="progressbar"
+                aria-label="Preenchimento do planejamento"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0">
 
-            <form id="formPlanejamento">
+                <div class="barra-progresso-preenchimento"
+                    id="preenchimentoProgresso">
+                </div>
 
-                <!-- DESTINO -->
+            </div>
 
-                <div class="grupo-formulario">
+            <div class="etapas-planejamento">
 
-                    <div class="titulo-grupo">
+                <div class="etapa ativa" data-etapa="1">
 
-                        <span class="numero-grupo">01</span>
+                    <div class="etapa-icone">
 
-                        <div>
-                            <h3>Para onde você quer ir?</h3>
+                        <i class="fa-solid fa-location-dot"
+                            aria-hidden="true"></i>
 
-                            <p>
-                                Escolha o destino que deseja conhecer.
-                            </p>
+                    </div>
+
+                    <span>Destino</span>
+
+                </div>
+
+                <div class="etapa" data-etapa="2">
+
+                    <div class="etapa-icone">
+
+                        <i class="fa-regular fa-calendar"
+                            aria-hidden="true"></i>
+
+                    </div>
+
+                    <span>Datas</span>
+
+                </div>
+
+                <div class="etapa" data-etapa="3">
+
+                    <div class="etapa-icone">
+
+                        <i class="fa-solid fa-users"
+                            aria-hidden="true"></i>
+
+                    </div>
+
+                    <span>Viajantes</span>
+
+                </div>
+
+                <div class="etapa" data-etapa="4">
+
+                    <div class="etapa-icone">
+
+                        <i class="fa-solid fa-wallet"
+                            aria-hidden="true"></i>
+
+                    </div>
+
+                    <span>Orçamento</span>
+
+                </div>
+
+                <div class="etapa" data-etapa="5">
+
+                    <div class="etapa-icone">
+
+                        <i class="fa-solid fa-list-check"
+                            aria-hidden="true"></i>
+
+                    </div>
+
+                    <span>Detalhes</span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ÁREA PRINCIPAL -->
+
+        <div class="layout-planejamento">
+
+
+            <!-- FORMULÁRIO -->
+
+            <section class="area-formulario"
+                aria-labelledby="tituloFormulario">
+
+                <div class="formulario-cabecalho">
+
+                    <div class="formulario-icone">
+
+                        <i class="fa-solid fa-suitcase-rolling"
+                            aria-hidden="true"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span class="tag" id="tagFormulario">
+                            NOVO PLANEJAMENTO
+                        </span>
+
+                        <h2 id="tituloFormulario">
+                            Informações da viagem
+                        </h2>
+
+                        <p>
+                            Sua viagem, suas escolhas.
+                            Personalize cada detalhe.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form id="formPlanejamento">
+
+                    <p class="indicacao-obrigatorios">
+
+                        Os campos marcados com
+                        <span class="obrigatorio">*</span>
+                        são obrigatórios.
+
+                    </p>
+
+
+                    <!-- ETAPA 01 - DESTINO -->
+
+                    <section class="grupo-formulario"
+                        id="etapaDestino">
+
+                        <div class="titulo-grupo">
+
+                            <div class="icone-grupo icone-destino">
+
+                                <i class="fa-solid fa-map-location-dot"
+                                    aria-hidden="true"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span class="numero-grupo">ETAPA 01</span>
+
+                                <h3>Para onde vamos?</h3>
+
+                                <p>
+                                    Toda aventura começa com um destino.
+                                </p>
+
+                            </div>
+
                         </div>
 
-                    </div>
+
+                        <div class="campo">
+
+                            <label for="nomeViagem">
+                                Dê um nome à sua viagem
+                            </label>
+
+                            <input
+                                type="text"
+                                id="nomeViagem"
+                                name="nomeViagem"
+                                maxlength="100"
+                                placeholder="Ex.: Minhas férias em família">
+
+                            <small>
+                                Personalize o nome para encontrar seu planejamento facilmente.
+                            </small>
+
+                        </div>
 
 
-                    <div class="campo">
+                        <div class="campo">
 
-                        <label for="destino">
-                            Destino desejado
-                            <span class="obrigatorio">*</span>
-                        </label>
+                            <label for="destino">
 
-                        <select id="destino" name="destino" required>
+                                Destino desejado
 
-                            <option value="">
-                                Selecione um destino
-                            </option>
+                                <span class="obrigatorio">*</span>
 
-                            <option value="Gramado">
-                                Gramado, Rio Grande do Sul
-                            </option>
+                            </label>
 
-                            <option value="Porto de Galinhas">
-                                Porto de Galinhas, Pernambuco
-                            </option>
+                            <select id="destino"
+                                name="destino"
+                                required>
 
-                            <option value="Salvador">
-                                Salvador, Bahia
-                            </option>
+                                <option value="">
+                                    Selecione um destino
+                                </option>
 
-                            <option value="Rio de Janeiro">
-                                Rio de Janeiro, Rio de Janeiro
-                            </option>
+                                <option value="Gramado">
+                                    Gramado, Rio Grande do Sul
+                                </option>
 
-                            <option value="Foz do Iguaçu">
-                                Foz do Iguaçu, Paraná
-                            </option>
+                                <option value="Porto de Galinhas">
+                                    Porto de Galinhas, Pernambuco
+                                </option>
 
-                            <option value="Maragogi">
-                                Maragogi, Alagoas
-                            </option>
+                                <option value="Salvador">
+                                    Salvador, Bahia
+                                </option>
 
-                            <option value="Lençóis Maranhenses">
-                                Lençóis Maranhenses, Maranhão
-                            </option>
+                                <option value="Rio de Janeiro">
+                                    Rio de Janeiro, Rio de Janeiro
+                                </option>
 
-                            <option value="Bonito">
-                                Bonito, Mato Grosso do Sul
-                            </option>
+                                <option value="Foz do Iguaçu">
+                                    Foz do Iguaçu, Paraná
+                                </option>
 
-                            <option value="Campos do Jordão">
-                                Campos do Jordão, São Paulo
-                            </option>
+                                <option value="Maragogi">
+                                    Maragogi, Alagoas
+                                </option>
 
-                            <option value="Outro">
-                                Outro destino
-                            </option>
+                                <option value="Lençóis Maranhenses">
+                                    Lençóis Maranhenses, Maranhão
+                                </option>
 
-                        </select>
+                                <option value="Bonito">
+                                    Bonito, Mato Grosso do Sul
+                                </option>
 
-                    </div>
+                                <option value="Campos do Jordão">
+                                    Campos do Jordão, São Paulo
+                                </option>
 
+                                <option value="Outro">
+                                    Outro destino
+                                </option>
 
-                    <div class="campo campo-outro" id="campoOutroDestino" hidden>
+                            </select>
 
-                        <label for="outroDestino">
-                            Qual destino você deseja conhecer?
-                        </label>
-
-                        <input
-                            type="text"
-                            id="outroDestino"
-                            name="outroDestino"
-                            placeholder="Digite o nome da cidade ou destino"
-                            maxlength="100">
-
-                    </div>
+                        </div>
 
 
-                    <div class="campo">
+                        <div class="campo campo-outro"
+                            id="campoOutroDestino"
+                            hidden>
 
-                        <label for="cidadeOrigem">
-                            De onde você vai sair?
-                            <span class="obrigatorio">*</span>
-                        </label>
+                            <label for="outroDestino">
 
-                        <input
-                            type="text"
-                            id="cidadeOrigem"
-                            name="cidadeOrigem"
-                            placeholder="Ex.: São Paulo, SP"
-                            maxlength="120"
-                            required>
+                                Qual é o seu destino?
 
-                        <small>
-                            Informe sua cidade de origem para ajudar na comparação dos custos de transporte.
+                                <span class="obrigatorio">*</span>
+
+                            </label>
+
+                            <input
+                                type="text"
+                                id="outroDestino"
+                                name="outroDestino"
+                                maxlength="100"
+                                placeholder="Digite a cidade ou o destino">
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="cidadeOrigem">
+
+                                De onde você vai sair?
+
+                                <span class="obrigatorio">*</span>
+
+                            </label>
+
+                            <input
+                                type="text"
+                                id="cidadeOrigem"
+                                name="cidadeOrigem"
+                                maxlength="120"
+                                placeholder="Ex.: São Paulo, SP"
+                                required>
+
+                            <small>
+                                Sua cidade de origem ajuda a organizar os custos de deslocamento.
+                            </small>
+
+                        </div>
+
+
+                        <div class="dica-contextual">
+
+                            <i class="fa-regular fa-lightbulb"
+                                aria-hidden="true"></i>
+
+                            <div>
+
+                                <strong>Ainda está em dúvida?</strong>
+
+                                <p>
+                                    Explore os destinos disponíveis no TripInsight
+                                    e conheça suas atrações e estimativas de gastos.
+                                </p>
+
+                                <a href="destinos.html">
+
+                                    Explorar destinos
+
+                                    <i class="fa-solid fa-arrow-right"
+                                        aria-hidden="true"></i>
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- ETAPA 02 - DATAS -->
+
+                    <section class="grupo-formulario"
+                        id="etapaDatas">
+
+                        <div class="titulo-grupo">
+
+                            <div class="icone-grupo icone-datas">
+
+                                <i class="fa-regular fa-calendar-days"
+                                    aria-hidden="true"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span class="numero-grupo">ETAPA 02</span>
+
+                                <h3>Quando será a aventura?</h3>
+
+                                <p>
+                                    Escolha o período da sua viagem.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="grade-campos">
+
+                            <div class="campo">
+
+                                <label for="dataIda">
+
+                                    Data de ida
+
+                                    <span class="obrigatorio">*</span>
+
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="dataIda"
+                                    name="dataIda"
+                                    required>
+
+                            </div>
+
+
+                            <div class="campo">
+
+                                <label for="dataVolta">
+
+                                    Data de volta
+
+                                    <span class="obrigatorio">*</span>
+
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="dataVolta"
+                                    name="dataVolta"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="duracao-viagem"
+                            id="duracaoViagem"
+                            aria-live="polite">
+
+                            <div class="duracao-item">
+
+                                <i class="fa-regular fa-sun"
+                                    aria-hidden="true"></i>
+
+                                <div>
+
+                                    <strong id="totalDias">--</strong>
+
+                                    <span>Dias de viagem</span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="duracao-divisor"></div>
+
+                            <div class="duracao-item">
+
+                                <i class="fa-regular fa-moon"
+                                    aria-hidden="true"></i>
+
+                                <div>
+
+                                    <strong id="totalNoites">--</strong>
+
+                                    <span>Noites de viagem</span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <small class="ajuda-campos">
+
+                            Não se preocupe se seus planos mudarem.
+                            Você poderá editar as datas posteriormente.
+
                         </small>
 
-                    </div>
-
-                </div>
+                    </section>
 
 
-                <!-- DATAS -->
+                    <!-- ETAPA 03 - VIAJANTES -->
 
-                <div class="grupo-formulario">
+                    <section class="grupo-formulario"
+                        id="etapaViajantes">
 
-                    <div class="titulo-grupo">
+                        <div class="titulo-grupo">
 
-                        <span class="numero-grupo">02</span>
+                            <div class="icone-grupo icone-viajantes">
 
-                        <div>
-                            <h3>Quando pretende viajar?</h3>
+                                <i class="fa-solid fa-people-group"
+                                    aria-hidden="true"></i>
 
-                            <p>
-                                Escolha as datas previstas para sua viagem.
-                            </p>
-                        </div>
+                            </div>
 
-                    </div>
+                            <div>
 
+                                <span class="numero-grupo">ETAPA 03</span>
 
-                    <div class="grade-campos">
+                                <h3>Quem vai embarcar?</h3>
 
-                        <div class="campo">
+                                <p>
+                                    Cada companhia torna a viagem única.
+                                </p>
 
-                            <label for="dataIda">
-                                Data de ida
-                                <span class="obrigatorio">*</span>
-                            </label>
-
-                            <input
-                                type="date"
-                                id="dataIda"
-                                name="dataIda"
-                                required>
-
-                        </div>
-
-
-                        <div class="campo">
-
-                            <label for="dataVolta">
-                                Data de volta
-                                <span class="obrigatorio">*</span>
-                            </label>
-
-                            <input
-                                type="date"
-                                id="dataVolta"
-                                name="dataVolta"
-                                required>
-
-                        </div>
-
-                    </div>
-
-                    <small class="ajuda-campos">
-                        Ainda não sabe as datas exatas? Você poderá ajustá-las depois.
-                    </small>
-
-                </div>
-
-
-                <!-- VIAJANTES -->
-
-                <div class="grupo-formulario">
-
-                    <div class="titulo-grupo">
-
-                        <span class="numero-grupo">03</span>
-
-                        <div>
-                            <h3>Quem vai viajar?</h3>
-
-                            <p>
-                                Informe a quantidade e o perfil dos viajantes.
-                            </p>
-                        </div>
-
-                    </div>
-
-
-                    <div class="grade-campos">
-
-                        <div class="campo">
-
-                            <label for="quantidadeViajantes">
-                                Quantidade de pessoas
-                                <span class="obrigatorio">*</span>
-                            </label>
-
-                            <input
-                                type="number"
-                                id="quantidadeViajantes"
-                                name="quantidadeViajantes"
-                                min="1"
-                                max="100"
-                                value="1"
-                                required>
+                            </div>
 
                         </div>
 
@@ -341,187 +614,1032 @@
                         <div class="campo">
 
                             <label for="perfilViagem">
-                                Perfil da viagem
+
+                                Com quem você vai viajar?
+
                                 <span class="obrigatorio">*</span>
+
                             </label>
+
+                            <div class="opcoes-perfil"
+                                id="opcoesPerfil">
+
+                                <button type="button"
+                                    class="opcao-perfil selecionada"
+                                    data-perfil="Sozinho"
+                                    aria-pressed="true">
+
+                                    <i class="fa-solid fa-person"
+                                        aria-hidden="true"></i>
+
+                                    <strong>Sozinho(a)</strong>
+
+                                    <small>Minha própria aventura</small>
+
+                                </button>
+
+
+                                <button type="button"
+                                    class="opcao-perfil"
+                                    data-perfil="Casal"
+                                    aria-pressed="false">
+
+                                    <i class="fa-regular fa-heart"
+                                        aria-hidden="true"></i>
+
+                                    <strong>Casal</strong>
+
+                                    <small>Momentos a dois</small>
+
+                                </button>
+
+
+                                <button type="button"
+                                    class="opcao-perfil"
+                                    data-perfil="Familia"
+                                    aria-pressed="false">
+
+                                    <i class="fa-solid fa-people-roof"
+                                        aria-hidden="true"></i>
+
+                                    <strong>Família</strong>
+
+                                    <small>Memórias em família</small>
+
+                                </button>
+
+
+                                <button type="button"
+                                    class="opcao-perfil"
+                                    data-perfil="Amigos"
+                                    aria-pressed="false">
+
+                                    <i class="fa-solid fa-user-group"
+                                        aria-hidden="true"></i>
+
+                                    <strong>Amigos</strong>
+
+                                    <small>Aventuras compartilhadas</small>
+
+                                </button>
+
+
+                                <button type="button"
+                                    class="opcao-perfil"
+                                    data-perfil="Grupo"
+                                    aria-pressed="false">
+
+                                    <i class="fa-solid fa-users"
+                                        aria-hidden="true"></i>
+
+                                    <strong>Grupo</strong>
+
+                                    <small>Explorando juntos</small>
+
+                                </button>
+
+                            </div>
+
+
+                            <!-- SELETOR PARA INTEGRAÇÃO COM JAVASCRIPT -->
 
                             <select
                                 id="perfilViagem"
                                 name="perfilViagem"
+                                class="seletor-integracao"
+                                aria-label="Perfil da viagem"
                                 required>
 
-                                <option value="Sozinho">
-                                    Vou sozinho(a)
+                                <option value="Sozinho">Sozinho(a)</option>
+                                <option value="Casal">Casal</option>
+                                <option value="Familia">Família</option>
+                                <option value="Amigos">Amigos</option>
+                                <option value="Grupo">Grupo</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="quantidadeViajantes">
+
+                                Quantidade de viajantes
+
+                                <span class="obrigatorio">*</span>
+
+                            </label>
+
+                            <div class="controle-quantidade">
+
+                                <button type="button"
+                                    id="diminuirViajantes"
+                                    aria-label="Diminuir quantidade de viajantes">
+
+                                    <i class="fa-solid fa-minus"
+                                        aria-hidden="true"></i>
+
+                                </button>
+
+                                <input
+                                    type="number"
+                                    id="quantidadeViajantes"
+                                    name="quantidadeViajantes"
+                                    min="1"
+                                    max="100"
+                                    value="1"
+                                    required>
+
+                                <button type="button"
+                                    id="aumentarViajantes"
+                                    aria-label="Aumentar quantidade de viajantes">
+
+                                    <i class="fa-solid fa-plus"
+                                        aria-hidden="true"></i>
+
+                                </button>
+
+                            </div>
+
+                            <small>
+                                Inclua todas as pessoas que participarão da viagem.
+                            </small>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- ETAPA 04 - ORÇAMENTO -->
+
+                    <section class="grupo-formulario"
+                        id="etapaOrcamento">
+
+                        <div class="titulo-grupo">
+
+                            <div class="icone-grupo icone-orcamento">
+
+                                <i class="fa-solid fa-wallet"
+                                    aria-hidden="true"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span class="numero-grupo">ETAPA 04</span>
+
+                                <h3>Viaje do seu jeito</h3>
+
+                                <p>
+                                    Encontre o equilíbrio entre experiências e orçamento.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="estiloViagem">
+
+                                Qual é o seu estilo de viagem?
+
+                                <span class="obrigatorio">*</span>
+
+                            </label>
+
+                            <div class="opcoes-estilo"
+                                id="opcoesEstilo">
+
+
+                                <button type="button"
+                                    class="opcao-estilo selecionada"
+                                    data-estilo="Economico"
+                                    aria-pressed="true">
+
+                                    <div class="estilo-icone economico">
+
+                                        <i class="fa-solid fa-piggy-bank"
+                                            aria-hidden="true"></i>
+
+                                    </div>
+
+                                    <div>
+
+                                        <strong>Econômico</strong>
+
+                                        <p>
+                                            Priorize economia, hospedagens acessíveis
+                                            e passeios com bom custo-benefício.
+                                        </p>
+
+                                    </div>
+
+                                    <span class="indicador-selecao"
+                                        aria-hidden="true"></span>
+
+                                </button>
+
+
+                                <button type="button"
+                                    class="opcao-estilo"
+                                    data-estilo="Intermediario"
+                                    aria-pressed="false">
+
+                                    <div class="estilo-icone intermediario">
+
+                                        <i class="fa-solid fa-scale-balanced"
+                                            aria-hidden="true"></i>
+
+                                    </div>
+
+                                    <div>
+
+                                        <strong>Intermediário</strong>
+
+                                        <p>
+                                            Equilibre conforto, experiências
+                                            e gastos durante a viagem.
+                                        </p>
+
+                                    </div>
+
+                                    <span class="indicador-selecao"
+                                        aria-hidden="true"></span>
+
+                                </button>
+
+
+                                <button type="button"
+                                    class="opcao-estilo"
+                                    data-estilo="Confortavel"
+                                    aria-pressed="false">
+
+                                    <div class="estilo-icone confortavel">
+
+                                        <i class="fa-regular fa-gem"
+                                            aria-hidden="true"></i>
+
+                                    </div>
+
+                                    <div>
+
+                                        <strong>Confortável</strong>
+
+                                        <p>
+                                            Priorize comodidade, boas hospedagens
+                                            e experiências especiais.
+                                        </p>
+
+                                    </div>
+
+                                    <span class="indicador-selecao"
+                                        aria-hidden="true"></span>
+
+                                </button>
+
+                            </div>
+
+
+                            <select
+                                id="estiloViagem"
+                                name="estiloViagem"
+                                class="seletor-integracao"
+                                aria-label="Estilo da viagem"
+                                required>
+
+                                <option value="Economico">Econômico</option>
+
+                                <option value="Intermediario">Intermediário</option>
+
+                                <option value="Confortavel">Confortável</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="orcamentoMaximo">
+
+                                Qual é o seu orçamento total?
+
+                                <span class="campo-opcional">Opcional</span>
+
+                            </label>
+
+                            <div class="campo-moeda">
+
+                                <span>R$</span>
+
+                                <input
+                                    type="number"
+                                    id="orcamentoMaximo"
+                                    name="orcamentoMaximo"
+                                    min="0"
+                                    max="99999999.99"
+                                    step="0.01"
+                                    placeholder="0,00">
+
+                            </div>
+
+                            <small>
+
+                                Informe o valor disponível para todos os viajantes,
+                                considerando transporte, hospedagem, alimentação e passeios.
+
+                            </small>
+
+                        </div>
+
+
+                        <div class="divisao-orcamento"
+                            aria-live="polite">
+
+                            <div>
+
+                                <span>Orçamento por pessoa</span>
+
+                                <strong id="orcamentoPorPessoa">
+                                    Não definido
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Orçamento por dia</span>
+
+                                <strong id="orcamentoPorDia">
+                                    Não definido
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="dica-contextual dica-financeira">
+
+                            <i class="fa-solid fa-chart-pie"
+                                aria-hidden="true"></i>
+
+                            <div>
+
+                                <strong>Seu dinheiro, sob controle.</strong>
+
+                                <p>
+                                    Depois de criar o planejamento, você poderá
+                                    registrar suas despesas por categoria e
+                                    acompanhar quanto ainda pode gastar.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- ETAPA 05 - DETALHES -->
+
+                    <section class="grupo-formulario"
+                        id="etapaDetalhes">
+
+                        <div class="titulo-grupo">
+
+                            <div class="icone-grupo icone-detalhes">
+
+                                <i class="fa-regular fa-pen-to-square"
+                                    aria-hidden="true"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span class="numero-grupo">ETAPA 05</span>
+
+                                <h3>Os pequenos detalhes</h3>
+
+                                <p>
+                                    Deixe sua viagem ainda mais personalizada.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="observacoes">
+
+                                Anotações e desejos para a viagem
+
+                                <span class="campo-opcional">Opcional</span>
+
+                            </label>
+
+                            <textarea
+                                id="observacoes"
+                                name="observacoes"
+                                rows="5"
+                                maxlength="1000"
+                                aria-describedby="contadorObservacoes"
+                                placeholder="Quais lugares você sonha conhecer? Tem alguma atividade especial, restaurante, passeio ou necessidade que deseja incluir?"></textarea>
+
+                            <div class="rodape-textarea">
+
+                                <small>
+                                    Este espaço é seu. Anote o que quiser!
+                                </small>
+
+                                <small id="contadorObservacoes">
+                                    0/1000
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="campo campo-status"
+                            id="campoStatus"
+                            hidden>
+
+                            <label for="statusViagem">
+                                Situação da viagem
+                            </label>
+
+                            <select id="statusViagem"
+                                name="statusViagem">
+
+                                <option value="planejada">
+                                    Planejada
                                 </option>
 
-                                <option value="Casal">
-                                    Casal
+                                <option value="em_andamento">
+                                    Em andamento
                                 </option>
 
-                                <option value="Familia">
-                                    Família
+                                <option value="concluida">
+                                    Concluída
                                 </option>
 
-                                <option value="Amigos">
-                                    Amigos
-                                </option>
-
-                                <option value="Grupo">
-                                    Grupo de viagem
+                                <option value="cancelada">
+                                    Cancelada
                                 </option>
 
                             </select>
 
                         </div>
 
+                    </section>
+
+
+                    <!-- MENSAGENS DO FORMULÁRIO -->
+
+                    <div class="mensagem-planejamento"
+                        id="mensagemPlanejamento"
+                        role="status"
+                        aria-live="polite"
+                        aria-atomic="true"
+                        hidden>
                     </div>
 
-                </div>
+
+                    <!-- AÇÕES -->
+
+                    <div class="finalizar-planejamento">
+
+                        <div class="finalizar-texto">
+
+                            <div class="finalizar-icone">
+
+                                <i class="fa-solid fa-plane-departure"
+                                    aria-hidden="true"></i>
+
+                            </div>
+
+                            <div>
+
+                                <h3>Pronto para embarcar?</h3>
+
+                                <p>
+                                    Sua próxima aventura está prestes a começar.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="acoes-formulario">
+
+                            <a href="dashboard.html"
+                                class="btn-secundario">
+
+                                Cancelar
+
+                            </a>
+
+                            <button
+                                type="submit"
+                                class="btn-principal"
+                                id="btnCriarPlanejamento">
+
+                                <i class="fa-solid fa-check"
+                                    aria-hidden="true"></i>
+
+                                <span id="textoBotaoPlanejamento">
+                                    Criar meu planejamento
+                                </span>
+
+                                <i class="fa-solid fa-arrow-right"
+                                    aria-hidden="true"></i>
+
+                            </button>
+
+                        </div>
+
+                        <p class="aviso-formulario">
+
+                            <i class="fa-solid fa-circle-info"
+                                aria-hidden="true"></i>
+
+                            Você poderá editar seu planejamento
+                            e criar outras viagens sempre que quiser.
+
+                        </p>
+
+                    </div>
+
+                </form>
+
+            </section>
 
 
-                <!-- ORÇAMENTO E ESTILO -->
+            <!-- PAINEL LATERAL -->
 
-                <div class="grupo-formulario">
+            <aside class="painel-lateral"
+                aria-label="Resumo do planejamento">
 
-                    <div class="titulo-grupo">
 
-                        <span class="numero-grupo">04</span>
+                <!-- RESUMO INTERATIVO -->
+
+                <section class="card-resumo">
+
+                    <div class="resumo-cabecalho">
+
+                        <span class="tag">
+
+                            <span class="ponto-ao-vivo"></span>
+
+                            PRÉVIA DA VIAGEM
+
+                        </span>
+
+                        <h2>Seu próximo destino</h2>
+
+                        <p>
+                            Acompanhe seu planejamento ganhar forma.
+                        </p>
+
+                    </div>
+
+
+                    <!-- IMAGEM DO DESTINO -->
+
+                    <div class="resumo-imagem"
+                        id="resumoImagemContainer">
+
+                        <img
+                            id="resumoImagem"
+                            alt=""
+                            hidden>
+
+                        <div class="resumo-imagem-vazia"
+                            id="resumoImagemVazia">
+
+                            <i class="fa-solid fa-earth-americas"
+                                aria-hidden="true"></i>
+
+                            <span>O mundo espera por você</span>
+
+                        </div>
+
+                        <div class="resumo-imagem-overlay"></div>
+
+                        <span class="resumo-status"
+                            id="resumoStatus">
+
+                            <i class="fa-solid fa-suitcase"
+                                aria-hidden="true"></i>
+
+                            Em planejamento
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="resumo-conteudo">
+
+                        <h3 id="resumoNomeViagem">
+                            Minha próxima viagem
+                        </h3>
+
+                        <p class="resumo-destino"
+                            id="resumoDestino">
+
+                            Destino ainda não escolhido
+
+                        </p>
+
+
+                        <div class="resumo-informacoes">
+
+
+                            <div class="resumo-item">
+
+                                <div class="resumo-item-icone">
+
+                                    <i class="fa-solid fa-location-dot"
+                                        aria-hidden="true"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <span>Saindo de</span>
+
+                                    <strong id="resumoOrigem">
+                                        Não informado
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="resumo-item">
+
+                                <div class="resumo-item-icone">
+
+                                    <i class="fa-regular fa-calendar"
+                                        aria-hidden="true"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <span>Período da viagem</span>
+
+                                    <strong id="resumoDatas">
+                                        Datas não definidas
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="resumo-item">
+
+                                <div class="resumo-item-icone">
+
+                                    <i class="fa-regular fa-clock"
+                                        aria-hidden="true"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <span>Duração</span>
+
+                                    <strong id="resumoDuracao">
+                                        A definir
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="resumo-item">
+
+                                <div class="resumo-item-icone">
+
+                                    <i class="fa-solid fa-users"
+                                        aria-hidden="true"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <span>Viajantes</span>
+
+                                    <strong id="resumoViajantes">
+                                        1 viajante
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="resumo-item">
+
+                                <div class="resumo-item-icone">
+
+                                    <i class="fa-solid fa-heart"
+                                        aria-hidden="true"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <span>Companhia</span>
+
+                                    <strong id="resumoPerfil">
+                                        Sozinho(a)
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="resumo-item">
+
+                                <div class="resumo-item-icone">
+
+                                    <i class="fa-solid fa-star"
+                                        aria-hidden="true"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <span>Estilo de viagem</span>
+
+                                    <strong id="resumoEstilo">
+                                        Econômico
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- RESUMO FINANCEIRO -->
+
+                        <div class="resumo-financeiro">
+
+                            <div class="resumo-financeiro-topo">
+
+                                <span>
+
+                                    <i class="fa-solid fa-wallet"
+                                        aria-hidden="true"></i>
+
+                                    Orçamento planejado
+
+                                </span>
+
+                                <strong id="resumoOrcamento">
+                                    Não definido
+                                </strong>
+
+                            </div>
+
+                            <div class="resumo-financeiro-divisor"></div>
+
+                            <div class="resumo-financeiro-linha">
+
+                                <span>Por viajante</span>
+
+                                <strong id="resumoPorPessoa">--</strong>
+
+                            </div>
+
+                            <div class="resumo-financeiro-linha">
+
+                                <span>Por dia de viagem</span>
+
+                                <strong id="resumoPorDia">--</strong>
+
+                            </div>
+
+                        </div>
+
+                        <p class="resumo-aviso">
+
+                            <i class="fa-solid fa-rotate"
+                                aria-hidden="true"></i>
+
+                            Este resumo será atualizado conforme você preencher o formulário.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- CHECKLIST DO PLANEJAMENTO -->
+
+                <section class="card-checklist">
+
+                    <div class="checklist-cabecalho">
+
+                        <div class="checklist-icone">
+
+                            <i class="fa-solid fa-list-check"
+                                aria-hidden="true"></i>
+
+                        </div>
 
                         <div>
-                            <h3>Como você pretende viajar?</h3>
 
-                            <p>
-                                Essas informações ajudam a estimar os gastos.
-                            </p>
-                        </div>
+                            <h3>Antes de embarcar</h3>
 
-                    </div>
-
-
-                    <div class="campo">
-
-                        <label for="estiloViagem">
-                            Estilo de viagem
-                            <span class="obrigatorio">*</span>
-                        </label>
-
-                        <select
-                            id="estiloViagem"
-                            name="estiloViagem"
-                            required>
-
-                            <option value="Economico">
-                                Econômico
-                            </option>
-
-                            <option value="Intermediario">
-                                Intermediário
-                            </option>
-
-                            <option value="Confortavel">
-                                Confortável
-                            </option>
-
-                        </select>
-
-                        <small>
-                            Considere o tipo de hospedagem, alimentação e passeios que prefere.
-                        </small>
-
-                    </div>
-
-
-                    <div class="campo">
-
-                        <label for="orcamentoMaximo">
-                            Qual é o seu orçamento máximo?
-                        </label>
-
-                        <div class="campo-moeda">
-
-                            <span>R$</span>
-
-                            <input
-                                type="number"
-                                id="orcamentoMaximo"
-                                name="orcamentoMaximo"
-                                min="0"
-                                step="0.01"
-                                placeholder="Ex.: 5000">
+                            <p>Seu checklist de planejamento</p>
 
                         </div>
 
-                        <small>
-                            Campo opcional. Informe quanto pretende gastar no total da viagem.
-                        </small>
-
                     </div>
 
-                </div>
 
+                    <div class="checklist-progresso">
 
-                <!-- OBSERVAÇÕES -->
-
-                <div class="grupo-formulario">
-
-                    <div class="titulo-grupo">
-
-                        <span class="numero-grupo">05</span>
-
-                        <div>
-                            <h3>Algum detalhe importante?</h3>
-
-                            <p>
-                                Adicione informações que ajudem a organizar sua viagem.
-                            </p>
-                        </div>
+                        <span id="contadorChecklist">
+                            0 de 5 etapas
+                        </span>
 
                     </div>
 
 
-                    <div class="campo">
+                    <ul class="lista-checklist"
+                        id="checklistPlanejamento">
 
-                        <label for="observacoes">
-                            Observações
-                        </label>
+                        <li data-checklist="destino">
 
-                        <textarea
-                            id="observacoes"
-                            name="observacoes"
-                            rows="4"
-                            maxlength="1000"
-                            placeholder="Ex.: Quero conhecer praias, visitar pontos turísticos e economizar com hospedagem..."></textarea>
+                            <span class="checklist-marcador"></span>
+
+                            Definir destino e origem
+
+                        </li>
+
+                        <li data-checklist="datas">
+
+                            <span class="checklist-marcador"></span>
+
+                            Escolher as datas
+
+                        </li>
+
+                        <li data-checklist="viajantes">
+
+                            <span class="checklist-marcador"></span>
+
+                            Organizar os viajantes
+
+                        </li>
+
+                        <li data-checklist="orcamento">
+
+                            <span class="checklist-marcador"></span>
+
+                            Definir estilo de viagem
+
+                        </li>
+
+                        <li data-checklist="detalhes">
+
+                            <span class="checklist-marcador"></span>
+
+                            Revisar detalhes opcionais
+
+                        </li>
+
+                    </ul>
+
+                </section>
+
+
+                <!-- CARD DE DICAS -->
+
+                <section class="card-dicas">
+
+                    <div class="card-dicas-icone">
+
+                        <i class="fa-regular fa-lightbulb"
+                            aria-hidden="true"></i>
 
                     </div>
 
-                </div>
+                    <span class="tag">VIAJE COM INTELIGÊNCIA</span>
 
+                    <h3>
+                        Pequenas escolhas,
+                        grandes economias.
+                    </h3>
 
-                <!-- AÇÕES -->
+                    <p>
+                        Descubra como economizar com passagens,
+                        hospedagens, alimentação e muito mais.
+                    </p>
 
-                <div class="acoes-formulario">
+                    <a href="dicas.html"
+                        class="link-dicas">
 
-                    <a href="dashboard.html" class="btn-secundario">
-                        Cancelar
+                        Conhecer dicas de viagem
+
+                        <i class="fa-solid fa-arrow-right"
+                            aria-hidden="true"></i>
+
                     </a>
 
-                    <button
-                        type="submit"
-                        class="btn-principal"
-                        id="btnCriarPlanejamento">
+                </section>
 
-                        Criar planejamento
-                        <span>→</span>
+            </aside>
 
-                    </button>
+        </div>
+
+
+        <!-- BENEFÍCIOS DO PLANEJAMENTO -->
+
+        <section class="beneficios-planejamento">
+
+            <article class="beneficio">
+
+                <div class="beneficio-icone">
+
+                    <i class="fa-solid fa-infinity"
+                        aria-hidden="true"></i>
 
                 </div>
 
-                <p class="aviso-formulario">
-                    Você poderá editar as informações e criar outros planejamentos sempre que quiser.
-                </p>
+                <div>
 
-            </form>
+                    <h3>Sem limites</h3>
+
+                    <p>
+                        Crie quantas viagens quiser, inclusive para o mesmo destino.
+                    </p>
+
+                </div>
+
+            </article>
+
+
+            <article class="beneficio">
+
+                <div class="beneficio-icone">
+
+                    <i class="fa-solid fa-chart-line"
+                        aria-hidden="true"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>Controle financeiro</h3>
+
+                    <p>
+                        Acompanhe seus gastos e mantenha seu orçamento organizado.
+                    </p>
+
+                </div>
+
+            </article>
+
+
+            <article class="beneficio">
+
+                <div class="beneficio-icone">
+
+                    <i class="fa-solid fa-sliders"
+                        aria-hidden="true"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>Do seu jeito</h3>
+
+                    <p>
+                        Personalize destinos, datas, viajantes e experiências.
+                    </p>
+
+                </div>
+
+            </article>
 
         </section>
 
@@ -532,12 +1650,29 @@
 
     <footer class="footer">
 
-        <p>
-            © 2026 TripInsight. Planeje melhor, viaje mais.
-        </p>
+        <div class="footer-conteudo">
+
+            <a href="dashboard.html" class="footer-logo">
+
+                <i class="fa-solid fa-plane"
+                    aria-hidden="true"></i>
+
+                TripInsight
+
+            </a>
+
+            <p>
+                © 2026 TripInsight. Planeje melhor, viaje mais.
+            </p>
+
+        </div>
 
     </footer>
 
+
+    <!-- JAVASCRIPT -->
+
+    <script src="../JS/header.js"></script>
 
     <script src="../JS/planejamento.js"></script>
 

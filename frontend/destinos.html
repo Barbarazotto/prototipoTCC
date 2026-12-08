@@ -9,8 +9,15 @@
 
     <title>Destinos | TripInsight</title>
 
+    <!-- PREFERÊNCIAS GLOBAIS -->
+
+    <script src="../JS/preferencias.js"></script>
+
+    <!-- ESTILIZAÇÃO -->
+
     <link rel="stylesheet" href="../CSS/destinos.css">
     <link rel="stylesheet" href="../CSS/header.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
 
 </head>
 
@@ -54,7 +61,7 @@
 
         <!-- PESQUISA -->
 
-        <section class="pesquisa">
+        <section class="pesquisa" aria-label="Pesquisa de destinos">
 
             <input
                 type="search"
@@ -70,12 +77,19 @@
         </section>
 
 
-        <p id="mensagemResultados" class="mensagem-resultados"></p>
+        <p
+            id="mensagemResultados"
+            class="mensagem-resultados"
+            role="status"
+            aria-live="polite">
+        </p>
 
 
         <!-- LISTA DE DESTINOS -->
 
-        <section class="lista-destinos">
+        <section
+            class="lista-destinos"
+            aria-label="Destinos disponíveis">
 
 
             <!-- GRAMADO -->
@@ -106,7 +120,9 @@
                         e as paisagens da Serra Gaúcha.
                     </p>
 
-                    <a href="login.html" class="botao-explorar">
+                    <a href="login.html"
+                       class="botao-explorar"
+                       aria-label="Explorar Gramado">
                         Explorar destino →
                     </a>
 
@@ -143,7 +159,9 @@
                         naturais e passeios pelo litoral pernambucano.
                     </p>
 
-                    <a href="login.html" class="botao-explorar">
+                    <a href="login.html"
+                       class="botao-explorar"
+                       aria-label="Explorar Porto de Galinhas">
                         Explorar destino →
                     </a>
 
@@ -180,7 +198,9 @@
                         e as praias da capital baiana.
                     </p>
 
-                    <a href="login.html" class="botao-explorar">
+                    <a href="login.html"
+                       class="botao-explorar"
+                       aria-label="Explorar Salvador">
                         Explorar destino →
                     </a>
 
@@ -200,6 +220,7 @@
                         src="../image/destinos/rio-de-janeiro.jpg"
                         alt="Vista do Rio de Janeiro"
                         class="imagem-destino"
+                        loading="lazy"
                     >
 
                 </div>
@@ -217,7 +238,9 @@
                         e atrações culturais da cidade maravilhosa.
                     </p>
 
-                    <a href="login.html" class="botao-explorar">
+                    <a href="login.html"
+                       class="botao-explorar"
+                       aria-label="Explorar Rio de Janeiro">
                         Explorar destino →
                     </a>
 
@@ -237,6 +260,7 @@
                         src="../image/destinos/foz-do-iguacu.jpg"
                         alt="Cataratas do Iguaçu, no Paraná"
                         class="imagem-destino"
+                        loading="lazy"
                     >
 
                 </div>
@@ -254,7 +278,9 @@
                         e as atrações naturais da região.
                     </p>
 
-                    <a href="login.html" class="botao-explorar">
+                    <a href="login.html"
+                       class="botao-explorar"
+                       aria-label="Explorar Foz do Iguaçu">
                         Explorar destino →
                     </a>
 
@@ -274,6 +300,7 @@
                         src="../image/destinos/maragogi.jpg"
                         alt="Praia de águas claras em Maragogi"
                         class="imagem-destino"
+                        loading="lazy"
                     >
 
                 </div>
@@ -291,7 +318,9 @@
                         e as piscinas naturais do litoral alagoano.
                     </p>
 
-                    <a href="login.html" class="botao-explorar">
+                    <a href="login.html"
+                       class="botao-explorar"
+                       aria-label="Explorar Maragogi">
                         Explorar destino →
                     </a>
 
@@ -311,6 +340,7 @@
                         src="../image/destinos/lencois-maranhenses.jpg"
                         alt="Dunas e lagoas dos Lençóis Maranhenses"
                         class="imagem-destino"
+                        loading="lazy"
                     >
 
                 </div>
@@ -328,7 +358,9 @@
                         que formam uma das paisagens mais conhecidas do Brasil.
                     </p>
 
-                    <a href="login.html" class="botao-explorar">
+                    <a href="login.html"
+                       class="botao-explorar"
+                       aria-label="Explorar Lençóis Maranhenses">
                         Explorar destino →
                     </a>
 
@@ -348,6 +380,7 @@
                         src="../image/destinos/bonito.jpg"
                         alt="Rio de águas cristalinas em Bonito"
                         class="imagem-destino"
+                        loading="lazy"
                     >
 
                 </div>
@@ -365,7 +398,9 @@
                         cachoeiras e atividades em meio à natureza.
                     </p>
 
-                    <a href="login.html" class="botao-explorar">
+                    <a href="login.html"
+                       class="botao-explorar"
+                       aria-label="Explorar Bonito">
                         Explorar destino →
                     </a>
 
@@ -385,6 +420,7 @@
                         src="../image/destinos/campos-do-jordao.jpg"
                         alt="Paisagem de Campos do Jordão, em São Paulo"
                         class="imagem-destino"
+                        loading="lazy"
                     >
 
                 </div>
@@ -402,7 +438,9 @@
                         característica e os passeios pela Serra da Mantiqueira.
                     </p>
 
-                    <a href="login.html" class="botao-explorar">
+                    <a href="login.html"
+                       class="botao-explorar"
+                       aria-label="Explorar Campos do Jordão">
                         Explorar destino →
                     </a>
 
@@ -416,7 +454,7 @@
 
         <!-- NENHUM RESULTADO -->
 
-        <p id="nenhumDestino">
+        <p id="nenhumDestino" role="status">
             Nenhum destino encontrado.
         </p>
 

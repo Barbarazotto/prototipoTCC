@@ -1,5 +1,38 @@
 
-/* CONFIGURAÇÕES GERAIS */
+/* =========================================================
+   TRIPINSIGHT | DASHBOARD
+========================================================= */
+
+
+/* VARIÁVEIS */
+
+:root {
+    --fundo: var(--pref-fundo, #f5f7fb);
+    --superficie: var(--pref-superficie, #ffffff);
+    --superficie-secundaria: var(--pref-superficie-secundaria, #f8fafc);
+
+    --titulo: var(--pref-titulo, #172554);
+    --texto: var(--pref-texto, #334155);
+    --texto-secundario: var(--pref-texto-secundario, #64748b);
+    --borda: var(--pref-borda, #e2e8f0);
+
+    --azul: var(--pref-azul, #2563eb);
+    --azul-claro: var(--pref-azul-claro, #eff6ff);
+
+    --verde: var(--pref-verde, #059669);
+    --vermelho: var(--pref-vermelho, #dc2626);
+    --amarelo: var(--pref-amarelo, #d97706);
+
+    --sombra-card: 0 5px 24px rgba(15, 23, 42, 0.05);
+    --sombra-hover: 0 15px 35px rgba(37, 99, 235, 0.12);
+
+    --raio: 20px;
+}
+
+
+/* =========================================================
+   CONFIGURAÇÕES GERAIS
+========================================================= */
 
 * {
     margin: 0;
@@ -10,240 +43,397 @@
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: 100px;
 }
 
 body {
-    background: #f5f7fb;
-    color: #253047;
     min-height: 100vh;
+    background: var(--fundo);
+    color: var(--texto);
 }
 
 a {
     text-decoration: none;
+    color: inherit;
 }
 
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
 
-/* CABEÇALHO */
+button {
+    cursor: pointer;
+}
 
-.header {
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+img {
+    max-width: 100%;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid var(--azul);
+    outline-offset: 4px;
+}
+
+::selection {
+    background: #bfdbfe;
+    color: #172554;
+}
+
+.pagina-dashboard {
     width: 100%;
-    min-height: 82px;
-    padding: 0 8%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #ffffff;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-    position: relative;
-    z-index: 10;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    flex-shrink: 0;
-}
-
-.logo-icon {
-    color: #2563eb;
-    font-size: 25px;
-}
-
-.logo h1 {
-    color: #2563eb;
-    font-size: 23px;
-    font-weight: 700;
-}
-
-.nav {
-    display: flex;
-    align-items: center;
-    gap: 35px;
-}
-
-.nav a {
-    color: #536078;
-    font-size: 14px;
-    font-weight: 600;
-    transition: 0.3s;
-    white-space: nowrap;
-}
-
-.nav a:hover,
-.nav a.ativo {
-    color: #2563eb;
-}
-
-
-/* ÁREA DO USUÁRIO */
-
-.area-usuario {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.botao-perfil {
-    width: 43px;
-    height: 43px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border: 2px solid #dbeafe;
-    border-radius: 50%;
-    background: #2563eb;
-    color: #ffffff;
-    font-size: 17px;
-    font-weight: 700;
-    transition: 0.3s;
-}
-
-.botao-perfil:hover {
-    border-color: #2563eb;
-    transform: scale(1.05);
-}
-
-.botao-perfil img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-
-/* CONTEÚDO */
-
-main {
-    width: 100%;
-    max-width: 1120px;
+    max-width: 1320px;
     margin: 0 auto;
-    padding: 45px 25px 70px;
+    padding: 36px 35px 65px;
 }
 
-
-/* BOAS-VINDAS */
-
-.boas-vindas {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 30px;
-    margin-bottom: 30px;
-}
-
-.boas-texto {
-    max-width: 720px;
+.pagina-dashboard section {
+    scroll-margin-top: 100px;
 }
 
 .tag {
     display: inline-block;
-    color: #2563eb;
-    font-size: 9px;
-    font-weight: bold;
-    letter-spacing: 1px;
+    color: var(--azul);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    line-height: 1.6;
     margin-bottom: 8px;
 }
 
-.boas-vindas h2 {
-    font-size: 30px;
-    line-height: 1.2;
-    margin-bottom: 10px;
-}
 
-.boas-vindas h2 span {
-    color: #2563eb;
-}
+/* =========================================================
+   BOTÕES
+========================================================= */
 
-.boas-vindas p {
-    color: #777;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-
-/* BOTÃO PRINCIPAL */
-
-.btn-principal {
+.btn-principal,
+.btn-secundario,
+.btn-perigo,
+.btn-atualizar,
+.btn-hero-secundario,
+.btn-comunidade,
+.btn-gerenciar-viagem {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: none;
-    background: #2563eb;
-    color: #ffffff;
-    padding: 11px 18px;
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: bold;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: 0.3s;
+    gap: 9px;
+    min-height: 46px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    transition:
+        background 0.25s,
+        color 0.25s,
+        border-color 0.25s,
+        transform 0.25s,
+        box-shadow 0.25s;
 }
 
-.btn-principal:hover {
+.btn-principal,
+.btn-gerenciar-viagem {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 5px 12px rgba(37, 99, 235, 0.15);
+}
+
+.btn-principal:hover:not(:disabled),
+.btn-gerenciar-viagem:hover:not(:disabled) {
     background: #1d4ed8;
+    border-color: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.23);
+}
+
+.btn-secundario,
+.btn-atualizar {
+    background: var(--superficie);
+    color: var(--texto);
+    border-color: var(--borda);
+}
+
+.btn-secundario:hover:not(:disabled),
+.btn-atualizar:hover:not(:disabled) {
+    background: var(--azul-claro);
+    color: var(--azul);
+    border-color: var(--azul);
+}
+
+.btn-perigo {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+}
+
+.btn-perigo:hover:not(:disabled) {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.btn-atualizar {
+    font-size: 12px;
+    padding: 10px 15px;
+}
+
+.btn-atualizar i {
+    color: var(--azul);
+}
+
+.btn-atualizar.carregando i {
+    animation: girar 1s linear infinite;
+}
+
+
+/* =========================================================
+   BANNER DE BOAS-VINDAS
+========================================================= */
+
+.boas-vindas {
+    position: relative;
+    isolation: isolate;
+    min-height: 350px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+
+    padding: 48px 50px;
+    margin-bottom: 42px;
+
+    border-radius: 26px;
+
+    background: linear-gradient(
+        115deg,
+        #102650 0%,
+        #194aa0 52%,
+        #2878ed 100%
+    );
+
+    color: #ffffff;
+
+    box-shadow: 0 16px 40px rgba(30, 64, 175, 0.20);
+}
+
+.boas-texto {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 650px;
+}
+
+.hero-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 9px 14px;
+    margin-bottom: 23px;
+
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 50px;
+
+    color: #e0edff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+
+.ponto-online {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    background: #86efac;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(134, 239, 172, 0.13);
+}
+
+.boas-vindas h1 {
+    color: #ffffff;
+    font-size: clamp(32px, 4vw, 49px);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.boas-vindas h1 span {
+    color: #bfdbfe;
+}
+
+.boas-vindas h2 {
+    color: #ffffff;
+    font-size: clamp(19px, 2.5vw, 25px);
+    line-height: 1.4;
+    font-weight: 600;
+    margin-bottom: 13px;
+}
+
+.boas-vindas p {
+    max-width: 540px;
+    color: #dbeafe;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.hero-acoes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 27px;
+}
+
+.boas-vindas .btn-principal {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #1d4ed8;
+    min-height: 49px;
+    padding: 13px 22px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.boas-vindas .btn-principal:hover:not(:disabled) {
+    background: #dbeafe;
+    border-color: #dbeafe;
+    color: #1e40af;
+}
+
+.btn-hero-secundario {
+    min-height: 49px;
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+}
+
+.btn-hero-secundario:hover {
+    background: rgba(255, 255, 255, 0.20);
     transform: translateY(-2px);
 }
 
-
-/* INDICADORES */
-
-.indicadores {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-    margin-bottom: 45px;
-}
-
-.indicador {
-    background: #ffffff;
-    border: 1px solid #e6e9ef;
-    border-radius: 8px;
-    padding: 20px;
+.hero-beneficios {
     display: flex;
     align-items: center;
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 13px 22px;
+    margin-top: 26px;
 }
 
-.indicador-icone {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    display: flex;
+.hero-beneficios span {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    background: #eaf1ff;
-    color: #2563eb;
-    font-size: 17px;
-    font-weight: bold;
+    gap: 7px;
+    color: #dbeafe;
+    font-size: 11px;
 }
 
-.indicador span {
-    display: block;
-    color: #777;
-    font-size: 10px;
-    margin-bottom: 5px;
-}
-
-.indicador strong {
-    display: block;
-    font-size: 19px;
-    margin-bottom: 4px;
-}
-
-.indicador small {
-    display: block;
-    color: #9298a3;
-    font-size: 9px;
+.hero-beneficios i {
+    color: #86efac;
 }
 
 
-/* SEÇÕES */
+/* DECORAÇÕES DO BANNER */
 
-.secao {
-    margin-bottom: 45px;
+.hero-decoracao {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.circulo-decorativo {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.circulo-um {
+    width: 440px;
+    height: 440px;
+    right: -70px;
+    top: -90px;
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.circulo-dois {
+    width: 330px;
+    height: 330px;
+    right: 30px;
+    top: -35px;
+    background: rgba(255, 255, 255, 0.045);
+}
+
+.hero-globo {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    font-size: 245px;
+    color: rgba(255, 255, 255, 0.13);
+    transform: translateY(-50%) rotate(-15deg);
+}
+
+.hero-aviao {
+    position: absolute;
+    right: 12%;
+    top: 29%;
+    font-size: 115px;
+    color: rgba(255, 255, 255, 0.85);
+    filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.15));
+    animation: flutuar 5s ease-in-out infinite;
+}
+
+.rota-decorativa {
+    position: absolute;
+    width: 330px;
+    height: 170px;
+    right: 4%;
+    bottom: 25px;
+    border: 2px dashed rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    transform: rotate(-30deg);
+}
+
+@keyframes flutuar {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-25deg);
+    }
+
+    50% {
+        transform: translateY(-12px) rotate(-25deg);
+    }
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   CABEÇALHOS DAS SEÇÕES
+========================================================= */
+
+.secao,
+.secao-visao-geral {
+    margin-bottom: 46px;
 }
 
 .secao-cabecalho {
@@ -251,360 +441,2802 @@ main {
     align-items: flex-end;
     justify-content: space-between;
     gap: 20px;
-    margin-bottom: 20px;
+    margin-bottom: 23px;
+}
+
+.secao-cabecalho > div:first-child {
+    min-width: 0;
 }
 
 .secao-cabecalho h2 {
-    font-size: 20px;
-    margin-bottom: 5px;
+    color: var(--titulo);
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.6px;
+    margin-bottom: 7px;
 }
 
 .secao-cabecalho p {
-    color: #858b98;
-    font-size: 11px;
-    line-height: 1.6;
+    color: var(--texto-secundario);
+    font-size: 13px;
+    line-height: 1.7;
 }
 
-.secao-cabecalho > a {
-    color: #2563eb;
-    font-size: 10px;
-    font-weight: bold;
-    white-space: nowrap;
-    transition: 0.3s;
+.link-secao {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--azul);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
 }
 
-.secao-cabecalho > a:hover {
-    color: #1d4ed8;
+.link-secao:hover {
     text-decoration: underline;
 }
 
-
-/* ESTADO VAZIO */
-
-.estado-vazio {
-    background: #ffffff;
-    border: 1px dashed #d5dae3;
-    border-radius: 8px;
-    min-height: 250px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 30px;
+.link-secao i {
+    transition: transform 0.2s;
 }
 
-.icone-vazio {
-    width: 55px;
-    height: 55px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #eaf1ff;
-    color: #2563eb;
-    font-size: 22px;
-    margin-bottom: 15px;
-}
-
-.estado-vazio h3 {
-    font-size: 14px;
-    margin-bottom: 8px;
-}
-
-.estado-vazio p {
-    max-width: 400px;
-    color: #858b98;
-    font-size: 11px;
-    line-height: 1.5;
-    margin-bottom: 18px;
+.link-secao:hover i {
+    transform: translateX(4px);
 }
 
 
 /* =========================================================
-   MINHAS VIAGENS | CARTÕES DE PLANEJAMENTO
+   INDICADORES
+========================================================= */
+
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.indicador {
+    position: relative;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 22px;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 17px;
+
+    box-shadow: var(--sombra-card);
+
+    transition:
+        transform 0.3s,
+        border-color 0.3s,
+        box-shadow 0.3s;
+}
+
+.indicador:hover {
+    transform: translateY(-4px);
+    border-color: var(--azul);
+    box-shadow: var(--sombra-hover);
+}
+
+.indicador-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 23px;
+}
+
+.indicador-icone {
+    width: 49px;
+    height: 49px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 14px;
+    font-size: 20px;
+}
+
+.indicador-viagens .indicador-icone {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.indicador-orcamento .indicador-icone {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.indicador-favoritos .indicador-icone {
+    background: #fff1f2;
+    color: #e11d48;
+}
+
+.indicador-experiencias .indicador-icone {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.indicador-etiqueta {
+    color: var(--texto-secundario);
+    font-size: 10px;
+    font-weight: 600;
+    text-align: right;
+}
+
+.indicador-conteudo {
+    min-width: 0;
+    flex: 1;
+}
+
+.indicador-conteudo > span {
+    display: block;
+    color: var(--texto-secundario);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.indicador-conteudo strong {
+    display: block;
+    color: var(--titulo);
+    font-size: clamp(21px, 2.1vw, 29px);
+    line-height: 1.25;
+    letter-spacing: -0.8px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+}
+
+.indicador-conteudo small {
+    display: block;
+    color: var(--texto-secundario);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.indicador-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    min-height: 44px;
+    padding-top: 13px;
+    margin-top: 19px;
+
+    border-top: 1px solid var(--borda);
+
+    color: var(--azul);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.indicador-link:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================================
+   CONTROLE FINANCEIRO
+========================================================= */
+
+.etiqueta-financeira {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 14px;
+    border-radius: 9px;
+
+    background: var(--azul-claro);
+    color: var(--azul);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.financeiro-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.card-financeiro,
+.card-categorias {
+    min-width: 0;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 26px;
+    box-shadow: var(--sombra-card);
+}
+
+.financeiro-cabecalho,
+.categorias-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 25px;
+}
+
+.financeiro-icone,
+.categorias-icone {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+    background: var(--azul-claro);
+    color: var(--azul);
+    font-size: 19px;
+}
+
+.financeiro-cabecalho .tag,
+.categorias-cabecalho .tag {
+    font-size: 9px;
+    margin-bottom: 4px;
+}
+
+.financeiro-cabecalho h3,
+.categorias-cabecalho h3 {
+    color: var(--titulo);
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+.financeiro-valores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.financeiro-valor {
+    min-width: 0;
+    padding: 17px 14px;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    background: var(--superficie-secundaria);
+}
+
+.financeiro-valor > span {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    color: var(--texto-secundario);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.financeiro-valor > span i {
+    color: var(--azul);
+}
+
+.financeiro-valor strong {
+    display: block;
+    color: var(--titulo);
+    font-size: clamp(17px, 1.7vw, 23px);
+    font-weight: 800;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.valor-gasto > span i {
+    color: var(--amarelo);
+}
+
+.valor-saldo > span i,
+.valor-saldo strong {
+    color: var(--verde);
+}
+
+.valor-negativo,
+.saldo-negativo,
+.texto-perigo,
+.negativo {
+    color: var(--vermelho) !important;
+}
+
+.valor-positivo,
+.saldo-positivo,
+.texto-sucesso,
+.positivo {
+    color: var(--verde) !important;
+}
+
+
+/* BARRA DE PROGRESSO */
+
+.financeiro-progresso {
+    margin-top: 29px;
+}
+
+.financeiro-progresso-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.financeiro-progresso-topo span {
+    color: var(--texto);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.financeiro-progresso-topo strong {
+    color: var(--azul);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.barra-financeira,
+.viagem-barra {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    border-radius: 30px;
+    background: var(--borda);
+    overflow: hidden;
+}
+
+.barra-financeira-preenchimento,
+.viagem-barra-preenchimento {
+    width: 0;
+    max-width: 100%;
+    height: 100%;
+    border-radius: inherit;
+
+    background: linear-gradient(
+        90deg,
+        #2563eb,
+        #60a5fa
+    );
+
+    transition:
+        width 0.65s ease,
+        background 0.3s;
+}
+
+.barra-financeira-preenchimento.alerta,
+.viagem-barra-preenchimento.alerta,
+.barra-financeira-preenchimento.proximo_do_limite,
+.viagem-barra-preenchimento.proximo_do_limite {
+    background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+.barra-financeira-preenchimento.perigo,
+.viagem-barra-preenchimento.perigo,
+.barra-financeira-preenchimento.orcamento_ultrapassado,
+.viagem-barra-preenchimento.orcamento_ultrapassado,
+.barra-financeira-preenchimento.limite_atingido,
+.viagem-barra-preenchimento.limite_atingido {
+    background: linear-gradient(90deg, #dc2626, #fb7185);
+}
+
+.financeiro-progresso > p,
+.gerenciamento-progresso > p {
+    color: var(--texto-secundario);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+.financeiro-rodape {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 25px;
+    padding-top: 21px;
+    margin-top: 25px;
+    border-top: 1px solid var(--borda);
+}
+
+.financeiro-rodape > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    color: var(--texto-secundario);
+    font-size: 11px;
+}
+
+.financeiro-rodape i {
+    color: var(--azul);
+    font-size: 14px;
+}
+
+.financeiro-rodape strong {
+    color: var(--titulo);
+    font-size: 13px;
+}
+
+.aviso-sem-orcamento {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 13px;
+    margin-top: 20px;
+
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    background: #fffbeb;
+    color: #92400e;
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.aviso-sem-orcamento i {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   GRÁFICO DE CATEGORIAS
+========================================================= */
+
+.card-categorias {
+    display: flex;
+    flex-direction: column;
+}
+
+.grafico-categorias {
+    position: relative;
+    width: 190px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    margin: 0 auto 25px;
+
+    background: var(--borda);
+
+    transition: background 0.3s;
+}
+
+.grafico-centro {
+    position: absolute;
+    inset: 18px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 12px;
+
+    border-radius: 50%;
+    background: var(--superficie);
+    text-align: center;
+}
+
+.grafico-centro span {
+    color: var(--texto-secundario);
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.grafico-centro strong {
+    max-width: 100%;
+    color: var(--titulo);
+    font-size: 19px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.legenda-categorias {
+    display: grid;
+    gap: 11px;
+    margin-top: auto;
+}
+
+.legenda-item,
+.legenda-categoria,
+.categoria-legenda {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.legenda-item > div,
+.legenda-categoria > div,
+.categoria-legenda > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.legenda-cor,
+.cor-categoria,
+.ponto-categoria {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    background: var(--cor-categoria, #2563eb);
+}
+
+.legenda-categorias strong {
+    color: var(--titulo);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.categorias-vazio {
+    padding: 15px 10px 0;
+    text-align: center;
+    color: var(--texto-secundario);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.categorias-vazio i {
+    display: block;
+    color: var(--azul);
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+
+/* =========================================================
+   FILTROS DAS VIAGENS
+========================================================= */
+
+.filtros-viagens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 19px;
+}
+
+.filtro-viagem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 44px;
+    padding: 10px 15px;
+
+    border: 1px solid var(--borda);
+    border-radius: 50px;
+
+    background: var(--superficie);
+    color: var(--texto-secundario);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    transition: 0.25s;
+}
+
+.filtro-viagem:hover {
+    border-color: var(--azul);
+    color: var(--azul);
+}
+
+.filtro-viagem.ativo,
+.filtro-viagem[aria-pressed="true"] {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+.filtro-viagem > span:not(.ponto-status) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+
+    background: var(--superficie-secundaria);
+    border-radius: 50px;
+
+    color: var(--texto-secundario);
+    font-size: 10px;
+}
+
+.filtro-viagem.ativo > span:not(.ponto-status),
+.filtro-viagem[aria-pressed="true"] > span:not(.ponto-status) {
+    background: rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+}
+
+.ponto-status {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.ponto-planejada {
+    background: #60a5fa;
+}
+
+.ponto-andamento {
+    background: #f59e0b;
+}
+
+.ponto-concluida {
+    background: #10b981;
+}
+
+.ponto-cancelada {
+    background: #ef4444;
+}
+
+
+/* PESQUISA E ORDENAÇÃO */
+
+.ferramentas-viagens,
+.filtros-despesas {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 16px;
+}
+
+.pesquisa-viagens,
+.pesquisa-despesas,
+.ordenacao-viagens {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-height: 47px;
+    padding: 0 15px;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 11px;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.pesquisa-viagens,
+.pesquisa-despesas {
+    flex: 1;
+    min-width: 0;
+}
+
+.pesquisa-viagens:focus-within,
+.pesquisa-despesas:focus-within,
+.ordenacao-viagens:focus-within {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px var(--azul-claro);
+}
+
+.pesquisa-viagens i,
+.pesquisa-despesas i,
+.ordenacao-viagens i {
+    color: var(--texto-secundario);
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.pesquisa-viagens input,
+.pesquisa-despesas input,
+.ordenacao-viagens select {
+    width: 100%;
+    min-width: 0;
+    min-height: 45px;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: var(--texto);
+    font-size: 13px;
+}
+
+.pesquisa-viagens input::placeholder,
+.pesquisa-despesas input::placeholder {
+    color: var(--texto-secundario);
+}
+
+.ordenacao-viagens {
+    min-width: 190px;
+}
+
+.ordenacao-viagens select {
+    cursor: pointer;
+}
+
+select option {
+    background: var(--superficie);
+    color: var(--texto);
+}
+
+.resultado-viagens {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.resultado-viagens p {
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.btn-limpar-filtros {
+    min-height: 44px;
+    padding: 8px 12px;
+    background: transparent;
+    border: none;
+    color: var(--azul);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.btn-limpar-filtros:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================================
+   ESTADOS DA LISTA DE VIAGENS
+========================================================= */
+
+.estado-vazio,
+.estado-carregando,
+.estado-sem-resultados,
+.estado-erro {
+    min-height: 270px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 35px 25px;
+
+    background: var(--superficie);
+    border: 1px dashed var(--borda);
+    border-radius: var(--raio);
+
+    text-align: center;
+}
+
+.estado-vazio {
+    min-height: 340px;
+    background: linear-gradient(
+        145deg,
+        var(--superficie),
+        var(--superficie-secundaria)
+    );
+}
+
+.estado-vazio h3,
+.estado-carregando h3,
+.estado-sem-resultados h3,
+.estado-erro h3 {
+    color: var(--titulo);
+    font-size: 20px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+}
+
+.estado-vazio p,
+.estado-carregando p,
+.estado-sem-resultados p,
+.estado-erro p {
+    max-width: 450px;
+    color: var(--texto-secundario);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.estado-carregando > i,
+.estado-sem-resultados > i,
+.estado-erro > i {
+    font-size: 32px;
+    color: var(--azul);
+    margin-bottom: 20px;
+}
+
+.estado-erro > i {
+    color: var(--vermelho);
+}
+
+.ilustracao-vazia {
+    position: relative;
+    width: 130px;
+    height: 110px;
+    margin-bottom: 20px;
+}
+
+.circulo-vazio {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    top: 5px;
+    left: 15px;
+    background: var(--azul-claro);
+    border-radius: 50%;
+}
+
+.icone-vazio {
+    position: absolute;
+    inset: 20px 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--azul);
+    font-size: 48px;
+
+    transform: rotate(-8deg);
+}
+
+.aviao-vazio {
+    position: absolute;
+    top: 3px;
+    right: 2px;
+    color: var(--azul);
+    font-size: 25px;
+    transform: rotate(-25deg);
+}
+
+
+/* =========================================================
+   CARDS DOS PLANEJAMENTOS
 ========================================================= */
 
 .viagens-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-    margin-top: 22px;
+    gap: 22px;
+    align-items: stretch;
 }
 
 .viagem-card {
     min-width: 0;
-    background: #ffffff;
-    border: 1px solid #e6e9ef;
-    border-radius: 11px;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 18px;
+
+    overflow: hidden;
+    box-shadow: var(--sombra-card);
+
+    animation: aparecer 0.35s ease both;
+
+    transition:
+        transform 0.3s,
+        border-color 0.3s,
+        box-shadow 0.3s;
 }
 
 .viagem-card:hover {
     transform: translateY(-5px);
-    border-color: #d5e2fb;
-    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.09);
+    border-color: var(--azul);
+    box-shadow: var(--sombra-hover);
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 
 /* IMAGEM DA VIAGEM */
 
+.viagem-imagem-container {
+    position: relative;
+    isolation: isolate;
+    height: 195px;
+    overflow: hidden;
+
+    background: linear-gradient(
+        135deg,
+        #1e3a8a,
+        #60a5fa
+    );
+}
+
 .viagem-imagem {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
     display: block;
     width: 100%;
-    height: 175px;
+    height: 100%;
     object-fit: cover;
-    background: #eaf1ff;
+    transition: transform 0.55s ease;
 }
 
-
-/* CONTEÚDO DO CARTÃO */
-
-.viagem-conteudo {
-    padding: 19px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    flex: 1;
+.viagem-card:hover .viagem-imagem {
+    transform: scale(1.045);
 }
 
-.viagem-conteudo h3 {
-    color: #253047;
-    font-size: 17px;
-    line-height: 1.35;
-    margin-bottom: 12px;
-}
+.viagem-imagem-vazia {
+    position: absolute;
+    inset: 0;
 
-.viagem-conteudo p {
-    color: #778197;
-    font-size: 11px;
-    line-height: 1.6;
-    margin-bottom: 7px;
-}
-
-.viagem-conteudo p::before {
-    color: #2563eb;
-}
-
-
-/* ORÇAMENTO */
-
-.viagem-orcamento {
-    display: block;
-    width: 100%;
-    margin-top: 10px;
-    margin-bottom: 16px;
-    padding: 11px 12px;
-    border-radius: 7px;
-    background: #f0f5ff;
-    color: #2563eb;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.5;
-}
-
-
-/* BOTÃO DO CARTÃO */
-
-.viagem-link {
-    width: 100%;
-    min-height: 38px;
-    margin-top: auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 10px 14px;
-    background: #2563eb;
+
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 95px;
+}
+
+.viagem-imagem-overlay {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(15, 23, 42, 0.25),
+        transparent 50%,
+        rgba(15, 23, 42, 0.25)
+    );
+    pointer-events: none;
+}
+
+
+/* STATUS */
+
+.viagem-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    width: fit-content;
+    padding: 7px 11px;
+
+    background: #eff6ff;
+    color: #1d4ed8;
+
+    border-radius: 50px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.viagem-imagem-container .viagem-status {
+    position: absolute;
+    z-index: 3;
+    top: 13px;
+    left: 13px;
+}
+
+.viagem-status.planejada,
+.viagem-status.status-planejada,
+.viagem-status[data-status="planejada"] {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.viagem-status.em_andamento,
+.viagem-status.status-em_andamento,
+.viagem-status.status-andamento,
+.viagem-status[data-status="em_andamento"] {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.viagem-status.concluida,
+.viagem-status.status-concluida,
+.viagem-status[data-status="concluida"] {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.viagem-status.cancelada,
+.viagem-status.status-cancelada,
+.viagem-status[data-status="cancelada"] {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.viagem-contagem-regressiva {
+    position: absolute;
+    z-index: 3;
+    bottom: 13px;
+    right: 13px;
+
+    padding: 8px 11px;
+
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+
     color: #ffffff;
-    border: 1px solid #2563eb;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+/* INFORMAÇÕES DA VIAGEM */
+
+.viagem-conteudo {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 22px;
+}
+
+.viagem-destino {
+    display: block;
+    color: var(--azul);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.viagem-nome {
+    color: var(--titulo);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -0.4px;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.viagem-informacoes {
+    display: grid;
+    gap: 11px;
+}
+
+.viagem-informacao {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    color: var(--texto-secundario);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.viagem-informacao i {
+    width: 16px;
+    flex-shrink: 0;
+    color: var(--azul);
+    font-size: 13px;
+    text-align: center;
+    margin-top: 2px;
+}
+
+.viagem-informacao span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.viagem-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 17px;
+    margin-bottom: 19px;
+}
+
+.viagem-etiquetas span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 6px 10px;
+
+    background: var(--superficie-secundaria);
+    border: 1px solid var(--borda);
     border-radius: 6px;
+
+    color: var(--texto-secundario);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.viagem-etiquetas span:empty {
+    display: none;
+}
+
+
+/* FINANCEIRO DO CARD */
+
+.viagem-financeiro {
+    padding: 16px;
+    margin-top: auto;
+    margin-bottom: 18px;
+
+    background: var(--superficie-secundaria);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+}
+
+.viagem-valores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.viagem-valores > div {
+    min-width: 0;
+}
+
+.viagem-valores span {
+    display: block;
+    color: var(--texto-secundario);
+    font-size: 10px;
+    line-height: 1.5;
+    margin-bottom: 6px;
+}
+
+.viagem-valores strong {
+    display: block;
+    color: var(--titulo);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.viagem-barra {
+    height: 7px;
+}
+
+.viagem-saldo-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.viagem-saldo-linha span {
+    color: var(--texto-secundario);
     font-size: 11px;
-    font-weight: bold;
-    transition: 0.3s;
 }
 
-.viagem-link:hover {
-    background: #1d4ed8;
-    border-color: #1d4ed8;
-    transform: translateY(-1px);
+.viagem-saldo-linha strong {
+    color: var(--verde);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.viagem-aviso-financeiro {
+    padding-top: 11px;
+    color: var(--texto-secundario);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.viagem-aviso-financeiro.alerta {
+    color: var(--amarelo);
+}
+
+.viagem-aviso-financeiro.perigo {
+    color: var(--vermelho);
 }
 
 
-/* DESTINOS */
+/* AÇÕES DO CARD */
+
+.viagem-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.btn-gerenciar-viagem {
+    width: 100%;
+    justify-content: center;
+    min-height: 46px;
+    font-size: 12px;
+}
+
+.btn-gerenciar-viagem i:last-child {
+    margin-left: auto;
+}
+
+.viagem-acoes-secundarias {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.btn-editar-viagem,
+.btn-ver-destino,
+.btn-excluir-viagem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 5px;
+
+    background: transparent;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+
+    color: var(--texto-secundario);
+    font-size: 11px;
+    font-weight: 700;
+
+    transition: 0.2s;
+}
+
+.btn-editar-viagem:hover,
+.btn-ver-destino:hover {
+    background: var(--azul-claro);
+    border-color: var(--azul);
+    color: var(--azul);
+}
+
+.btn-excluir-viagem:hover {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #be123c;
+}
+
+
+/* =========================================================
+   DESTINOS EM DESTAQUE
+========================================================= */
 
 .destinos-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    gap: 22px;
 }
 
 .destino-card {
-    background: #ffffff;
-    border: 1px solid #e6e9ef;
-    border-radius: 8px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 18px;
+
     overflow: hidden;
-    transition: 0.3s;
+    box-shadow: var(--sombra-card);
+
+    transition:
+        transform 0.3s,
+        box-shadow 0.3s,
+        border-color 0.3s;
 }
 
 .destino-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(25, 55, 100, 0.08);
+    transform: translateY(-5px);
+    border-color: var(--azul);
+    box-shadow: var(--sombra-hover);
 }
 
-
-/* IMAGENS */
-
 .destino-imagem {
-    height: 160px;
     position: relative;
+    isolation: isolate;
+    height: 200px;
+    overflow: hidden;
+    background-color: var(--azul-claro);
     background-size: cover;
     background-position: center;
 }
 
-.destino-imagem span {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    background: #ffffff;
-    color: #2563eb;
-    padding: 5px 9px;
-    border-radius: 4px;
-    font-size: 9px;
-    font-weight: bold;
-}
-
 .destino-gramado {
-    background-image:
-        linear-gradient(
-            rgba(30, 55, 90, 0.20),
-            rgba(30, 55, 90, 0.20)
-        ),
-        url("../image/destinos/gramado.jpg");
+    background-image: url("../image/destinos/gramado.jpg");
 }
 
 .destino-porto {
-    background-image:
-        linear-gradient(
-            rgba(30, 55, 90, 0.20),
-            rgba(30, 55, 90, 0.20)
-        ),
-        url("../image/destinos/porto-de-galinhas.jpg");
+    background-image: url("../image/destinos/porto-de-galinhas.jpg");
 }
 
 .destino-salvador {
-    background-image:
-        linear-gradient(
-            rgba(30, 55, 90, 0.20),
-            rgba(30, 55, 90, 0.20)
-        ),
-        url("../image/destinos/salvador.jpg");
+    background-image: url("../image/destinos/salvador.jpg");
 }
 
+.destino-imagem img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
 
-/* CONTEÚDO DOS CARDS */
+.destino-card:hover .destino-imagem img {
+    transform: scale(1.06);
+}
+
+.destino-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(15, 23, 42, 0.15),
+        transparent 45%,
+        rgba(15, 23, 42, 0.25)
+    );
+    pointer-events: none;
+}
+
+.destino-categoria {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 8px 12px;
+
+    background: rgba(255, 255, 255, 0.95);
+    color: #1e40af;
+
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 700;
+}
 
 .destino-conteudo {
-    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 23px;
 }
 
 .destino-conteudo small {
-    color: #858b98;
-    font-size: 9px;
-}
+    display: flex;
+    align-items: center;
+    gap: 6px;
 
-.destino-conteudo h3 {
-    color: #253047;
-    font-size: 17px;
-    margin-top: 5px;
+    color: var(--azul);
+    font-size: 11px;
+    font-weight: 700;
+
     margin-bottom: 8px;
 }
 
+.destino-conteudo h3 {
+    color: var(--titulo);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    margin-bottom: 10px;
+}
+
 .destino-conteudo p {
-    color: #777;
-    font-size: 10px;
-    line-height: 1.5;
-    min-height: 31px;
-    margin-bottom: 18px;
+    color: var(--texto-secundario);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 22px;
 }
 
 .destino-link {
-    width: 100%;
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 9px;
-    background: #ffffff;
-    color: #2563eb;
-    border: 1px solid #2563eb;
-    border-radius: 5px;
-    font-size: 10px;
-    font-weight: bold;
-    transition: 0.3s;
+    justify-content: space-between;
+    gap: 8px;
+
+    min-height: 44px;
+    margin-top: auto;
+    padding: 11px 14px;
+
+    border: 1px solid var(--borda);
+    border-radius: 9px;
+
+    color: var(--azul);
+    font-size: 12px;
+    font-weight: 700;
+
+    transition: 0.25s;
 }
 
 .destino-link:hover {
     background: #2563eb;
+    border-color: #2563eb;
     color: #ffffff;
 }
 
 
-/* EXPERIÊNCIAS REAIS */
+/* =========================================================
+   EXPERIÊNCIAS E DICAS
+========================================================= */
 
-.experiencias-banner {
-    background: #ffffff;
-    border: 1px solid #e6e9ef;
-    border-radius: 9px;
-    padding: 35px 40px;
+.comunidade-dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.experiencias-banner,
+.dicas-banner {
+    position: relative;
+    isolation: isolate;
+
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 30px;
+    min-height: 275px;
+
+    padding: 32px;
+    border-radius: 20px;
     overflow: hidden;
+
+    color: #ffffff;
+}
+
+.experiencias-banner {
+    background: linear-gradient(
+        125deg,
+        #172554,
+        #2563eb
+    );
+}
+
+.dicas-banner {
+    background: linear-gradient(
+        125deg,
+        #134e4a,
+        #0d9488
+    );
+}
+
+.experiencias-texto,
+.dicas-banner-texto {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 380px;
+}
+
+.experiencias-banner .tag {
+    color: #bfdbfe;
+}
+
+.dicas-banner .tag {
+    color: #ccfbf1;
+}
+
+.experiencias-texto h2,
+.dicas-banner-texto h2 {
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    line-height: 1.35;
+    margin-bottom: 12px;
+}
+
+.experiencias-texto p,
+.dicas-banner-texto p {
+    max-width: 310px;
+    color: #e0f2fe;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 23px;
+}
+
+.btn-comunidade {
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.30);
+    color: #ffffff;
+    font-size: 12px;
+}
+
+.btn-comunidade:hover {
+    background: #ffffff;
+    color: #1e40af;
+    transform: translateY(-2px);
+}
+
+.dicas-banner .btn-comunidade:hover {
+    color: #115e59;
+}
+
+.experiencias-icone,
+.dicas-banner-icone {
+    position: absolute;
+    z-index: -1;
+    right: -15px;
+    bottom: -20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 190px;
+    height: 190px;
+
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 50%;
+
+    color: rgba(255, 255, 255, 0.18);
+    font-size: 100px;
+
+    transform: rotate(-12deg);
+}
+
+
+/* =========================================================
+   MODAIS
+========================================================= */
+
+.modal-dashboard {
+    position: fixed;
+    inset: 0;
+
+    width: calc(100% - 40px);
+    max-width: 860px;
+    max-height: 90dvh;
+
+    margin: auto;
+    padding: 0;
+
+    background: var(--superficie);
+    color: var(--texto);
+
+    border: 1px solid var(--borda);
+    border-radius: 23px;
+
+    box-shadow: 0 25px 90px rgba(15, 23, 42, 0.30);
+    overflow: hidden;
+}
+
+.modal-dashboard[open] {
+    display: flex;
+    flex-direction: column;
+    animation: abrirModal 0.25s ease;
+}
+
+.modal-dashboard::backdrop {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(5px);
+}
+
+body:has(.modal-dashboard[open]) {
+    overflow: hidden;
+}
+
+@keyframes abrirModal {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-cabecalho {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 25px 30px;
+
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borda);
+}
+
+.modal-cabecalho h2 {
+    color: var(--titulo);
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 6px;
+}
+
+.modal-cabecalho p {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.btn-fechar-modal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+
+    background: var(--superficie-secundaria);
+    border: 1px solid var(--borda);
+    border-radius: 11px;
+
+    color: var(--texto-secundario);
+    font-size: 18px;
+
+    transition: 0.2s;
+}
+
+.btn-fechar-modal:hover {
+    background: var(--azul-claro);
+    color: var(--azul);
+    border-color: var(--azul);
+}
+
+.modal-corpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 28px 30px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--borda) transparent;
+}
+
+.modal-rodape {
+    display: flex;
+    justify-content: flex-end;
+    padding: 17px 30px;
+    background: var(--superficie);
+    border-top: 1px solid var(--borda);
+}
+
+.modal-carregando {
+    min-height: 220px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+
+    color: var(--texto-secundario);
+    font-size: 13px;
+    text-align: center;
+}
+
+.modal-carregando i {
+    color: var(--azul);
+    font-size: 28px;
+}
+
+
+/* =========================================================
+   GERENCIAMENTO DA VIAGEM
+========================================================= */
+
+.gerenciamento-resumo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 24px;
+
+    padding: 18px;
+
+    background: var(--superficie-secundaria);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+
+    margin-bottom: 25px;
+}
+
+.gerenciamento-imagem-container {
+    position: relative;
+    min-height: 230px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1e3a8a, #60a5fa);
+}
+
+#gerenciamentoImagem {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#gerenciamentoImagemVazia {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 85px;
+}
+
+.gerenciamento-dados {
+    min-width: 0;
+    padding: 5px 0;
+}
+
+.gerenciamento-dados .viagem-status {
+    margin-bottom: 10px;
+}
+
+.gerenciamento-dados h3 {
+    color: var(--titulo);
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.4;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.gerenciamento-dados p {
+    color: var(--texto-secundario);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.gerenciamento-dados .btn-secundario {
+    margin-top: 10px;
+    font-size: 11px;
+}
+
+.gerenciamento-observacoes {
+    padding: 20px;
+    margin-bottom: 25px;
+
+    background: var(--superficie-secundaria);
+    border: 1px solid var(--borda);
+    border-left: 4px solid var(--azul);
+    border-radius: 10px;
+}
+
+.gerenciamento-observacoes h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--titulo);
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.gerenciamento-observacoes h3 i {
+    color: var(--azul);
+}
+
+.gerenciamento-observacoes p {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* FINANCEIRO INDIVIDUAL */
+
+.gerenciamento-financeiro,
+.gerenciamento-categorias {
+    padding: 23px;
+    margin-bottom: 25px;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+}
+
+.gerenciamento-secao-titulo {
     margin-bottom: 20px;
 }
 
-.experiencias-texto {
-    max-width: 650px;
+.gerenciamento-secao-titulo h3,
+.gerenciamento-categorias h3 {
+    color: var(--titulo);
+    font-size: 19px;
+    font-weight: 800;
 }
 
-.experiencias-texto h2 {
-    font-size: 22px;
+.gerenciamento-valores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.gerenciamento-valor {
+    min-width: 0;
+    padding: 16px;
+
+    background: var(--superficie-secundaria);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+}
+
+.gerenciamento-valor span,
+.gerenciamento-medias span {
+    display: block;
+    color: var(--texto-secundario);
+    font-size: 11px;
+    line-height: 1.5;
     margin-bottom: 9px;
 }
 
-.experiencias-texto p {
-    color: #777;
-    font-size: 11px;
+.gerenciamento-valor strong {
+    display: block;
+    color: var(--titulo);
+    font-size: 20px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+#gerenciamentoSaldo {
+    color: var(--verde);
+}
+
+.gerenciamento-progresso {
+    margin-top: 25px;
+}
+
+.gerenciamento-medias {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+
+    padding-top: 20px;
+    margin-top: 23px;
+
+    border-top: 1px solid var(--borda);
+}
+
+.gerenciamento-medias > div {
+    min-width: 0;
+}
+
+.gerenciamento-medias strong {
+    color: var(--titulo);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+
+/* CATEGORIAS INDIVIDUAIS */
+
+.categorias-gerenciamento {
+    display: grid;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.categoria-gerenciamento,
+.categoria-gasto {
+    min-width: 0;
+}
+
+.categoria-gerenciamento-topo,
+.categoria-gasto-topo,
+.categoria-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+}
+
+.categoria-gerenciamento-topo strong,
+.categoria-gasto-topo strong {
+    color: var(--titulo);
+}
+
+.categoria-barra,
+.barra-categoria {
+    height: 7px;
+    background: var(--borda);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.categoria-barra-preenchimento,
+.barra-categoria-preenchimento {
+    width: 0;
+    max-width: 100%;
+    height: 100%;
+    background: var(--cor-categoria, #2563eb);
+    border-radius: inherit;
+    transition: width 0.5s;
+}
+
+
+/* =========================================================
+   DESPESAS
+========================================================= */
+
+.gerenciamento-despesas {
+    margin-top: 30px;
+}
+
+.despesas-cabecalho {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.despesas-cabecalho h3 {
+    color: var(--titulo);
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.despesas-cabecalho p {
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.despesas-cabecalho .btn-principal {
+    font-size: 12px;
+}
+
+
+/* FORMULÁRIO DE DESPESA */
+
+.area-formulario-despesa {
+    padding: 23px;
+    margin-bottom: 23px;
+
+    background: var(--superficie-secundaria);
+    border: 1px solid var(--borda);
+    border-radius: 15px;
+
+    animation: aparecer 0.25s ease;
+}
+
+.formulario-despesa-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.formulario-despesa-cabecalho h3 {
+    color: var(--titulo);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+#formDespesa {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.grade-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.campo label {
+    color: var(--titulo);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.campo input,
+.campo select,
+.campo textarea,
+.filtros-despesas select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 12px 13px;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 9px;
+
+    color: var(--texto);
+    font-size: 13px;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.campo textarea {
+    min-height: 90px;
+    resize: vertical;
     line-height: 1.6;
+}
+
+.campo input::placeholder,
+.campo textarea::placeholder {
+    color: var(--texto-secundario);
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus,
+.filtros-despesas select:focus {
+    border-color: var(--azul);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--azul-claro);
+}
+
+.campo-moeda {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.campo-moeda > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 43px;
+    align-self: stretch;
+
+    background: var(--azul-claro);
+    color: var(--azul);
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.campo-moeda input {
+    border: none;
+    border-radius: 0;
+}
+
+.campo-moeda:focus-within {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px var(--azul-claro);
+}
+
+.campo-moeda input:focus {
+    box-shadow: none;
+}
+
+.acoes-formulario-despesa {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.filtros-despesas select {
+    width: auto;
+    max-width: 220px;
+    cursor: pointer;
+}
+
+
+/* LISTA DE DESPESAS */
+
+.lista-despesas {
+    display: grid;
+    gap: 11px;
+}
+
+.despesa-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    min-width: 0;
+    padding: 16px;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.despesa-card:hover {
+    border-color: var(--azul);
+    box-shadow: var(--sombra-card);
+}
+
+.despesa-icone {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--azul-claro);
+    color: var(--azul);
+
+    border-radius: 11px;
+    font-size: 17px;
+}
+
+.despesa-informacoes {
+    flex: 1;
+    min-width: 0;
+}
+
+.despesa-descricao {
+    color: var(--titulo);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.despesa-metadados {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+
+    color: var(--texto-secundario);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.despesa-categoria {
+    color: var(--azul);
+    font-weight: 700;
+}
+
+.despesa-observacoes {
+    margin-top: 9px;
+    color: var(--texto-secundario);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.despesa-valor-acoes {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 9px;
+    max-width: 40%;
+}
+
+.despesa-valor {
+    color: var(--titulo);
+    font-size: 16px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.despesa-acoes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-editar-despesa,
+.btn-excluir-despesa {
+    width: 44px;
+    height: 44px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--superficie-secundaria);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+
+    color: var(--texto-secundario);
+    font-size: 13px;
+
+    transition: 0.2s;
+}
+
+.btn-editar-despesa:hover {
+    background: var(--azul-claro);
+    color: var(--azul);
+    border-color: var(--azul);
+}
+
+.btn-excluir-despesa:hover {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+}
+
+.despesas-vazio,
+.despesas-sem-resultados {
+    padding: 30px 20px;
+
+    background: var(--superficie-secundaria);
+    border: 1px dashed var(--borda);
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.despesas-vazio i {
+    display: block;
+    color: var(--azul);
+    font-size: 29px;
+    margin-bottom: 13px;
+}
+
+.despesas-vazio h3 {
+    color: var(--titulo);
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.despesas-vazio p,
+.despesas-sem-resultados p {
+    color: var(--texto-secundario);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   MODAL DE EXCLUSÃO
+========================================================= */
+
+.modal-exclusao {
+    max-width: 440px;
+}
+
+.modal-exclusao[open] {
+    display: block;
+    overflow-y: auto;
+}
+
+.exclusao-conteudo {
+    padding: 32px;
+    text-align: center;
+}
+
+.exclusao-icone {
+    width: 68px;
+    height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 20px;
+
+    background: #fee2e2;
+    color: #dc2626;
+
+    border-radius: 50%;
+    font-size: 26px;
+}
+
+.exclusao-conteudo h2 {
+    color: var(--titulo);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.4;
+    margin-bottom: 12px;
+}
+
+.exclusao-conteudo > p {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 25px;
+    overflow-wrap: anywhere;
+}
+
+.exclusao-acoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+
+/* =========================================================
+   MENSAGENS E NOTIFICAÇÕES
+========================================================= */
+
+.mensagem-dashboard,
+.mensagem-despesa,
+.mensagem-gerenciamento,
+.mensagem-exclusao {
+    padding: 14px 17px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+
+    background: var(--azul-claro);
+    color: var(--azul);
+
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.mensagem-dashboard {
+    margin-bottom: 25px;
+}
+
+.mensagem-gerenciamento {
+    margin-top: 20px;
+}
+
+.mensagem-exclusao {
     margin-bottom: 18px;
 }
 
-.experiencias-icone {
-    width: 115px;
-    height: 115px;
-    min-width: 115px;
-    border-radius: 50%;
-    background: #f5f7fb;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 35px;
+.mensagem-dashboard.sucesso,
+.mensagem-despesa.sucesso,
+.mensagem-gerenciamento.sucesso,
+.mensagem-exclusao.sucesso {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
 }
 
-.experiencias-icone span {
-    width: 65px;
-    height: 65px;
+.mensagem-dashboard.erro,
+.mensagem-despesa.erro,
+.mensagem-gerenciamento.erro,
+.mensagem-exclusao.erro {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #9f1239;
+}
+
+.mensagem-dashboard.alerta,
+.mensagem-despesa.alerta,
+.mensagem-gerenciamento.alerta {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+.notificacoes-dashboard {
+    position: fixed;
+    z-index: 1000;
+    right: 25px;
+    bottom: 25px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: min(370px, calc(100% - 50px));
+
+    pointer-events: none;
+}
+
+.notificacao,
+.notificacao-dashboard,
+.toast {
     display: flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #ffffff;
-    color: #2563eb;
-    font-size: 28px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+    gap: 12px;
+
+    padding: 17px;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-left: 4px solid var(--azul);
+    border-radius: 12px;
+
+    color: var(--texto);
+    font-size: 13px;
+    line-height: 1.5;
+
+    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.15);
+    pointer-events: auto;
+
+    animation: aparecerNotificacao 0.3s ease;
+}
+
+.notificacao.sucesso,
+.notificacao-dashboard.sucesso,
+.toast.sucesso {
+    border-left-color: #10b981;
+}
+
+.notificacao.erro,
+.notificacao-dashboard.erro,
+.toast.erro {
+    border-left-color: #ef4444;
+}
+
+.notificacao.alerta,
+.notificacao-dashboard.alerta,
+.toast.alerta {
+    border-left-color: #f59e0b;
+}
+
+.notificacao i,
+.notificacao-dashboard i,
+.toast i {
+    flex-shrink: 0;
+    color: var(--azul);
+    font-size: 18px;
+}
+
+.notificacao p,
+.notificacao-dashboard p,
+.toast p {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.notificacao button,
+.notificacao-dashboard button,
+.toast button {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: var(--texto-secundario);
+}
+
+@keyframes aparecerNotificacao {
+    from {
+        opacity: 0;
+        transform: translateX(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+
+/* =========================================================
+   RODAPÉ
+========================================================= */
+
+.footer {
+    background: var(--superficie);
+    border-top: 1px solid var(--borda);
+}
+
+.footer-conteudo {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 25px 35px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--azul);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.footer p {
+    color: var(--texto-secundario);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   TEMA ESCURO
+========================================================= */
+
+html[data-tema="escuro"] {
+    color-scheme: dark;
+
+    --sombra-card: 0 5px 24px rgba(0, 0, 0, 0.12);
+    --sombra-hover: 0 12px 35px rgba(0, 0, 0, 0.22);
+}
+
+html[data-tema="escuro"] .boas-vindas {
+    background: linear-gradient(
+        115deg,
+        #101e3a,
+        #183d79,
+        #1e40af
+    );
+}
+
+html[data-tema="escuro"] .indicador-viagens .indicador-icone {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+html[data-tema="escuro"] .indicador-orcamento .indicador-icone {
+    background: #123d35;
+    color: #6ee7b7;
+}
+
+html[data-tema="escuro"] .indicador-favoritos .indicador-icone {
+    background: #4c2038;
+    color: #fda4af;
+}
+
+html[data-tema="escuro"] .indicador-experiencias .indicador-icone {
+    background: #453319;
+    color: #fcd34d;
+}
+
+html[data-tema="escuro"] .aviso-sem-orcamento,
+html[data-tema="escuro"] .mensagem-dashboard.alerta,
+html[data-tema="escuro"] .mensagem-despesa.alerta,
+html[data-tema="escuro"] .mensagem-gerenciamento.alerta {
+    background: #422d16;
+    border-color: #854d0e;
+    color: #fde68a;
+}
+
+html[data-tema="escuro"] .mensagem-dashboard.sucesso,
+html[data-tema="escuro"] .mensagem-despesa.sucesso,
+html[data-tema="escuro"] .mensagem-gerenciamento.sucesso,
+html[data-tema="escuro"] .mensagem-exclusao.sucesso {
+    background: #123d35;
+    border-color: #166534;
+    color: #a7f3d0;
+}
+
+html[data-tema="escuro"] .mensagem-dashboard.erro,
+html[data-tema="escuro"] .mensagem-despesa.erro,
+html[data-tema="escuro"] .mensagem-gerenciamento.erro,
+html[data-tema="escuro"] .mensagem-exclusao.erro {
+    background: #4c1d2c;
+    border-color: #9f1239;
+    color: #fecdd3;
+}
+
+html[data-tema="escuro"] .btn-excluir-viagem:hover,
+html[data-tema="escuro"] .btn-excluir-despesa:hover {
+    background: #4c1d2c;
+    border-color: #be123c;
+    color: #fda4af;
+}
+
+html[data-tema="escuro"] .exclusao-icone {
+    background: #4c1d2c;
+    color: #fda4af;
+}
+
+html[data-tema="escuro"] .experiencias-banner {
+    background: linear-gradient(
+        125deg,
+        #172554,
+        #1e40af
+    );
+}
+
+html[data-tema="escuro"] .dicas-banner {
+    background: linear-gradient(
+        125deg,
+        #134e4a,
+        #0f766e
+    );
+}
+
+html[data-tema="escuro"] .valor-saldo strong,
+html[data-tema="escuro"] .viagem-saldo-linha strong,
+html[data-tema="escuro"] #gerenciamentoSaldo {
+    color: #6ee7b7;
+}
+
+html[data-tema="escuro"] .valor-negativo,
+html[data-tema="escuro"] .saldo-negativo,
+html[data-tema="escuro"] .negativo {
+    color: #fda4af !important;
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE - ALTO CONTRASTE
+========================================================= */
+
+html[data-alto-contraste="true"] .pagina-dashboard,
+html[data-alto-contraste="true"] .modal-dashboard,
+html[data-alto-contraste="true"] .footer {
+    --superficie: #000000;
+    --superficie-secundaria: #000000;
+    --fundo: #000000;
+    --titulo: #ffffff;
+    --texto: #ffffff;
+    --texto-secundario: #ffffff;
+    --borda: #ffffff;
+    --azul: #ffff00;
+    --azul-claro: #000000;
+    --verde: #ffffff;
+    --vermelho: #ffffff;
+    --amarelo: #ffff00;
+}
+
+html[data-alto-contraste="true"] .boas-vindas,
+html[data-alto-contraste="true"] .indicador,
+html[data-alto-contraste="true"] .card-financeiro,
+html[data-alto-contraste="true"] .card-categorias,
+html[data-alto-contraste="true"] .viagem-card,
+html[data-alto-contraste="true"] .destino-card,
+html[data-alto-contraste="true"] .experiencias-banner,
+html[data-alto-contraste="true"] .dicas-banner,
+html[data-alto-contraste="true"] .modal-dashboard,
+html[data-alto-contraste="true"] .despesa-card,
+html[data-alto-contraste="true"] .estado-vazio,
+html[data-alto-contraste="true"] .estado-erro,
+html[data-alto-contraste="true"] .estado-carregando,
+html[data-alto-contraste="true"] .estado-sem-resultados {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 1px solid #ffffff !important;
+    box-shadow: none !important;
+}
+
+html[data-alto-contraste="true"] .hero-decoracao,
+html[data-alto-contraste="true"] .experiencias-icone,
+html[data-alto-contraste="true"] .dicas-banner-icone {
+    display: none;
+}
+
+html[data-alto-contraste="true"] .boas-vindas h1,
+html[data-alto-contraste="true"] .boas-vindas h2,
+html[data-alto-contraste="true"] .boas-vindas p,
+html[data-alto-contraste="true"] .hero-beneficios span,
+html[data-alto-contraste="true"] .experiencias-texto p,
+html[data-alto-contraste="true"] .dicas-banner-texto p {
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .boas-vindas h1 span,
+html[data-alto-contraste="true"] .tag {
+    color: #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] .btn-principal,
+html[data-alto-contraste="true"] .btn-secundario,
+html[data-alto-contraste="true"] .btn-perigo,
+html[data-alto-contraste="true"] .btn-gerenciar-viagem,
+html[data-alto-contraste="true"] .btn-hero-secundario,
+html[data-alto-contraste="true"] .btn-comunidade,
+html[data-alto-contraste="true"] .btn-atualizar,
+html[data-alto-contraste="true"] .destino-link,
+html[data-alto-contraste="true"] .filtro-viagem,
+html[data-alto-contraste="true"] .btn-editar-viagem,
+html[data-alto-contraste="true"] .btn-ver-destino,
+html[data-alto-contraste="true"] .btn-excluir-viagem,
+html[data-alto-contraste="true"] .btn-editar-despesa,
+html[data-alto-contraste="true"] .btn-excluir-despesa,
+html[data-alto-contraste="true"] .btn-fechar-modal {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+    box-shadow: none !important;
+}
+
+html[data-alto-contraste="true"] .filtro-viagem.ativo,
+html[data-alto-contraste="true"] .filtro-viagem[aria-pressed="true"] {
+    background: #ffff00 !important;
+    color: #000000 !important;
+}
+
+html[data-alto-contraste="true"] .indicador-icone,
+html[data-alto-contraste="true"] .financeiro-icone,
+html[data-alto-contraste="true"] .categorias-icone,
+html[data-alto-contraste="true"] .despesa-icone,
+html[data-alto-contraste="true"] .viagem-status,
+html[data-alto-contraste="true"] .destino-categoria,
+html[data-alto-contraste="true"] .viagem-contagem-regressiva {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 1px solid #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .barra-financeira,
+html[data-alto-contraste="true"] .viagem-barra,
+html[data-alto-contraste="true"] .categoria-barra {
+    background: #000000 !important;
+    border: 1px solid #ffffff;
+}
+
+html[data-alto-contraste="true"] .barra-financeira-preenchimento,
+html[data-alto-contraste="true"] .viagem-barra-preenchimento,
+html[data-alto-contraste="true"] .categoria-barra-preenchimento {
+    background: #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] .grafico-categorias {
+    border: 2px solid #ffffff;
+}
+
+html[data-alto-contraste="true"] .grafico-centro {
+    background: #000000 !important;
+    border: 1px solid #ffffff;
+}
+
+html[data-alto-contraste="true"] .mensagem-dashboard,
+html[data-alto-contraste="true"] .mensagem-despesa,
+html[data-alto-contraste="true"] .mensagem-gerenciamento,
+html[data-alto-contraste="true"] .mensagem-exclusao,
+html[data-alto-contraste="true"] .aviso-sem-orcamento,
+html[data-alto-contraste="true"] .notificacao,
+html[data-alto-contraste="true"] .notificacao-dashboard {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 1px solid #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] :focus-visible {
+    outline: 3px solid #ffff00 !important;
 }
 
 
@@ -612,31 +3244,152 @@ main {
    RESPONSIVIDADE
 ========================================================= */
 
-@media (max-width: 1000px) {
+@media (max-width: 1150px) {
 
-    .header {
-        padding: 0 5%;
+    .pagina-dashboard {
+        padding: 30px 25px 55px;
     }
 
-    .nav {
-        gap: 20px;
+    .boas-vindas {
+        padding: 40px;
     }
 
-    .nav a {
-        font-size: 13px;
+    .hero-globo {
+        right: 3%;
+        font-size: 210px;
     }
 
-    main {
-        padding: 35px 20px 60px;
+    .hero-aviao {
+        right: 8%;
+        font-size: 95px;
     }
 
-    .indicadores {
-        grid-template-columns: repeat(2, 1fr);
+    .indicador {
+        padding: 18px;
     }
 
-    .destinos-grid,
+    .indicador-etiqueta {
+        font-size: 9px;
+    }
+
+    .financeiro-layout {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+
+    .financeiro-valores {
+        grid-template-columns: 1fr;
+    }
+
+    .financeiro-valor {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .financeiro-valor > span {
+        margin-bottom: 0;
+    }
+
+    .financeiro-valor strong {
+        text-align: right;
+    }
+
     .viagens-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .experiencias-banner,
+    .dicas-banner {
+        padding: 27px;
+    }
+
+}
+
+
+@media (max-width: 950px) {
+
+    .indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .indicador-conteudo strong {
+        font-size: 27px;
+    }
+
+    .hero-decoracao {
+        opacity: 0.55;
+    }
+
+    .hero-globo {
+        right: -30px;
+    }
+
+    .hero-aviao {
+        right: 3%;
+    }
+
+    .financeiro-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .financeiro-valores {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .financeiro-valor {
+        display: block;
+    }
+
+    .financeiro-valor > span {
+        margin-bottom: 12px;
+    }
+
+    .financeiro-valor strong {
+        font-size: 23px;
+        text-align: left;
+    }
+
+    .card-categorias {
+        display: grid;
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 20px;
+        align-items: center;
+    }
+
+    .categorias-cabecalho {
+        grid-column: 1 / -1;
+        margin-bottom: 5px;
+    }
+
+    .grafico-categorias {
+        margin: 0 auto;
+    }
+
+    .legenda-categorias {
+        margin-top: 0;
+    }
+
+    .categorias-vazio {
+        grid-column: 1 / -1;
+    }
+
+    .destinos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .comunidade-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .experiencias-texto,
+    .dicas-banner-texto {
+        max-width: 500px;
+    }
+
+    .experiencias-banner,
+    .dicas-banner {
+        min-height: 240px;
     }
 
 }
@@ -644,105 +3397,527 @@ main {
 
 @media (max-width: 700px) {
 
-    .header {
-        min-height: 75px;
-        padding: 15px 5%;
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    .logo h1 {
-        font-size: 20px;
-    }
-
-    .logo-icon {
-        font-size: 22px;
-    }
-
-    .nav {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 15px 23px;
-        padding-top: 8px;
-    }
-
-    .nav a {
-        font-size: 12px;
-    }
-
-    .area-usuario {
-        margin-left: auto;
-    }
-
-    .botao-perfil {
-        width: 39px;
-        height: 39px;
+    .pagina-dashboard {
+        padding: 23px 18px 45px;
     }
 
     .boas-vindas {
+        min-height: auto;
+        padding: 30px 25px;
+        border-radius: 20px;
+        margin-bottom: 32px;
+    }
+
+    .hero-globo {
+        right: -70px;
+        font-size: 210px;
+    }
+
+    .hero-aviao {
+        display: none;
+    }
+
+    .hero-etiqueta {
+        font-size: 9px;
+        letter-spacing: 0.8px;
+    }
+
+    .boas-vindas h1 {
+        font-size: 34px;
+    }
+
+    .boas-vindas h2 {
+        font-size: 20px;
+    }
+
+    .boas-vindas p {
+        font-size: 13px;
+    }
+
+    .hero-beneficios {
+        gap: 10px 15px;
+    }
+
+    .hero-beneficios span {
+        font-size: 10px;
+    }
+
+    .secao,
+    .secao-visao-geral {
+        margin-bottom: 35px;
+    }
+
+    .secao-cabecalho {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 13px;
+        margin-bottom: 18px;
+    }
+
+    .secao-cabecalho h2 {
+        font-size: 23px;
+    }
+
+    .indicadores {
+        gap: 12px;
+    }
+
+    .indicador {
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    .indicador-topo {
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .indicador-etiqueta {
+        text-align: left;
+    }
+
+    .indicador-icone {
+        width: 42px;
+        height: 42px;
+        font-size: 17px;
+    }
+
+    .indicador-conteudo strong {
+        font-size: 22px;
+    }
+
+    .indicador-conteudo small {
+        font-size: 10px;
+    }
+
+    .indicador-link {
+        font-size: 10px;
+    }
+
+    .card-financeiro,
+    .card-categorias {
+        padding: 20px;
+    }
+
+    .financeiro-valores {
+        grid-template-columns: 1fr;
+    }
+
+    .financeiro-valor {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .financeiro-valor > span {
+        margin-bottom: 0;
+    }
+
+    .financeiro-valor strong {
+        font-size: 20px;
+        text-align: right;
+    }
+
+    .card-categorias {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .categorias-cabecalho {
+        margin-bottom: 0;
+    }
+
+    .grafico-categorias {
+        width: 185px;
+    }
+
+    .filtros-viagens {
+        gap: 7px;
+    }
+
+    .filtro-viagem {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    .ferramentas-viagens {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ordenacao-viagens {
+        width: 100%;
+    }
+
+    .viagens-grid,
+    .destinos-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .viagem-imagem-container {
+        height: 220px;
+    }
+
+    .destino-imagem {
+        height: 220px;
+    }
+
+    .viagem-conteudo,
+    .destino-conteudo {
+        padding: 22px;
+    }
+
+    .modal-dashboard {
+        width: calc(100% - 24px);
+        max-height: 94dvh;
+        border-radius: 17px;
+    }
+
+    .modal-cabecalho {
+        padding: 20px;
+    }
+
+    .modal-cabecalho h2 {
+        font-size: 21px;
+    }
+
+    .modal-corpo {
+        padding: 20px;
+    }
+
+    .modal-rodape {
+        padding: 15px 20px;
+    }
+
+    .gerenciamento-resumo {
+        grid-template-columns: 1fr;
+        gap: 17px;
+        padding: 14px;
+    }
+
+    .gerenciamento-imagem-container {
+        min-height: 190px;
+    }
+
+    .gerenciamento-dados {
+        padding: 0 5px 5px;
+    }
+
+    .gerenciamento-financeiro,
+    .gerenciamento-categorias {
+        padding: 17px;
+    }
+
+    .gerenciamento-valores {
+        grid-template-columns: 1fr;
+    }
+
+    .gerenciamento-valor {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .gerenciamento-valor span {
+        margin-bottom: 0;
+    }
+
+    .gerenciamento-valor strong {
+        font-size: 18px;
+        text-align: right;
+    }
+
+    .gerenciamento-medias {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 12px;
+    }
+
+    .despesas-cabecalho {
         flex-direction: column;
         align-items: flex-start;
     }
 
-    .boas-vindas h2 {
-        font-size: 25px;
+    .area-formulario-despesa {
+        padding: 16px;
     }
+
+    .filtros-despesas {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filtros-despesas select {
+        width: 100%;
+        max-width: none;
+    }
+
+    .footer-conteudo {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+        padding: 25px 20px;
+    }
+
+}
+
+
+@media (max-width: 430px) {
+
+    .pagina-dashboard {
+        padding: 18px 13px 35px;
+    }
+
+    .boas-vindas {
+        padding: 25px 20px;
+    }
+
+    .boas-vindas h1 {
+        font-size: 30px;
+    }
+
+    .hero-acoes {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-acoes > * {
+        width: 100%;
+    }
+
+    .hero-beneficios {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .indicador {
+        padding: 14px;
+    }
+
+    .indicador-topo {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+    }
+
+    .indicador-conteudo strong {
+        font-size: 19px;
+    }
+
+    .indicador-conteudo > span {
+        font-size: 12px;
+    }
+
+    .indicador-link {
+        line-height: 1.5;
+    }
+
+    .financeiro-valor {
+        flex-wrap: wrap;
+    }
+
+    .financeiro-valor strong {
+        text-align: left;
+    }
+
+    .card-financeiro,
+    .card-categorias {
+        padding: 17px;
+    }
+
+    .viagem-imagem-container,
+    .destino-imagem {
+        height: 190px;
+    }
+
+    .viagem-conteudo,
+    .destino-conteudo {
+        padding: 18px;
+    }
+
+    .viagem-nome {
+        font-size: 19px;
+    }
+
+    .viagem-acoes-secundarias {
+        gap: 5px;
+    }
+
+    .btn-editar-viagem,
+    .btn-ver-destino,
+    .btn-excluir-viagem {
+        font-size: 10px;
+    }
+
+    .experiencias-banner,
+    .dicas-banner {
+        padding: 25px 20px;
+    }
+
+    .experiencias-texto h2,
+    .dicas-banner-texto h2 {
+        font-size: 22px;
+    }
+
+    .grade-campos {
+        grid-template-columns: 1fr;
+    }
+
+    .acoes-formulario-despesa {
+        flex-direction: column-reverse;
+    }
+
+    .acoes-formulario-despesa button {
+        width: 100%;
+    }
+
+    .despesa-card {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 11px;
+        padding: 13px;
+    }
+
+    .despesa-icone {
+        width: 36px;
+        height: 36px;
+        font-size: 15px;
+    }
+
+    .despesa-valor-acoes {
+        grid-column: 1 / -1;
+
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+
+        width: 100%;
+        max-width: 100%;
+
+        padding-top: 10px;
+        border-top: 1px solid var(--borda);
+    }
+
+    .exclusao-conteudo {
+        padding: 25px 20px;
+    }
+
+    .exclusao-acoes {
+        grid-template-columns: 1fr;
+    }
+
+    .notificacoes-dashboard {
+        right: 13px;
+        bottom: 13px;
+        width: calc(100% - 26px);
+    }
+
+}
+
+
+@media (max-width: 340px) {
 
     .indicadores {
         grid-template-columns: 1fr;
     }
 
-    .destinos-grid,
-    .viagens-grid {
+    .viagem-valores {
         grid-template-columns: 1fr;
     }
 
-    .viagem-imagem {
-        height: 190px;
+    .viagem-acoes-secundarias {
+        grid-template-columns: 1fr;
     }
 
-    .secao-cabecalho {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .experiencias-banner {
-        padding: 28px 25px;
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .experiencias-icone {
-        display: none;
+    .gerenciamento-medias {
+        grid-template-columns: 1fr;
     }
 
 }
 
 
-@media (max-width: 400px) {
+/* =========================================================
+   ACESSIBILIDADE - TAMANHO DO TEXTO
+========================================================= */
 
-    .nav {
-        gap: 13px 16px;
+html[data-tamanho-texto="grande"] .indicadores,
+html[data-tamanho-texto="extra-grande"] .indicadores {
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 230px), 1fr)
+    );
+}
+
+html[data-tamanho-texto="grande"] .viagens-grid,
+html[data-tamanho-texto="extra-grande"] .viagens-grid,
+html[data-tamanho-texto="grande"] .destinos-grid,
+html[data-tamanho-texto="extra-grande"] .destinos-grid {
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 290px), 1fr)
+    );
+}
+
+html[data-tamanho-texto="extra-grande"] .financeiro-layout,
+html[data-tamanho-texto="extra-grande"] .comunidade-dashboard {
+    grid-template-columns: 1fr;
+}
+
+html[data-tamanho-texto="extra-grande"] .viagem-acoes-secundarias {
+    grid-template-columns: 1fr;
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE - REDUÇÃO DE ANIMAÇÕES
+========================================================= */
+
+html[data-reduzir-animacoes="true"] *,
+html[data-reduzir-animacoes="true"] *::before,
+html[data-reduzir-animacoes="true"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+html[data-reduzir-animacoes="true"] .viagem-card:hover,
+html[data-reduzir-animacoes="true"] .destino-card:hover,
+html[data-reduzir-animacoes="true"] .indicador:hover,
+html[data-reduzir-animacoes="true"] .btn-principal:hover,
+html[data-reduzir-animacoes="true"] .btn-gerenciar-viagem:hover,
+html[data-reduzir-animacoes="true"] .btn-comunidade:hover,
+html[data-reduzir-animacoes="true"] .btn-hero-secundario:hover,
+html[data-reduzir-animacoes="true"] .viagem-card:hover .viagem-imagem,
+html[data-reduzir-animacoes="true"] .destino-card:hover img {
+    transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
     }
 
-    .nav a {
-        font-size: 11px;
-    }
-
-    .botao-perfil {
-        width: 36px;
-        height: 36px;
-    }
-
-    .secao-cabecalho {
-        flex-direction: column;
-    }
-
-    .viagem-conteudo {
-        padding: 16px;
+    .viagem-card:hover,
+    .destino-card:hover,
+    .indicador:hover,
+    .btn-principal:hover,
+    .btn-gerenciar-viagem:hover,
+    .btn-comunidade:hover,
+    .btn-hero-secundario:hover,
+    .viagem-card:hover .viagem-imagem,
+    .destino-card:hover img {
+        transform: none !important;
     }
 
 }
+
+
+/* =========================================================
+   FIM DO DASHBOARD | TRIPINSIGHT
+========================================================= */

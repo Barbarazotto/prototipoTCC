@@ -9,8 +9,15 @@
 
     <title>TripInsight | Planeje sua próxima viagem</title>
 
+    <!-- PREFERÊNCIAS GLOBAIS -->
+
+    <script src="../JS/preferencias.js"></script>
+
+    <!-- ESTILIZAÇÃO -->
+
     <link rel="stylesheet" href="../CSS/style.css">
     <link rel="stylesheet" href="../CSS/header.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
 
 </head>
 
@@ -83,7 +90,9 @@
 
                 <form class="pesquisa-form" id="pesquisaForm">
 
-                    <span class="icone-pesquisa">⌕</span>
+                    <span class="icone-pesquisa" aria-hidden="true">
+                        ⌕
+                    </span>
 
                     <input
                         type="search"
@@ -99,7 +108,9 @@
                 </form>
 
                 <p id="mensagemPesquisa"
-                   class="mensagem-pesquisa">
+                   class="mensagem-pesquisa"
+                   role="status"
+                   aria-live="polite">
                 </p>
 
             </div>
@@ -150,9 +161,10 @@
                          data-destino="gramado rio grande do sul">
 
                     <img
-                        src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=85"
-                        alt="Paisagem de montanhas e casas em uma região turística"
+                        src="../image/destinos/gramado.jpg"
+                        alt="Paisagem de Gramado, no Rio Grande do Sul"
                         class="card-imagem"
+                        loading="lazy"
                     >
 
                     <div class="card-conteudo">
@@ -183,9 +195,10 @@
                          data-destino="porto de galinhas pernambuco">
 
                     <img
-                        src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=85"
-                        alt="Praia de águas claras e areia branca"
+                        src="../image/destinos/porto-de-galinhas.jpg"
+                        alt="Paisagem de Porto de Galinhas, em Pernambuco"
                         class="card-imagem"
+                        loading="lazy"
                     >
 
                     <div class="card-conteudo">
@@ -216,9 +229,10 @@
                          data-destino="salvador bahia">
 
                     <img
-                        src="https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=800&q=85"
-                        alt="Vista de uma cidade brasileira próxima ao mar"
+                        src="../image/destinos/salvador.jpg"
+                        alt="Paisagem de Salvador, na Bahia"
                         class="card-imagem"
+                        loading="lazy"
                     >
 
                     <div class="card-conteudo">
@@ -260,6 +274,7 @@
                 <img
                     src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=85"
                     alt="Viajante observando uma paisagem durante uma viagem"
+                    loading="lazy"
                 >
 
             </div>
@@ -460,15 +475,30 @@
             document.getElementById("semResultados");
 
 
+        /* NORMALIZAR TEXTO DA PESQUISA */
+
+        function normalizarPesquisa(texto) {
+
+            return texto
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim()
+                .toLowerCase();
+
+        }
+
+
+        /* REALIZAR PESQUISA */
+
         formularioPesquisa.addEventListener(
             "submit",
             function (event) {
 
                 event.preventDefault();
 
-                const pesquisa = campoPesquisa.value
-                    .trim()
-                    .toLowerCase();
+                const pesquisa = normalizarPesquisa(
+                    campoPesquisa.value
+                );
 
                 if (!pesquisa) {
 
@@ -483,12 +513,13 @@
 
                 cards.forEach(function (card) {
 
-                    const destino =
-                        card.dataset.destino.toLowerCase();
+                    const destino = normalizarPesquisa(
+                        card.dataset.destino
+                    );
 
                     if (destino.includes(pesquisa)) {
 
-                        card.style.display = "block";
+                        card.style.display = "";
 
                         encontrados++;
 
@@ -513,15 +544,36 @@
                         ? "block"
                         : "none";
 
+
+                /* RESPEITAR PREFERÊNCIAS DE ACESSIBILIDADE */
+
+                const reduzirAnimacoes =
+                    document.documentElement.getAttribute(
+                        "data-reduzir-animacoes"
+                    ) === "true" ||
+
+                    window.matchMedia(
+                        "(prefers-reduced-motion: reduce)"
+                    ).matches;
+
+
                 document
                     .getElementById("experiencias")
                     .scrollIntoView({
-                        behavior: "smooth"
+
+                        behavior: reduzirAnimacoes
+                            ? "instant"
+                            : "smooth",
+
+                        block: "start"
+
                     });
 
             }
         );
 
+
+        /* RESTAURAR DESTINOS AO LIMPAR PESQUISA */
 
         campoPesquisa.addEventListener(
             "input",
@@ -531,7 +583,7 @@
 
                     cards.forEach(function (card) {
 
-                        card.style.display = "block";
+                        card.style.display = "";
 
                     });
 

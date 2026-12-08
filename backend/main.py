@@ -11,16 +11,19 @@ from fastapi import (
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 
 from pwdlib import PasswordHash
 from dotenv import load_dotenv
 
 from email.message import EmailMessage
 from datetime import datetime, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import quote
+
 import smtplib
 import hashlib
 import secrets
@@ -35,9 +38,13 @@ from models import (
     Usuario,
     Experiencia,
     Favorito,
+    FavoritoDestino,
+    AvaliacaoDestino,
     Comentario,
     ControleFinanceiro,
-    RecuperacaoSenha
+    RecuperacaoSenha,
+    PlanejamentoViagem,
+    DespesaViagem
 )
 
 from schemas import (
@@ -47,22 +54,50 @@ from schemas import (
     RedefinirSenhaSchema,
     ExperienciaCreate,
     FavoritoCreate,
+    FavoritoDestinoCreate,
+    FavoritoDestinoResponse,
+    DestinoSlug,
+    AvaliacaoDestinoCreate,
+    AvaliacaoDestinoUpdate,
+    AvaliacaoDestinoResponse,
+    ResumoAvaliacoesDestinoResponse,
     ComentarioCreate,
-    ControleFinanceiroCreate
+    ComentarioResponse,
+    ControleFinanceiroCreate,
+    PlanejamentoViagemCreate,
+    PlanejamentoViagemUpdate,
+    PlanejamentoViagemImport,
+    PlanejamentoViagemResponse,
+    PlanejamentoViagemDetalheResponse,
+    DespesaViagemCreate,
+    DespesaViagemUpdate,
+    DespesaViagemResponse,
+    DespesasPorCategoriaResponse,
+    ResumoFinanceiroViagemResponse,
+    ResumoPlanejamentosResponse
 )
 
 
+# =====================================================
 # CONFIGURAÇÕES
+# =====================================================
 
 BASE_DIR = Path(__file__).resolve().parent
+
 load_dotenv(BASE_DIR / ".env")
 
 password_hash = PasswordHash.recommended()
 
-app = FastAPI(title="TripInsight API")
+app = FastAPI(
+    title="TripInsight API"
+)
+
+ZERO = Decimal("0.00")
 
 
+# =====================================================
 # CORS
+# =====================================================
 
 app.add_middleware(
     CORSMiddleware,
@@ -73,7 +108,9 @@ app.add_middleware(
 )
 
 
+# =====================================================
 # PASTAS DE ARQUIVOS
+# =====================================================
 
 PASTA_FOTOS = "uploads/perfil"
 
@@ -87,7 +124,9 @@ app.mount(
 )
 
 
+# =====================================================
 # BANCO DE DADOS
+# =====================================================
 
 Base.metadata.create_all(bind=engine)
 
@@ -103,7 +142,44 @@ def get_db():
         db.close()
 
 
+# =====================================================
+# DESTINOS CADASTRADOS
+# =====================================================
+
+DESTINOS_PLANEJAMENTO = {
+    "gramado": "Gramado",
+    "porto-de-galinhas": "Porto de Galinhas",
+    "salvador": "Salvador",
+    "rio-de-janeiro": "Rio de Janeiro",
+    "foz-do-iguacu": "Foz do Iguaçu",
+    "maragogi": "Maragogi",
+    "lencois-maranhenses": "Lençóis Maranhenses",
+    "bonito": "Bonito",
+    "campos-do-jordao": "Campos do Jordão"
+}
+
+
+IMAGENS_PLANEJAMENTO = {
+    slug: f"../image/destinos/{slug}.jpg"
+    for slug in DESTINOS_PLANEJAMENTO
+}
+
+
+CATEGORIAS_DESPESAS = (
+    "hospedagem",
+    "alimentacao",
+    "transporte",
+    "passeios",
+    "compras",
+    "documentacao",
+    "saude",
+    "outros"
+)
+
+
+# =====================================================
 # FUNÇÕES AUXILIARES
+# =====================================================
 
 def buscar_usuario(usuario_id, db):
 
@@ -112,6 +188,7 @@ def buscar_usuario(usuario_id, db):
     ).first()
 
     if not usuario:
+
         raise HTTPException(
             status_code=404,
             detail="Usuário não encontrado."
@@ -127,6 +204,7 @@ def buscar_experiencia(experiencia_id, db):
     ).first()
 
     if not experiencia:
+
         raise HTTPException(
             status_code=404,
             detail="Experiência não encontrada."
@@ -135,7 +213,33 @@ def buscar_experiencia(experiencia_id, db):
     return experiencia
 
 
+def confirmar_alteracoes(db, mensagem_erro):
+
+    try:
+
+        db.commit()
+
+    except IntegrityError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail=mensagem_erro
+        )
+
+
+def arredondar_valor(valor):
+
+    return Decimal(str(valor)).quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP
+    )
+
+
+# =====================================================
 # FORMATAÇÃO DAS EXPERIÊNCIAS
+# =====================================================
 
 def formatar_experiencia(experiencia):
 
@@ -149,11 +253,530 @@ def formatar_experiencia(experiencia):
         "relato": experiencia.relato,
         "gasto_total": experiencia.gasto_total,
         "avaliacao": experiencia.avaliacao,
-        "data_publicacao": experiencia.data_publicacao
+        "data_publicacao": experiencia.data_publicacao,
+        "total_comentarios": len(experiencia.comentarios)
     }
 
 
+# =====================================================
+# FORMATAÇÃO DOS COMENTÁRIOS
+# =====================================================
+
+def formatar_comentario(comentario):
+
+    return ComentarioResponse(
+        id=comentario.id,
+        experiencia_id=comentario.experiencia_id,
+        usuario_id=comentario.usuario_id,
+        comentario=comentario.comentario,
+        data_comentario=comentario.data_comentario,
+        nome_usuario=(
+            comentario.usuario.nome
+            if comentario.usuario else None
+        ),
+        foto_perfil_usuario=(
+            comentario.usuario.foto_perfil
+            if comentario.usuario else None
+        )
+    )
+
+
+# =====================================================
+# FORMATAÇÃO DOS FAVORITOS
+# =====================================================
+
+def formatar_favorito(favorito):
+
+    return {
+        "id": favorito.id,
+        "usuario_id": favorito.usuario_id,
+        "experiencia_id": favorito.experiencia_id,
+        "experiencia": formatar_experiencia(
+            favorito.experiencia
+        )
+    }
+
+
+# =====================================================
+# FORMATAÇÃO DAS AVALIAÇÕES DE DESTINOS
+# =====================================================
+
+def formatar_avaliacao_destino(avaliacao):
+
+    return AvaliacaoDestinoResponse(
+        id=avaliacao.id,
+        usuario_id=avaliacao.usuario_id,
+        destino_slug=avaliacao.destino_slug,
+        nota=avaliacao.nota,
+        comentario=avaliacao.comentario,
+        data_avaliacao=avaliacao.data_avaliacao,
+        data_atualizacao=avaliacao.data_atualizacao,
+        nome_usuario=(
+            avaliacao.usuario.nome
+            if avaliacao.usuario else None
+        ),
+        foto_perfil_usuario=(
+            avaliacao.usuario.foto_perfil
+            if avaliacao.usuario else None
+        )
+    )
+
+
+def buscar_avaliacao_usuario(
+    usuario_id,
+    avaliacao_id,
+    db
+):
+
+    buscar_usuario(usuario_id, db)
+
+    avaliacao = db.query(AvaliacaoDestino).filter(
+        AvaliacaoDestino.id == avaliacao_id,
+        AvaliacaoDestino.usuario_id == usuario_id
+    ).first()
+
+    if avaliacao is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Avaliação não encontrada."
+        )
+
+    return avaliacao
+
+
+# =====================================================
+# FUNÇÕES AUXILIARES DOS PLANEJAMENTOS
+# =====================================================
+
+def criar_distribuicao_despesas():
+
+    return {
+        categoria: ZERO
+        for categoria in CATEGORIAS_DESPESAS
+    }
+
+
+def obter_imagem_planejamento(destino_slug):
+
+    return IMAGENS_PLANEJAMENTO.get(destino_slug)
+
+
+def preparar_dados_planejamento(dados):
+
+    valores = dados.model_dump()
+
+    slug = valores.get("destino_slug")
+
+    if slug:
+
+        valores["destino"] = DESTINOS_PLANEJAMENTO[slug]
+
+    else:
+
+        nome_destino = valores["destino"]
+
+        for slug_cadastrado, nome in (
+            DESTINOS_PLANEJAMENTO.items()
+        ):
+
+            if nome.casefold() == nome_destino.casefold():
+
+                valores["destino_slug"] = slug_cadastrado
+                valores["destino"] = nome
+
+                break
+
+    return valores
+
+
+def consultar_planejamentos_usuario(
+    usuario_id,
+    db
+):
+
+    return db.query(
+        PlanejamentoViagem
+    ).options(
+        selectinload(PlanejamentoViagem.despesas)
+    ).filter(
+        PlanejamentoViagem.usuario_id == usuario_id
+    ).order_by(
+        PlanejamentoViagem.id.desc()
+    ).all()
+
+
+def buscar_planejamento_usuario(
+    usuario_id,
+    planejamento_id,
+    db
+):
+
+    buscar_usuario(usuario_id, db)
+
+    planejamento = db.query(
+        PlanejamentoViagem
+    ).options(
+        selectinload(PlanejamentoViagem.despesas)
+    ).filter(
+        PlanejamentoViagem.id == planejamento_id,
+        PlanejamentoViagem.usuario_id == usuario_id
+    ).first()
+
+    if planejamento is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Planejamento não encontrado."
+        )
+
+    return planejamento
+
+
+def buscar_despesa_usuario(
+    usuario_id,
+    planejamento_id,
+    despesa_id,
+    db
+):
+
+    buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    despesa = db.query(
+        DespesaViagem
+    ).filter(
+        DespesaViagem.id == despesa_id,
+        DespesaViagem.planejamento_id == planejamento_id
+    ).first()
+
+    if despesa is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Despesa não encontrada."
+        )
+
+    return despesa
+
+
+# =====================================================
+# CALCULAR DURAÇÃO DA VIAGEM
+# =====================================================
+
+def calcular_duracao_viagem(planejamento):
+
+    if (
+        planejamento.data_ida is None
+        or planejamento.data_volta is None
+    ):
+
+        return None, None
+
+    noites = (
+        planejamento.data_volta
+        - planejamento.data_ida
+    ).days
+
+    if noites < 0:
+
+        return None, None
+
+    dias = noites + 1
+
+    return dias, noites
+
+
+# =====================================================
+# CALCULAR RESUMO FINANCEIRO
+# =====================================================
+
+def calcular_resumo_financeiro(planejamento):
+
+    despesas = planejamento.despesas
+
+    orcamento = planejamento.orcamento_planejado
+
+    quantidade = max(
+        planejamento.quantidade_viajantes,
+        1
+    )
+
+    dias, noites = calcular_duracao_viagem(
+        planejamento
+    )
+
+    gasto_total = sum(
+        (
+            Decimal(str(despesa.valor))
+            for despesa in despesas
+        ),
+        ZERO
+    )
+
+    gasto_total = arredondar_valor(gasto_total)
+
+    distribuicao = criar_distribuicao_despesas()
+
+    for despesa in despesas:
+
+        categoria = despesa.categoria
+
+        if categoria not in distribuicao:
+            categoria = "outros"
+
+        distribuicao[categoria] += Decimal(
+            str(despesa.valor)
+        )
+
+    saldo = None
+    percentual = None
+    orcamento_por_pessoa = None
+    orcamento_por_dia = None
+    situacao = "sem_orcamento"
+
+    gasto_por_pessoa = arredondar_valor(
+        gasto_total / quantidade
+    )
+
+    gasto_por_dia = (
+        arredondar_valor(gasto_total / dias)
+        if dias else None
+    )
+
+    if orcamento is not None:
+
+        orcamento = Decimal(str(orcamento))
+
+        saldo = arredondar_valor(
+            orcamento - gasto_total
+        )
+
+        orcamento_por_pessoa = arredondar_valor(
+            orcamento / quantidade
+        )
+
+        if dias:
+
+            orcamento_por_dia = arredondar_valor(
+                orcamento / dias
+            )
+
+        if orcamento > ZERO:
+
+            percentual = float(
+                arredondar_valor(
+                    gasto_total / orcamento * 100
+                )
+            )
+
+        if gasto_total > orcamento:
+
+            situacao = "orcamento_ultrapassado"
+
+        elif gasto_total == orcamento:
+
+            situacao = "limite_atingido"
+
+        elif gasto_total >= orcamento * Decimal("0.80"):
+
+            situacao = "proximo_do_limite"
+
+        else:
+
+            situacao = "dentro_do_limite"
+
+    return ResumoFinanceiroViagemResponse(
+        orcamento_planejado=orcamento,
+        gasto_total=gasto_total,
+        saldo_disponivel=saldo,
+        percentual_utilizado=percentual,
+        total_despesas=len(despesas),
+        gasto_por_pessoa=gasto_por_pessoa,
+        gasto_por_dia=gasto_por_dia,
+        orcamento_por_pessoa=orcamento_por_pessoa,
+        orcamento_por_dia=orcamento_por_dia,
+        situacao_orcamento=situacao,
+        despesas_por_categoria=(
+            DespesasPorCategoriaResponse(
+                **distribuicao
+            )
+        )
+    )
+
+
+# =====================================================
+# FORMATAR PLANEJAMENTO
+# =====================================================
+
+def formatar_planejamento(
+    planejamento,
+    incluir_despesas=False
+):
+
+    dias, noites = calcular_duracao_viagem(
+        planejamento
+    )
+
+    dados = {
+        "id": planejamento.id,
+        "usuario_id": planejamento.usuario_id,
+        "nome_viagem": planejamento.nome_viagem,
+        "destino": planejamento.destino,
+        "destino_slug": planejamento.destino_slug,
+        "cidade_origem": planejamento.cidade_origem,
+        "data_ida": planejamento.data_ida,
+        "data_volta": planejamento.data_volta,
+        "quantidade_viajantes": (
+            planejamento.quantidade_viajantes
+        ),
+        "perfil_viagem": planejamento.perfil_viagem,
+        "estilo_viagem": planejamento.estilo_viagem,
+        "orcamento_planejado": (
+            planejamento.orcamento_planejado
+        ),
+        "observacoes": planejamento.observacoes,
+        "status": planejamento.status,
+        "identificador_legado": (
+            planejamento.identificador_legado
+        ),
+        "data_criacao": planejamento.data_criacao,
+        "data_atualizacao": planejamento.data_atualizacao,
+        "duracao_dias": dias,
+        "duracao_noites": noites,
+        "imagem": obter_imagem_planejamento(
+            planejamento.destino_slug
+        ),
+        "resumo_financeiro": calcular_resumo_financeiro(
+            planejamento
+        )
+    }
+
+    if incluir_despesas:
+
+        dados["despesas"] = [
+            DespesaViagemResponse.model_validate(
+                despesa
+            )
+            for despesa in planejamento.despesas
+        ]
+
+        return PlanejamentoViagemDetalheResponse(
+            **dados
+        )
+
+    return PlanejamentoViagemResponse(
+        **dados
+    )
+
+
+# =====================================================
+# RESUMO GERAL DOS PLANEJAMENTOS
+# =====================================================
+
+def calcular_resumo_planejamentos(planejamentos):
+
+    contagem_status = {
+        "planejada": 0,
+        "em_andamento": 0,
+        "concluida": 0,
+        "cancelada": 0
+    }
+
+    orcamento_total = ZERO
+    gasto_total = ZERO
+    gasto_com_orcamento = ZERO
+    gasto_sem_orcamento = ZERO
+
+    viagens_sem_orcamento = 0
+    viagens_com_orcamento = 0
+    total_despesas = 0
+
+    distribuicao = criar_distribuicao_despesas()
+
+    for planejamento in planejamentos:
+
+        contagem_status[planejamento.status] += 1
+
+        resumo = calcular_resumo_financeiro(
+            planejamento
+        )
+
+        gasto_total += resumo.gasto_total
+
+        total_despesas += resumo.total_despesas
+
+        if planejamento.orcamento_planejado is None:
+
+            viagens_sem_orcamento += 1
+
+            gasto_sem_orcamento += resumo.gasto_total
+
+        else:
+
+            viagens_com_orcamento += 1
+
+            orcamento_total += Decimal(
+                str(planejamento.orcamento_planejado)
+            )
+
+            gasto_com_orcamento += resumo.gasto_total
+
+        for categoria, valor in (
+            resumo.despesas_por_categoria
+            .model_dump()
+            .items()
+        ):
+
+            distribuicao[categoria] += valor
+
+    saldo_total = None
+    percentual = None
+
+    if viagens_com_orcamento > 0:
+
+        saldo_total = arredondar_valor(
+            orcamento_total - gasto_com_orcamento
+        )
+
+    if orcamento_total > ZERO:
+
+        percentual = float(
+            arredondar_valor(
+                gasto_com_orcamento
+                / orcamento_total
+                * 100
+            )
+        )
+
+    return ResumoPlanejamentosResponse(
+        total_viagens=len(planejamentos),
+        viagens_planejadas=contagem_status["planejada"],
+        viagens_em_andamento=contagem_status["em_andamento"],
+        viagens_concluidas=contagem_status["concluida"],
+        viagens_canceladas=contagem_status["cancelada"],
+        viagens_sem_orcamento=viagens_sem_orcamento,
+        orcamento_total=orcamento_total,
+        gasto_total=gasto_total,
+        gasto_viagens_com_orcamento=gasto_com_orcamento,
+        gasto_viagens_sem_orcamento=gasto_sem_orcamento,
+        saldo_total=saldo_total,
+        percentual_utilizado=percentual,
+        total_despesas=total_despesas,
+        despesas_por_categoria=(
+            DespesasPorCategoriaResponse(
+                **distribuicao
+            )
+        )
+    )
+
+
+# =====================================================
 # GERENCIAMENTO DE SENHAS
+# =====================================================
 
 def gerar_hash_senha(senha):
 
@@ -162,11 +785,10 @@ def gerar_hash_senha(senha):
 
 def verificar_senha(senha_digitada, senha_salva):
 
-    # Verifica senhas novas, armazenadas com Argon2.
-
     if senha_salva.startswith("$argon2"):
 
         try:
+
             senha_valida = password_hash.verify(
                 senha_digitada,
                 senha_salva
@@ -175,26 +797,40 @@ def verificar_senha(senha_digitada, senha_salva):
             return senha_valida, False
 
         except Exception:
+
             return False, False
 
-    # Compatibilidade temporária com contas antigas
-    # que ainda possuem senha em texto puro.
+    # Compatibilidade com contas antigas.
 
     if senha_digitada == senha_salva:
+
         return True, True
 
     return False, False
 
 
+# =====================================================
 # ENVIO DE E-MAIL
+# =====================================================
 
 def enviar_email_recuperacao(destinatario, link):
 
     smtp_host = os.getenv("SMTP_HOST")
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+
+    smtp_port = int(
+        os.getenv("SMTP_PORT", "587")
+    )
+
     smtp_user = os.getenv("SMTP_USER")
-    smtp_password = os.getenv("SMTP_PASSWORD", "").replace(" ", "")
-    email_from = os.getenv("EMAIL_FROM", smtp_user)
+
+    smtp_password = os.getenv(
+        "SMTP_PASSWORD", ""
+    ).replace(" ", "")
+
+    email_from = os.getenv(
+        "EMAIL_FROM",
+        smtp_user
+    )
 
     if not all([
         smtp_host,
@@ -202,13 +838,17 @@ def enviar_email_recuperacao(destinatario, link):
         smtp_password,
         email_from
     ]):
+
         raise RuntimeError(
             "As configurações SMTP estão incompletas."
         )
 
     mensagem = EmailMessage()
 
-    mensagem["Subject"] = "Recuperação de senha - TripInsight"
+    mensagem["Subject"] = (
+        "Recuperação de senha - TripInsight"
+    )
+
     mensagem["From"] = email_from
     mensagem["To"] = destinatario
 
@@ -234,18 +874,29 @@ Equipe TripInsight
 
     contexto = ssl.create_default_context()
 
-    with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as servidor:
+    with smtplib.SMTP(
+        smtp_host,
+        smtp_port,
+        timeout=20
+    ) as servidor:
 
         servidor.ehlo()
+
         servidor.starttls(context=contexto)
+
         servidor.ehlo()
 
-        servidor.login(smtp_user, smtp_password)
+        servidor.login(
+            smtp_user,
+            smtp_password
+        )
 
         servidor.send_message(mensagem)
 
 
+# =====================================================
 # ROTA PRINCIPAL
+# =====================================================
 
 @app.get("/")
 def home():
@@ -255,7 +906,9 @@ def home():
     }
 
 
+# =====================================================
 # CADASTRO
+# =====================================================
 
 @app.post("/usuarios")
 def cadastrar_usuario(
@@ -268,6 +921,7 @@ def cadastrar_usuario(
     ).first()
 
     if email_existente:
+
         raise HTTPException(
             status_code=400,
             detail="Este e-mail já está cadastrado."
@@ -280,7 +934,9 @@ def cadastrar_usuario(
     )
 
     db.add(novo_usuario)
+
     db.commit()
+
     db.refresh(novo_usuario)
 
     return {
@@ -288,7 +944,9 @@ def cadastrar_usuario(
     }
 
 
+# =====================================================
 # LOGIN
+# =====================================================
 
 @app.post("/login")
 def login(
@@ -301,6 +959,7 @@ def login(
     ).first()
 
     if not usuario_encontrado:
+
         raise HTTPException(
             status_code=401,
             detail="E-mail ou senha incorretos."
@@ -312,14 +971,14 @@ def login(
     )
 
     if not senha_valida:
+
         raise HTTPException(
             status_code=401,
             detail="E-mail ou senha incorretos."
         )
 
-    # Converte automaticamente senhas antigas para Argon2.
-
     if senha_antiga:
+
         usuario_encontrado.senha = gerar_hash_senha(
             usuario.senha
         )
@@ -337,7 +996,9 @@ def login(
     }
 
 
-# SOLICITAR RECUPERAÇÃO DE SENHA
+# =====================================================
+# RECUPERAR SENHA
+# =====================================================
 
 @app.post("/recuperar-senha")
 def recuperar_senha(
@@ -354,14 +1015,13 @@ def recuperar_senha(
         "você receberá as instruções para recuperar sua senha."
     )
 
-    # Não revela se o endereço está cadastrado.
-
     if not usuario:
-        return {"mensagem": mensagem_padrao}
+
+        return {
+            "mensagem": mensagem_padrao
+        }
 
     agora = datetime.utcnow()
-
-    # Invalida solicitações anteriores.
 
     db.query(RecuperacaoSenha).filter(
         RecuperacaoSenha.usuario_id == usuario.id,
@@ -370,8 +1030,6 @@ def recuperar_senha(
         {"usado_em": agora},
         synchronize_session=False
     )
-
-    # Gera um token aleatório e guarda somente seu hash.
 
     token = secrets.token_urlsafe(32)
 
@@ -386,7 +1044,9 @@ def recuperar_senha(
     )
 
     db.add(registro)
+
     db.commit()
+
     db.refresh(registro)
 
     frontend_url = os.getenv(
@@ -409,6 +1069,7 @@ def recuperar_senha(
     except Exception as erro:
 
         db.delete(registro)
+
         db.commit()
 
         print(
@@ -424,10 +1085,14 @@ def recuperar_senha(
             )
         )
 
-    return {"mensagem": mensagem_padrao}
+    return {
+        "mensagem": mensagem_padrao
+    }
 
 
+# =====================================================
 # REDEFINIR SENHA
+# =====================================================
 
 @app.post("/redefinir-senha")
 def redefinir_senha(
@@ -471,13 +1136,9 @@ def redefinir_senha(
         db
     )
 
-    # Salva a nova senha protegida com Argon2.
-
     usuario.senha = gerar_hash_senha(
         dados.nova_senha
     )
-
-    # Marca todos os tokens anteriores como utilizados.
 
     db.query(RecuperacaoSenha).filter(
         RecuperacaoSenha.usuario_id == usuario.id,
@@ -490,11 +1151,16 @@ def redefinir_senha(
     db.commit()
 
     return {
-        "mensagem": "Senha redefinida com sucesso! Você já pode fazer login."
+        "mensagem": (
+            "Senha redefinida com sucesso! "
+            "Você já pode fazer login."
+        )
     }
 
 
+# =====================================================
 # ATUALIZAR PERFIL
+# =====================================================
 
 @app.put("/usuarios/{usuario_id}")
 def atualizar_usuario(
@@ -512,15 +1178,18 @@ def atualizar_usuario(
     ).first()
 
     if email_existente:
+
         raise HTTPException(
             status_code=400,
             detail="Este e-mail já está sendo utilizado."
         )
 
     usuario.nome = nome
+
     usuario.email = email
 
     db.commit()
+
     db.refresh(usuario)
 
     return {
@@ -534,7 +1203,9 @@ def atualizar_usuario(
     }
 
 
-# ATUALIZAR FOTO
+# =====================================================
+# ATUALIZAR FOTO DE PERFIL
+# =====================================================
 
 @app.post("/usuarios/{usuario_id}/foto")
 def atualizar_foto(
@@ -545,7 +1216,9 @@ def atualizar_foto(
 
     usuario = buscar_usuario(usuario_id, db)
 
-    extensao = os.path.splitext(foto.filename)[1].lower()
+    extensao = os.path.splitext(
+        foto.filename
+    )[1].lower()
 
     extensoes_permitidas = [
         ".jpg",
@@ -555,20 +1228,35 @@ def atualizar_foto(
     ]
 
     if extensao not in extensoes_permitidas:
+
         raise HTTPException(
             status_code=400,
             detail="Formato de imagem não permitido."
         )
 
-    nome_arquivo = f"usuario_{usuario_id}{extensao}"
-    caminho = os.path.join(PASTA_FOTOS, nome_arquivo)
+    nome_arquivo = (
+        f"usuario_{usuario_id}{extensao}"
+    )
+
+    caminho = os.path.join(
+        PASTA_FOTOS,
+        nome_arquivo
+    )
 
     with open(caminho, "wb") as arquivo:
-        shutil.copyfileobj(foto.file, arquivo)
 
-    usuario.foto_perfil = caminho.replace("\\", "/")
+        shutil.copyfileobj(
+            foto.file,
+            arquivo
+        )
+
+    usuario.foto_perfil = caminho.replace(
+        "\\",
+        "/"
+    )
 
     db.commit()
+
     db.refresh(usuario)
 
     return {
@@ -577,7 +1265,9 @@ def atualizar_foto(
     }
 
 
-# REMOVER FOTO
+# =====================================================
+# REMOVER FOTO DE PERFIL
+# =====================================================
 
 @app.delete("/usuarios/{usuario_id}/foto")
 def remover_foto(
@@ -592,6 +1282,7 @@ def remover_foto(
         caminho_foto = usuario.foto_perfil
 
         if os.path.exists(caminho_foto):
+
             os.remove(caminho_foto)
 
     usuario.foto_perfil = None
@@ -604,7 +1295,9 @@ def remover_foto(
     }
 
 
+# =====================================================
 # DASHBOARD
+# =====================================================
 
 @app.get("/usuarios/{usuario_id}/dashboard")
 def obter_dashboard(
@@ -614,48 +1307,103 @@ def obter_dashboard(
 
     buscar_usuario(usuario_id, db)
 
-    total_viagens = db.query(ControleFinanceiro).filter(
-        ControleFinanceiro.usuario_id == usuario_id
-    ).count()
+    planejamentos = consultar_planejamentos_usuario(
+        usuario_id,
+        db
+    )
 
-    total_favoritos = db.query(Favorito).filter(
+    resumo = calcular_resumo_planejamentos(
+        planejamentos
+    )
+
+    total_favoritos_experiencias = db.query(
+        Favorito
+    ).filter(
         Favorito.usuario_id == usuario_id
     ).count()
 
-    total_experiencias = db.query(Experiencia).filter(
+    total_favoritos_destinos = db.query(
+        FavoritoDestino
+    ).filter(
+        FavoritoDestino.usuario_id == usuario_id
+    ).count()
+
+    total_favoritos = (
+        total_favoritos_experiencias
+        + total_favoritos_destinos
+    )
+
+    total_experiencias = db.query(
+        Experiencia
+    ).filter(
         Experiencia.usuario_id == usuario_id
     ).count()
 
-    orcamento_total = db.query(
-        func.coalesce(
-            func.sum(ControleFinanceiro.orcamento_planejado),
-            0
-        )
+    total_avaliacoes = db.query(
+        AvaliacaoDestino
     ).filter(
-        ControleFinanceiro.usuario_id == usuario_id
-    ).scalar()
+        AvaliacaoDestino.usuario_id == usuario_id
+    ).count()
 
-    gasto_total = db.query(
-        func.coalesce(
-            func.sum(ControleFinanceiro.gasto_atual),
-            0
-        )
+    # Preservar informações financeiras antigas.
+
+    viagens_antigas = db.query(
+        ControleFinanceiro
     ).filter(
         ControleFinanceiro.usuario_id == usuario_id
-    ).scalar()
+    ).all()
+
+    orcamento_antigo = sum(
+        (
+            Decimal(str(viagem.orcamento_planejado))
+            for viagem in viagens_antigas
+        ),
+        ZERO
+    )
+
+    gasto_antigo = sum(
+        (
+            Decimal(str(viagem.gasto_atual or 0))
+            for viagem in viagens_antigas
+        ),
+        ZERO
+    )
 
     return {
-        "viagens": total_viagens,
+        "viagens": resumo.total_viagens,
         "favoritos": total_favoritos,
+        "favoritos_destinos": total_favoritos_destinos,
+        "favoritos_experiencias": total_favoritos_experiencias,
         "experiencias": total_experiencias,
-        "orcamento_total": orcamento_total,
-        "gasto_total": gasto_total
+        "avaliacoes": total_avaliacoes,
+        "orcamento_total": resumo.orcamento_total,
+        "gasto_total": resumo.gasto_total,
+        "saldo_total": resumo.saldo_total,
+        "percentual_utilizado": resumo.percentual_utilizado,
+        "viagens_planejadas": resumo.viagens_planejadas,
+        "viagens_em_andamento": resumo.viagens_em_andamento,
+        "viagens_concluidas": resumo.viagens_concluidas,
+        "viagens_canceladas": resumo.viagens_canceladas,
+        "viagens_sem_orcamento": resumo.viagens_sem_orcamento,
+        "total_despesas": resumo.total_despesas,
+        "despesas_por_categoria": resumo.despesas_por_categoria,
+        "resumo_financeiro": resumo,
+        "planejamentos": [
+            formatar_planejamento(planejamento)
+            for planejamento in planejamentos
+        ],
+        "controle_financeiro_legado": {
+            "total_viagens": len(viagens_antigas),
+            "orcamento_total": orcamento_antigo,
+            "gasto_total": gasto_antigo
+        }
     }
 
 
-# PLANEJAMENTO DE VIAGENS / CONTROLE FINANCEIRO
-
-# LISTAR VIAGENS
+# =====================================================
+# CONTROLE FINANCEIRO ANTERIOR
+# ROTAS PRESERVADAS PARA COMPATIBILIDADE
+# =====================================================
 
 @app.get("/usuarios/{usuario_id}/viagens")
 def listar_viagens(
@@ -665,14 +1413,14 @@ def listar_viagens(
 
     buscar_usuario(usuario_id, db)
 
-    viagens = db.query(ControleFinanceiro).filter(
+    viagens = db.query(
+        ControleFinanceiro
+    ).filter(
         ControleFinanceiro.usuario_id == usuario_id
     ).all()
 
     return viagens
 
-
-# CRIAR VIAGEM
 
 @app.post("/usuarios/{usuario_id}/viagens")
 def criar_viagem(
@@ -691,7 +1439,9 @@ def criar_viagem(
     )
 
     db.add(nova_viagem)
+
     db.commit()
+
     db.refresh(nova_viagem)
 
     return {
@@ -699,8 +1449,6 @@ def criar_viagem(
         "viagem": nova_viagem
     }
 
-
-# EDITAR VIAGEM
 
 @app.put("/viagens/{viagem_id}")
 def editar_viagem(
@@ -710,22 +1458,30 @@ def editar_viagem(
     db: Session = Depends(get_db)
 ):
 
-    registro = db.query(ControleFinanceiro).filter(
+    registro = db.query(
+        ControleFinanceiro
+    ).filter(
         ControleFinanceiro.id == viagem_id,
         ControleFinanceiro.usuario_id == usuario_id
     ).first()
 
     if not registro:
+
         raise HTTPException(
             status_code=404,
             detail="Viagem não encontrada."
         )
 
     registro.nome_viagem = viagem.nome_viagem
-    registro.orcamento_planejado = viagem.orcamento_planejado
+
+    registro.orcamento_planejado = (
+        viagem.orcamento_planejado
+    )
+
     registro.gasto_atual = viagem.gasto_atual
 
     db.commit()
+
     db.refresh(registro)
 
     return {
@@ -734,8 +1490,6 @@ def editar_viagem(
     }
 
 
-# EXCLUIR VIAGEM
-
 @app.delete("/viagens/{viagem_id}")
 def excluir_viagem(
     viagem_id: int,
@@ -743,18 +1497,22 @@ def excluir_viagem(
     db: Session = Depends(get_db)
 ):
 
-    registro = db.query(ControleFinanceiro).filter(
+    registro = db.query(
+        ControleFinanceiro
+    ).filter(
         ControleFinanceiro.id == viagem_id,
         ControleFinanceiro.usuario_id == usuario_id
     ).first()
 
     if not registro:
+
         raise HTTPException(
             status_code=404,
             detail="Viagem não encontrada."
         )
 
     db.delete(registro)
+
     db.commit()
 
     return {
@@ -762,16 +1520,510 @@ def excluir_viagem(
     }
 
 
-# EXPERIÊNCIAS
+# =====================================================
+# NOVO PLANEJAMENTO DE VIAGENS
+# LISTAR PLANEJAMENTOS
+# =====================================================
 
-# LISTAR TODAS AS EXPERIÊNCIAS
+@app.get(
+    "/usuarios/{usuario_id}/planejamentos",
+    response_model=list[PlanejamentoViagemResponse]
+)
+def listar_planejamentos(
+    usuario_id: int,
+    db: Session = Depends(get_db)
+):
+
+    buscar_usuario(usuario_id, db)
+
+    planejamentos = consultar_planejamentos_usuario(
+        usuario_id,
+        db
+    )
+
+    return [
+        formatar_planejamento(planejamento)
+        for planejamento in planejamentos
+    ]
+
+
+# =====================================================
+# RESUMO GERAL DOS PLANEJAMENTOS
+# =====================================================
+
+@app.get(
+    "/usuarios/{usuario_id}/planejamentos/resumo",
+    response_model=ResumoPlanejamentosResponse
+)
+def obter_resumo_planejamentos(
+    usuario_id: int,
+    db: Session = Depends(get_db)
+):
+
+    buscar_usuario(usuario_id, db)
+
+    planejamentos = consultar_planejamentos_usuario(
+        usuario_id,
+        db
+    )
+
+    return calcular_resumo_planejamentos(
+        planejamentos
+    )
+
+
+# =====================================================
+# CRIAR PLANEJAMENTO
+# =====================================================
+
+@app.post(
+    "/usuarios/{usuario_id}/planejamentos",
+    status_code=201
+)
+def criar_planejamento(
+    usuario_id: int,
+    dados: PlanejamentoViagemCreate,
+    db: Session = Depends(get_db)
+):
+
+    buscar_usuario(usuario_id, db)
+
+    valores = preparar_dados_planejamento(dados)
+
+    novo_planejamento = PlanejamentoViagem(
+        usuario_id=usuario_id,
+        **valores
+    )
+
+    db.add(novo_planejamento)
+
+    confirmar_alteracoes(
+        db,
+        "Não foi possível criar o planejamento."
+    )
+
+    db.refresh(novo_planejamento)
+
+    return {
+        "mensagem": "Seu planejamento foi criado com sucesso!",
+        "planejamento": formatar_planejamento(
+            novo_planejamento,
+            incluir_despesas=True
+        )
+    }
+
+
+# =====================================================
+# IMPORTAR PLANEJAMENTOS ANTIGOS
+# =====================================================
+
+@app.post(
+    "/usuarios/{usuario_id}/planejamentos/importar"
+)
+def importar_planejamento(
+    usuario_id: int,
+    dados: PlanejamentoViagemImport,
+    db: Session = Depends(get_db)
+):
+
+    buscar_usuario(usuario_id, db)
+
+    def buscar_importado():
+
+        return db.query(
+            PlanejamentoViagem
+        ).filter(
+            PlanejamentoViagem.usuario_id == usuario_id,
+            PlanejamentoViagem.identificador_legado
+            == dados.identificador_legado
+        ).first()
+
+    existente = buscar_importado()
+
+    if existente:
+
+        return {
+            "mensagem": "Este planejamento já foi importado.",
+            "importado": False,
+            "planejamento": formatar_planejamento(
+                existente
+            )
+        }
+
+    valores = preparar_dados_planejamento(dados)
+
+    planejamento = PlanejamentoViagem(
+        usuario_id=usuario_id,
+        **valores
+    )
+
+    db.add(planejamento)
+
+    try:
+
+        db.commit()
+
+    except IntegrityError:
+
+        db.rollback()
+
+        existente = buscar_importado()
+
+        if existente:
+
+            return {
+                "mensagem": "Este planejamento já foi importado.",
+                "importado": False,
+                "planejamento": formatar_planejamento(
+                    existente
+                )
+            }
+
+        raise HTTPException(
+            status_code=409,
+            detail="Não foi possível importar o planejamento."
+        )
+
+    db.refresh(planejamento)
+
+    return {
+        "mensagem": "Planejamento importado com sucesso!",
+        "importado": True,
+        "planejamento": formatar_planejamento(
+            planejamento
+        )
+    }
+
+
+# =====================================================
+# DETALHAR PLANEJAMENTO
+# =====================================================
+
+@app.get(
+    "/usuarios/{usuario_id}/planejamentos/{planejamento_id}",
+    response_model=PlanejamentoViagemDetalheResponse
+)
+def detalhar_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    return formatar_planejamento(
+        planejamento,
+        incluir_despesas=True
+    )
+
+
+# =====================================================
+# EDITAR PLANEJAMENTO
+# =====================================================
+
+@app.put(
+    "/usuarios/{usuario_id}/planejamentos/{planejamento_id}"
+)
+def editar_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    dados: PlanejamentoViagemUpdate,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    valores = preparar_dados_planejamento(dados)
+
+    for campo, valor in valores.items():
+
+        setattr(
+            planejamento,
+            campo,
+            valor
+        )
+
+    planejamento.data_atualizacao = datetime.utcnow()
+
+    confirmar_alteracoes(
+        db,
+        "Não foi possível atualizar o planejamento."
+    )
+
+    db.refresh(planejamento)
+
+    return {
+        "mensagem": "Planejamento atualizado com sucesso!",
+        "planejamento": formatar_planejamento(
+            planejamento,
+            incluir_despesas=True
+        )
+    }
+
+
+# =====================================================
+# EXCLUIR PLANEJAMENTO
+# =====================================================
+
+@app.delete(
+    "/usuarios/{usuario_id}/planejamentos/{planejamento_id}"
+)
+def excluir_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    # As despesas serão removidas pelo cascade do modelo.
+
+    db.delete(planejamento)
+
+    confirmar_alteracoes(
+        db,
+        "Não foi possível excluir o planejamento."
+    )
+
+    return {
+        "mensagem": "Planejamento excluído com sucesso!",
+        "planejamento_id": planejamento_id
+    }
+
+
+# =====================================================
+# LISTAR DESPESAS DE UMA VIAGEM
+# =====================================================
+
+@app.get(
+    "/usuarios/{usuario_id}/planejamentos/"
+    "{planejamento_id}/despesas",
+    response_model=list[DespesaViagemResponse]
+)
+def listar_despesas_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    return [
+        DespesaViagemResponse.model_validate(despesa)
+        for despesa in planejamento.despesas
+    ]
+
+
+# =====================================================
+# REGISTRAR DESPESA
+# =====================================================
+
+@app.post(
+    "/usuarios/{usuario_id}/planejamentos/"
+    "{planejamento_id}/despesas",
+    status_code=201
+)
+def criar_despesa_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    dados: DespesaViagemCreate,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    despesa = DespesaViagem(
+        planejamento_id=planejamento.id,
+        **dados.model_dump()
+    )
+
+    db.add(despesa)
+
+    confirmar_alteracoes(
+        db,
+        "Não foi possível registrar a despesa."
+    )
+
+    db.refresh(despesa)
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    return {
+        "mensagem": "Despesa registrada com sucesso!",
+        "despesa": DespesaViagemResponse.model_validate(
+            despesa
+        ),
+        "resumo_financeiro": calcular_resumo_financeiro(
+            planejamento
+        )
+    }
+
+
+# =====================================================
+# EDITAR DESPESA
+# =====================================================
+
+@app.put(
+    "/usuarios/{usuario_id}/planejamentos/"
+    "{planejamento_id}/despesas/{despesa_id}"
+)
+def editar_despesa_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    despesa_id: int,
+    dados: DespesaViagemUpdate,
+    db: Session = Depends(get_db)
+):
+
+    despesa = buscar_despesa_usuario(
+        usuario_id,
+        planejamento_id,
+        despesa_id,
+        db
+    )
+
+    for campo, valor in dados.model_dump().items():
+
+        setattr(
+            despesa,
+            campo,
+            valor
+        )
+
+    despesa.data_atualizacao = datetime.utcnow()
+
+    confirmar_alteracoes(
+        db,
+        "Não foi possível atualizar a despesa."
+    )
+
+    db.refresh(despesa)
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    return {
+        "mensagem": "Despesa atualizada com sucesso!",
+        "despesa": DespesaViagemResponse.model_validate(
+            despesa
+        ),
+        "resumo_financeiro": calcular_resumo_financeiro(
+            planejamento
+        )
+    }
+
+
+# =====================================================
+# EXCLUIR DESPESA
+# =====================================================
+
+@app.delete(
+    "/usuarios/{usuario_id}/planejamentos/"
+    "{planejamento_id}/despesas/{despesa_id}"
+)
+def excluir_despesa_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    despesa_id: int,
+    db: Session = Depends(get_db)
+):
+
+    despesa = buscar_despesa_usuario(
+        usuario_id,
+        planejamento_id,
+        despesa_id,
+        db
+    )
+
+    db.delete(despesa)
+
+    confirmar_alteracoes(
+        db,
+        "Não foi possível excluir a despesa."
+    )
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    return {
+        "mensagem": "Despesa excluída com sucesso!",
+        "despesa_id": despesa_id,
+        "resumo_financeiro": calcular_resumo_financeiro(
+            planejamento
+        )
+    }
+
+
+# =====================================================
+# RESUMO FINANCEIRO DE UMA VIAGEM
+# =====================================================
+
+@app.get(
+    "/usuarios/{usuario_id}/planejamentos/"
+    "{planejamento_id}/financeiro",
+    response_model=ResumoFinanceiroViagemResponse
+)
+def obter_financeiro_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    return calcular_resumo_financeiro(
+        planejamento
+    )
+
+
+# =====================================================
+# EXPERIÊNCIAS - LISTAR TODAS
+# =====================================================
 
 @app.get("/experiencias")
 def listar_experiencias(
     db: Session = Depends(get_db)
 ):
 
-    experiencias = db.query(Experiencia).order_by(
+    experiencias = db.query(
+        Experiencia
+    ).options(
+        joinedload(Experiencia.usuario)
+    ).order_by(
         Experiencia.id.desc()
     ).all()
 
@@ -781,7 +2033,9 @@ def listar_experiencias(
     ]
 
 
-# LISTAR EXPERIÊNCIAS DE UM USUÁRIO
+# =====================================================
+# LISTAR EXPERIÊNCIAS DO USUÁRIO
+# =====================================================
 
 @app.get("/usuarios/{usuario_id}/experiencias")
 def listar_experiencias_usuario(
@@ -791,7 +2045,11 @@ def listar_experiencias_usuario(
 
     buscar_usuario(usuario_id, db)
 
-    experiencias = db.query(Experiencia).filter(
+    experiencias = db.query(
+        Experiencia
+    ).options(
+        joinedload(Experiencia.usuario)
+    ).filter(
         Experiencia.usuario_id == usuario_id
     ).order_by(
         Experiencia.id.desc()
@@ -803,7 +2061,9 @@ def listar_experiencias_usuario(
     ]
 
 
+# =====================================================
 # CRIAR EXPERIÊNCIA
+# =====================================================
 
 @app.post("/usuarios/{usuario_id}/experiencias")
 def criar_experiencia(
@@ -824,16 +2084,22 @@ def criar_experiencia(
     )
 
     db.add(nova_experiencia)
+
     db.commit()
+
     db.refresh(nova_experiencia)
 
     return {
         "mensagem": "Experiência publicada com sucesso!",
-        "experiencia": formatar_experiencia(nova_experiencia)
+        "experiencia": formatar_experiencia(
+            nova_experiencia
+        )
     }
 
 
+# =====================================================
 # DETALHAR EXPERIÊNCIA
+# =====================================================
 
 @app.get("/experiencias/{experiencia_id}")
 def detalhar_experiencia(
@@ -849,7 +2115,9 @@ def detalhar_experiencia(
     return formatar_experiencia(experiencia)
 
 
+# =====================================================
 # EDITAR EXPERIÊNCIA
+# =====================================================
 
 @app.put("/experiencias/{experiencia_id}")
 def editar_experiencia(
@@ -859,12 +2127,15 @@ def editar_experiencia(
     db: Session = Depends(get_db)
 ):
 
-    experiencia = db.query(Experiencia).filter(
+    experiencia = db.query(
+        Experiencia
+    ).filter(
         Experiencia.id == experiencia_id,
         Experiencia.usuario_id == usuario_id
     ).first()
 
     if not experiencia:
+
         raise HTTPException(
             status_code=404,
             detail="Experiência não encontrada."
@@ -877,15 +2148,20 @@ def editar_experiencia(
     experiencia.avaliacao = dados.avaliacao
 
     db.commit()
+
     db.refresh(experiencia)
 
     return {
         "mensagem": "Experiência atualizada com sucesso!",
-        "experiencia": formatar_experiencia(experiencia)
+        "experiencia": formatar_experiencia(
+            experiencia
+        )
     }
 
 
+# =====================================================
 # EXCLUIR EXPERIÊNCIA
+# =====================================================
 
 @app.delete("/experiencias/{experiencia_id}")
 def excluir_experiencia(
@@ -894,12 +2170,15 @@ def excluir_experiencia(
     db: Session = Depends(get_db)
 ):
 
-    experiencia = db.query(Experiencia).filter(
+    experiencia = db.query(
+        Experiencia
+    ).filter(
         Experiencia.id == experiencia_id,
         Experiencia.usuario_id == usuario_id
     ).first()
 
     if not experiencia:
+
         raise HTTPException(
             status_code=404,
             detail="Experiência não encontrada."
@@ -907,13 +2186,18 @@ def excluir_experiencia(
 
     db.query(Favorito).filter(
         Favorito.experiencia_id == experiencia_id
-    ).delete(synchronize_session=False)
+    ).delete(
+        synchronize_session=False
+    )
 
     db.query(Comentario).filter(
         Comentario.experiencia_id == experiencia_id
-    ).delete(synchronize_session=False)
+    ).delete(
+        synchronize_session=False
+    )
 
     db.delete(experiencia)
+
     db.commit()
 
     return {
@@ -921,9 +2205,9 @@ def excluir_experiencia(
     }
 
 
-# FAVORITOS
-
-# LISTAR FAVORITOS
+# =====================================================
+# FAVORITOS DE EXPERIÊNCIAS
+# =====================================================
 
 @app.get("/usuarios/{usuario_id}/favoritos")
 def listar_favoritos(
@@ -933,14 +2217,30 @@ def listar_favoritos(
 
     buscar_usuario(usuario_id, db)
 
-    favoritos = db.query(Favorito).filter(
+    favoritos = db.query(
+        Favorito
+    ).options(
+        joinedload(
+            Favorito.experiencia
+        ).joinedload(
+            Experiencia.usuario
+        )
+    ).filter(
         Favorito.usuario_id == usuario_id
+    ).order_by(
+        Favorito.id.desc()
     ).all()
 
-    return favoritos
+    return [
+        formatar_favorito(favorito)
+        for favorito in favoritos
+        if favorito.experiencia is not None
+    ]
 
 
-# ADICIONAR FAVORITO
+# =====================================================
+# ADICIONAR EXPERIÊNCIA AOS FAVORITOS
+# =====================================================
 
 @app.post("/usuarios/{usuario_id}/favoritos")
 def adicionar_favorito(
@@ -950,14 +2250,21 @@ def adicionar_favorito(
 ):
 
     buscar_usuario(usuario_id, db)
-    buscar_experiencia(dados.experiencia_id, db)
 
-    favorito_existente = db.query(Favorito).filter(
+    buscar_experiencia(
+        dados.experiencia_id,
+        db
+    )
+
+    favorito_existente = db.query(
+        Favorito
+    ).filter(
         Favorito.usuario_id == usuario_id,
         Favorito.experiencia_id == dados.experiencia_id
     ).first()
 
     if favorito_existente:
+
         raise HTTPException(
             status_code=400,
             detail="Esta experiência já está nos favoritos."
@@ -969,16 +2276,22 @@ def adicionar_favorito(
     )
 
     db.add(novo_favorito)
+
     db.commit()
+
     db.refresh(novo_favorito)
 
     return {
         "mensagem": "Experiência adicionada aos favoritos!",
-        "favorito": novo_favorito
+        "favorito": formatar_favorito(
+            novo_favorito
+        )
     }
 
 
-# REMOVER FAVORITO
+# =====================================================
+# REMOVER EXPERIÊNCIA DOS FAVORITOS
+# =====================================================
 
 @app.delete(
     "/usuarios/{usuario_id}/favoritos/{experiencia_id}"
@@ -989,18 +2302,24 @@ def remover_favorito(
     db: Session = Depends(get_db)
 ):
 
-    favorito = db.query(Favorito).filter(
+    buscar_usuario(usuario_id, db)
+
+    favorito = db.query(
+        Favorito
+    ).filter(
         Favorito.usuario_id == usuario_id,
         Favorito.experiencia_id == experiencia_id
     ).first()
 
     if not favorito:
+
         raise HTTPException(
             status_code=404,
             detail="Favorito não encontrado."
         )
 
     db.delete(favorito)
+
     db.commit()
 
     return {
@@ -1008,31 +2327,446 @@ def remover_favorito(
     }
 
 
-# COMENTÁRIOS
+# =====================================================
+# FAVORITOS DE DESTINOS
+# =====================================================
 
-# LISTAR COMENTÁRIOS
+@app.get(
+    "/usuarios/{usuario_id}/favoritos-destinos",
+    response_model=list[FavoritoDestinoResponse]
+)
+def listar_favoritos_destinos(
+    usuario_id: int,
+    db: Session = Depends(get_db)
+):
 
-@app.get("/experiencias/{experiencia_id}/comentarios")
+    buscar_usuario(usuario_id, db)
+
+    favoritos = db.query(
+        FavoritoDestino
+    ).filter(
+        FavoritoDestino.usuario_id == usuario_id
+    ).order_by(
+        FavoritoDestino.id.desc()
+    ).all()
+
+    return favoritos
+
+
+# =====================================================
+# ADICIONAR DESTINO AOS FAVORITOS
+# =====================================================
+
+@app.post(
+    "/usuarios/{usuario_id}/favoritos-destinos",
+    status_code=201
+)
+def adicionar_favorito_destino(
+    usuario_id: int,
+    dados: FavoritoDestinoCreate,
+    db: Session = Depends(get_db)
+):
+
+    buscar_usuario(usuario_id, db)
+
+    favorito_existente = db.query(
+        FavoritoDestino
+    ).filter(
+        FavoritoDestino.usuario_id == usuario_id,
+        FavoritoDestino.destino_slug == dados.destino_slug
+    ).first()
+
+    if favorito_existente:
+
+        raise HTTPException(
+            status_code=409,
+            detail="Este destino já está nos favoritos."
+        )
+
+    novo_favorito = FavoritoDestino(
+        usuario_id=usuario_id,
+        destino_slug=dados.destino_slug
+    )
+
+    db.add(novo_favorito)
+
+    try:
+
+        db.commit()
+
+    except IntegrityError:
+
+        db.rollback()
+
+        favorito_existente = db.query(
+            FavoritoDestino
+        ).filter(
+            FavoritoDestino.usuario_id == usuario_id,
+            FavoritoDestino.destino_slug == dados.destino_slug
+        ).first()
+
+        if favorito_existente:
+
+            raise HTTPException(
+                status_code=409,
+                detail="Este destino já está nos favoritos."
+            )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível salvar o favorito."
+        )
+
+    db.refresh(novo_favorito)
+
+    return {
+        "mensagem": "Destino adicionado aos favoritos!",
+        "favorito": FavoritoDestinoResponse.model_validate(
+            novo_favorito
+        )
+    }
+
+
+# =====================================================
+# REMOVER DESTINO DOS FAVORITOS
+# =====================================================
+
+@app.delete(
+    "/usuarios/{usuario_id}/favoritos-destinos/{destino_slug}"
+)
+def remover_favorito_destino(
+    usuario_id: int,
+    destino_slug: DestinoSlug,
+    db: Session = Depends(get_db)
+):
+
+    buscar_usuario(usuario_id, db)
+
+    favorito = db.query(
+        FavoritoDestino
+    ).filter(
+        FavoritoDestino.usuario_id == usuario_id,
+        FavoritoDestino.destino_slug == destino_slug
+    ).first()
+
+    if not favorito:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Destino favoritado não encontrado."
+        )
+
+    db.delete(favorito)
+
+    db.commit()
+
+    return {
+        "mensagem": "Destino removido dos favoritos!"
+    }
+
+
+# =====================================================
+# AVALIAÇÕES DE DESTINOS
+# =====================================================
+
+@app.get(
+    "/destinos/{destino_slug}/avaliacoes",
+    response_model=ResumoAvaliacoesDestinoResponse
+)
+def listar_avaliacoes_destino(
+    destino_slug: DestinoSlug,
+    db: Session = Depends(get_db)
+):
+
+    avaliacoes = db.query(
+        AvaliacaoDestino
+    ).options(
+        joinedload(AvaliacaoDestino.usuario)
+    ).filter(
+        AvaliacaoDestino.destino_slug == destino_slug
+    ).order_by(
+        AvaliacaoDestino.id.desc()
+    ).all()
+
+    total = len(avaliacoes)
+
+    contagem = {
+        nota: 0
+        for nota in range(1, 6)
+    }
+
+    for avaliacao in avaliacoes:
+
+        contagem[avaliacao.nota] += 1
+
+    media = None
+
+    if total > 0:
+
+        media = round(
+            sum(
+                avaliacao.nota
+                for avaliacao in avaliacoes
+            ) / total,
+            2
+        )
+
+    return {
+        "destino_slug": destino_slug,
+        "media_avaliacoes": media,
+        "total_avaliacoes": total,
+        "distribuicao": {
+            "uma_estrela": contagem[1],
+            "duas_estrelas": contagem[2],
+            "tres_estrelas": contagem[3],
+            "quatro_estrelas": contagem[4],
+            "cinco_estrelas": contagem[5]
+        },
+        "avaliacoes": [
+            formatar_avaliacao_destino(avaliacao)
+            for avaliacao in avaliacoes
+        ]
+    }
+
+
+# =====================================================
+# LISTAR AVALIAÇÕES DO USUÁRIO
+# =====================================================
+
+@app.get(
+    "/usuarios/{usuario_id}/avaliacoes-destinos",
+    response_model=list[AvaliacaoDestinoResponse]
+)
+def listar_avaliacoes_usuario(
+    usuario_id: int,
+    db: Session = Depends(get_db)
+):
+
+    buscar_usuario(usuario_id, db)
+
+    avaliacoes = db.query(
+        AvaliacaoDestino
+    ).options(
+        joinedload(AvaliacaoDestino.usuario)
+    ).filter(
+        AvaliacaoDestino.usuario_id == usuario_id
+    ).order_by(
+        AvaliacaoDestino.id.desc()
+    ).all()
+
+    return [
+        formatar_avaliacao_destino(avaliacao)
+        for avaliacao in avaliacoes
+    ]
+
+
+# =====================================================
+# PUBLICAR AVALIAÇÃO
+# =====================================================
+
+@app.post(
+    "/usuarios/{usuario_id}/avaliacoes-destinos",
+    status_code=201
+)
+def criar_avaliacao_destino(
+    usuario_id: int,
+    dados: AvaliacaoDestinoCreate,
+    db: Session = Depends(get_db)
+):
+
+    buscar_usuario(usuario_id, db)
+
+    def buscar_duplicada():
+
+        return db.query(
+            AvaliacaoDestino
+        ).filter(
+            AvaliacaoDestino.usuario_id == usuario_id,
+            AvaliacaoDestino.destino_slug == dados.destino_slug
+        ).first()
+
+    if buscar_duplicada():
+
+        raise HTTPException(
+            status_code=409,
+            detail="Você já avaliou este destino."
+        )
+
+    avaliacao = AvaliacaoDestino(
+        usuario_id=usuario_id,
+        destino_slug=dados.destino_slug,
+        nota=dados.nota,
+        comentario=dados.comentario
+    )
+
+    db.add(avaliacao)
+
+    try:
+
+        db.commit()
+
+    except IntegrityError:
+
+        db.rollback()
+
+        if buscar_duplicada():
+
+            raise HTTPException(
+                status_code=409,
+                detail="Você já avaliou este destino."
+            )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível salvar a avaliação."
+        )
+
+    db.refresh(avaliacao)
+
+    return {
+        "mensagem": "Avaliação publicada com sucesso!",
+        "avaliacao": formatar_avaliacao_destino(
+            avaliacao
+        )
+    }
+
+
+# =====================================================
+# EDITAR AVALIAÇÃO
+# =====================================================
+
+@app.put(
+    "/usuarios/{usuario_id}/avaliacoes-destinos/{avaliacao_id}"
+)
+def editar_avaliacao_destino(
+    usuario_id: int,
+    avaliacao_id: int,
+    dados: AvaliacaoDestinoUpdate,
+    db: Session = Depends(get_db)
+):
+
+    avaliacao = buscar_avaliacao_usuario(
+        usuario_id,
+        avaliacao_id,
+        db
+    )
+
+    avaliacao.nota = dados.nota
+
+    avaliacao.comentario = dados.comentario
+
+    avaliacao.data_atualizacao = datetime.utcnow()
+
+    db.commit()
+
+    db.refresh(avaliacao)
+
+    return {
+        "mensagem": "Avaliação atualizada com sucesso!",
+        "avaliacao": formatar_avaliacao_destino(
+            avaliacao
+        )
+    }
+
+
+# =====================================================
+# EXCLUIR AVALIAÇÃO
+# =====================================================
+
+@app.delete(
+    "/usuarios/{usuario_id}/avaliacoes-destinos/{avaliacao_id}"
+)
+def excluir_avaliacao_destino(
+    usuario_id: int,
+    avaliacao_id: int,
+    db: Session = Depends(get_db)
+):
+
+    avaliacao = buscar_avaliacao_usuario(
+        usuario_id,
+        avaliacao_id,
+        db
+    )
+
+    db.delete(avaliacao)
+
+    db.commit()
+
+    return {
+        "mensagem": "Avaliação excluída com sucesso!"
+    }
+
+
+# =====================================================
+# COMENTÁRIOS DE EXPERIÊNCIAS
+# =====================================================
+
+@app.get(
+    "/experiencias/{experiencia_id}/comentarios",
+    response_model=list[ComentarioResponse]
+)
 def listar_comentarios(
     experiencia_id: int,
     db: Session = Depends(get_db)
 ):
 
-    buscar_experiencia(experiencia_id, db)
+    buscar_experiencia(
+        experiencia_id,
+        db
+    )
 
-    comentarios = db.query(Comentario).filter(
+    comentarios = db.query(
+        Comentario
+    ).options(
+        joinedload(Comentario.usuario)
+    ).filter(
         Comentario.experiencia_id == experiencia_id
     ).order_by(
         Comentario.id.desc()
     ).all()
 
-    return comentarios
+    return [
+        formatar_comentario(comentario)
+        for comentario in comentarios
+    ]
 
 
+# =====================================================
+# CONTAR COMENTÁRIOS
+# =====================================================
+
+@app.get(
+    "/experiencias/{experiencia_id}/comentarios/total"
+)
+def contar_comentarios(
+    experiencia_id: int,
+    db: Session = Depends(get_db)
+):
+
+    buscar_experiencia(
+        experiencia_id,
+        db
+    )
+
+    total_comentarios = db.query(
+        Comentario
+    ).filter(
+        Comentario.experiencia_id == experiencia_id
+    ).count()
+
+    return {
+        "experiencia_id": experiencia_id,
+        "total_comentarios": total_comentarios
+    }
+
+
+# =====================================================
 # PUBLICAR COMENTÁRIO
+# =====================================================
 
 @app.post(
-    "/experiencias/{experiencia_id}/comentarios/{usuario_id}"
+    "/experiencias/{experiencia_id}/comentarios/{usuario_id}",
+    status_code=201
 )
 def criar_comentario(
     experiencia_id: int,
@@ -1041,26 +2775,76 @@ def criar_comentario(
     db: Session = Depends(get_db)
 ):
 
-    buscar_usuario(usuario_id, db)
-    buscar_experiencia(experiencia_id, db)
+    buscar_usuario(
+        usuario_id,
+        db
+    )
+
+    buscar_experiencia(
+        experiencia_id,
+        db
+    )
+
+    texto_comentario = dados.comentario.strip()
+
+    if not texto_comentario:
+
+        raise HTTPException(
+            status_code=400,
+            detail="O comentário não pode estar vazio."
+        )
+
+    if len(texto_comentario) > 1000:
+
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "O comentário deve possuir "
+                "no máximo 1000 caracteres."
+            )
+        )
 
     novo_comentario = Comentario(
         experiencia_id=experiencia_id,
         usuario_id=usuario_id,
-        comentario=dados.comentario
+        comentario=texto_comentario
     )
 
     db.add(novo_comentario)
-    db.commit()
+
+    try:
+
+        db.commit()
+
+    except IntegrityError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível publicar o comentário."
+        )
+
     db.refresh(novo_comentario)
+
+    total_comentarios = db.query(
+        Comentario
+    ).filter(
+        Comentario.experiencia_id == experiencia_id
+    ).count()
 
     return {
         "mensagem": "Comentário publicado com sucesso!",
-        "comentario": novo_comentario
+        "comentario": formatar_comentario(
+            novo_comentario
+        ),
+        "total_comentarios": total_comentarios
     }
 
 
+# =====================================================
 # EXCLUIR COMENTÁRIO
+# =====================================================
 
 @app.delete("/comentarios/{comentario_id}")
 def excluir_comentario(
@@ -1069,20 +2853,44 @@ def excluir_comentario(
     db: Session = Depends(get_db)
 ):
 
-    comentario = db.query(Comentario).filter(
+    buscar_usuario(
+        usuario_id,
+        db
+    )
+
+    comentario = db.query(
+        Comentario
+    ).filter(
         Comentario.id == comentario_id,
         Comentario.usuario_id == usuario_id
     ).first()
 
     if not comentario:
+
         raise HTTPException(
             status_code=404,
             detail="Comentário não encontrado."
         )
 
+    experiencia_id = comentario.experiencia_id
+
     db.delete(comentario)
+
     db.commit()
 
+    total_comentarios = db.query(
+        Comentario
+    ).filter(
+        Comentario.experiencia_id == experiencia_id
+    ).count()
+
     return {
-        "mensagem": "Comentário excluído com sucesso!"
+        "mensagem": "Comentário excluído com sucesso!",
+        "experiencia_id": experiencia_id,
+        "total_comentarios": total_comentarios
     }
+
+
+# =====================================================
+# FIM DA API TRIPINSIGHT
+# =====================================================

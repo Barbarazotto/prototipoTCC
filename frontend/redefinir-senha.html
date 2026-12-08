@@ -6,19 +6,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Redefinir senha | TripInsight</title>
+    <meta
+        name="description"
+        content="Redefina sua senha com segurança e recupere o acesso à sua conta TripInsight."
+    >
 
-    <link rel="stylesheet" href="../css/redefinir-senha.css">
+    <title>Redefinir senha | TripInsight</title>
+    
+
+
+    <!-- PREFERÊNCIAS GLOBAIS -->
+
+    <script src="../JS/preferencias.js"></script>
+
+
+    <!-- ESTILIZAÇÃO -->
+
+    <link rel="stylesheet" href="../CSS/redefinir-senha.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
+
 </head>
 
 <body>
 
-    <div class="login-container">
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <main class="login-container">
+
+
+        <!-- LOGO -->
 
         <div class="logo">
-            <span>✈</span>
+
+            <span aria-hidden="true">✈</span>
+
             <h1>TripInsight</h1>
+
         </div>
+
+
+        <!-- TÍTULO E SUBTÍTULO -->
 
         <h2>Redefinir senha</h2>
 
@@ -26,7 +53,13 @@
             Crie uma nova senha para sua conta
         </p>
 
+
+        <!-- FORMULÁRIO -->
+
         <form id="redefinirForm">
+
+
+            <!-- NOVA SENHA -->
 
             <label for="novaSenha">
                 Nova senha
@@ -38,24 +71,46 @@
                     type="password"
                     id="novaSenha"
                     placeholder="Digite sua nova senha"
+                    autocomplete="new-password"
+                    aria-describedby="requisitoSenha"
                     minlength="8"
                     required
                 >
+
+
+                <!-- MOSTRAR NOVA SENHA -->
 
                 <button
                     type="button"
                     class="olho"
                     id="mostrarNovaSenha"
-                    aria-label="Mostrar nova senha">
-
-                <img
-                    src="https://img.icons8.com/?size=100&id=987&format=png&color=000000"
-                    alt="Senha oculta"
+                    aria-label="Mostrar ou ocultar nova senha"
+                    aria-controls="novaSenha"
+                    title="Mostrar ou ocultar nova senha"
                 >
+
+                    <img
+                        src="https://img.icons8.com/?size=100&id=987&format=png&color=000000"
+                        alt=""
+                        aria-hidden="true"
+                    >
 
                 </button>
 
             </div>
+
+
+            <!-- REQUISITOS DA SENHA -->
+
+            <p
+                class="requisito-senha"
+                id="requisitoSenha"
+            >
+                Sua senha deve conter pelo menos 8 caracteres.
+            </p>
+
+
+            <!-- CONFIRMAR NOVA SENHA -->
 
             <label for="confirmarSenha">
                 Confirmar nova senha
@@ -67,29 +122,41 @@
                     type="password"
                     id="confirmarSenha"
                     placeholder="Digite novamente sua senha"
+                    autocomplete="new-password"
                     minlength="8"
                     required
                 >
+
+
+                <!-- MOSTRAR CONFIRMAÇÃO DA SENHA -->
 
                 <button
                     type="button"
                     class="olho"
                     id="mostrarConfirmarSenha"
-                    aria-label="Mostrar confirmação da senha">
+                    aria-label="Mostrar ou ocultar confirmação da senha"
+                    aria-controls="confirmarSenha"
+                    title="Mostrar ou ocultar confirmação da senha"
+                >
 
                     <img
                         src="https://img.icons8.com/?size=100&id=986&format=png&color=000000"
-                        alt="Mostrar senha"
+                        alt=""
+                        aria-hidden="true"
                     >
 
                 </button>
 
             </div>
 
+
+            <!-- SALVAR NOVA SENHA -->
+
             <button
                 type="submit"
                 class="botao-login"
-                id="botaoRedefinir">
+                id="botaoRedefinir"
+            >
 
                 Salvar nova senha
 
@@ -97,19 +164,35 @@
 
         </form>
 
-        <p id="mensagem"></p>
+
+        <!-- MENSAGENS DO SISTEMA -->
+
+        <p
+            id="mensagem"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+        ></p>
+
+
+        <!-- VOLTAR AO LOGIN -->
 
         <p class="cadastro-texto">
+
             Lembrou sua senha?
 
             <a href="login.html">
                 Voltar ao login
             </a>
+
         </p>
 
-    </div>
+    </main>
 
-    <script src="../js/redefinir-senha.js"></script>
+
+    <!-- FUNCIONALIDADES DA REDEFINIÇÃO DE SENHA -->
+
+    <script src="../JS/redefinir-senha.js"></script>
 
 </body>
 

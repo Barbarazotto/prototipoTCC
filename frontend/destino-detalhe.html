@@ -5,10 +5,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <meta name="description" content="Conheça os detalhes do destino escolhido, compare custos e planeje sua próxima viagem com o TripInsight.">
 
     <title>Detalhes do destino | TripInsight</title>
+    <script src="../JS/preferencias.js"></script>
 
+
+    <link rel="stylesheet" href="../CSS/preferencias.css">
     <link rel="stylesheet" href="../CSS/destino-detalhe.css">
     <link rel="stylesheet" href="../CSS/header.css">
 
@@ -40,7 +44,6 @@
 
             <img
                 id="imagemDestino"
-                src=""
                 alt=""
                 class="imagem-principal"
             >
@@ -60,7 +63,12 @@
 
                 <p id="resumoDestino"></p>
 
+
+                <!-- AÇÕES DO DESTINO -->
+
                 <div class="hero-acoes">
+
+                    <!-- ADICIONAR AO PLANEJAMENTO -->
 
                     <button
                         type="button"
@@ -70,7 +78,51 @@
                         + Adicionar ao Plano de viagem
                     </button>
 
+
+                    <!-- FAVORITAR DESTINO -->
+
+                    <button
+                        type="button"
+                        class="botao-favorito"
+                        id="btnFavoritarDestino"
+                        aria-label="Favoritar destino"
+                        aria-pressed="false"
+                        title="Adicionar aos favoritos"
+                        disabled
+                    >
+
+                        <svg
+                            class="icone-favorito"
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                            </path>
+                        </svg>
+
+                    </button>
+
                 </div>
+
+
+                <!-- MENSAGEM DOS FAVORITOS -->
+
+                <p
+                    id="mensagemFavorito"
+                    class="mensagem-favorito"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                ></p>
 
             </div>
 
@@ -182,7 +234,10 @@
 
                     <article class="bloco-informacao">
 
-                        <div class="icone-informacao">
+                        <div
+                            class="icone-informacao"
+                            aria-hidden="true"
+                        >
                             ✈
                         </div>
 
@@ -194,7 +249,10 @@
 
                     <article class="bloco-informacao">
 
-                        <div class="icone-informacao">
+                        <div
+                            class="icone-informacao"
+                            aria-hidden="true"
+                        >
                             ⌂
                         </div>
 
@@ -298,8 +356,15 @@
                         <thead>
 
                             <tr>
-                                <th>Categoria</th>
-                                <th>Estimativa de gastos</th>
+
+                                <th scope="col">
+                                    Categoria
+                                </th>
+
+                                <th scope="col">
+                                    Estimativa de gastos
+                                </th>
+
                             </tr>
 
                         </thead>
@@ -365,10 +430,10 @@
                     <h3>Fontes e referências</h3>
 
                     <p>
-                        Os valores apresentados são estimativas obtidas por
-                        pesquisas de preços. Eles podem variar conforme a
-                        época, a antecedência da reserva e as escolhas dos
-                        viajantes.
+                        Os valores apresentados são estimativas de referência
+                        e podem variar conforme a época, a antecedência da
+                        reserva e as escolhas dos viajantes. Consulte as
+                        fontes disponíveis antes de utilizar os valores.
                     </p>
 
                     <div id="fontesPrecos">
@@ -385,11 +450,14 @@
             </section>
 
 
-            <!-- AVALIAÇÕES DO DESTINO -->
+            <!-- =========================================
+                 AVALIAÇÕES DO DESTINO
+            ========================================== -->
 
             <section
                 class="secao-detalhes secao-avaliacoes"
                 id="secaoAvaliacoes"
+                aria-labelledby="tituloSecaoAvaliacoes"
             >
 
                 <div class="titulo-secao">
@@ -398,82 +466,443 @@
                         OPINIÃO DOS VIAJANTES
                     </span>
 
-                    <h2>Avaliações do destino</h2>
+                    <h2 id="tituloSecaoAvaliacoes">
+                        Avaliações do destino
+                    </h2>
 
                     <p class="descricao-secao">
-                        Confira as avaliações de quem já visitou este lugar.
+                        Confira as opiniões compartilhadas pelos usuários
+                        do TripInsight e descubra o que eles acharam deste destino.
                     </p>
 
                 </div>
 
 
-                <div class="painel-avaliacao">
+                <!-- PAINEL GERAL DE AVALIAÇÕES -->
 
-                    <div class="media-avaliacao">
+                <div
+                    class="painel-avaliacao"
+                    id="painelAvaliacoes"
+                    aria-busy="true"
+                >
 
-                        <strong id="mediaAvaliacoes">
-                            --
-                        </strong>
 
-                        <div
-                            class="estrelas-media"
-                            id="estrelasMedia"
-                            aria-label="Média das avaliações"
-                        >
-                            ☆ ☆ ☆ ☆ ☆
+                    <!-- RESUMO DAS AVALIAÇÕES -->
+
+                    <div class="resumo-avaliacoes">
+
+
+                        <!-- MÉDIA GERAL -->
+
+                        <div class="media-avaliacao">
+
+                            <span class="rotulo-media">
+                                AVALIAÇÃO GERAL
+                            </span>
+
+                            <div class="nota-media-container">
+
+                                <strong id="mediaAvaliacoes">
+                                    --
+                                </strong>
+
+                                <span class="nota-maxima">
+                                    / 5
+                                </span>
+
+                            </div>
+
+                            <div
+                                class="estrelas-media"
+                                id="estrelasMedia"
+                                aria-label="Média ainda não disponível"
+                            >
+                                ☆ ☆ ☆ ☆ ☆
+                            </div>
+
+                            <span
+                                id="totalAvaliacoes"
+                                aria-live="polite"
+                            >
+                                Carregando avaliações...
+                            </span>
+
                         </div>
 
-                        <span id="totalAvaliacoes">
-                            Nenhuma avaliação cadastrada
-                        </span>
+
+                        <!-- DISTRIBUIÇÃO DAS ESTRELAS -->
+
+                        <div
+                            class="distribuicao-avaliacoes"
+                            id="distribuicaoAvaliacoes"
+                        >
+
+                            <h3>Distribuição das notas</h3>
+
+
+                            <!-- CINCO ESTRELAS -->
+
+                            <div
+                                class="linha-distribuicao"
+                                data-distribuicao-nota="5"
+                            >
+
+                                <span class="rotulo-distribuicao">
+                                    5 ★
+                                </span>
+
+                                <div
+                                    class="barra-distribuicao"
+                                    role="progressbar"
+                                    aria-label="Avaliações de 5 estrelas"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    aria-valuenow="0"
+                                >
+
+                                    <div
+                                        class="preenchimento-distribuicao"
+                                        id="barraNota5"
+                                        style="width: 0%"
+                                    ></div>
+
+                                </div>
+
+                                <span
+                                    class="quantidade-distribuicao"
+                                    id="quantidadeNota5"
+                                >
+                                    0
+                                </span>
+
+                            </div>
+
+
+                            <!-- QUATRO ESTRELAS -->
+
+                            <div
+                                class="linha-distribuicao"
+                                data-distribuicao-nota="4"
+                            >
+
+                                <span class="rotulo-distribuicao">
+                                    4 ★
+                                </span>
+
+                                <div
+                                    class="barra-distribuicao"
+                                    role="progressbar"
+                                    aria-label="Avaliações de 4 estrelas"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    aria-valuenow="0"
+                                >
+
+                                    <div
+                                        class="preenchimento-distribuicao"
+                                        id="barraNota4"
+                                        style="width: 0%"
+                                    ></div>
+
+                                </div>
+
+                                <span
+                                    class="quantidade-distribuicao"
+                                    id="quantidadeNota4"
+                                >
+                                    0
+                                </span>
+
+                            </div>
+
+
+                            <!-- TRÊS ESTRELAS -->
+
+                            <div
+                                class="linha-distribuicao"
+                                data-distribuicao-nota="3"
+                            >
+
+                                <span class="rotulo-distribuicao">
+                                    3 ★
+                                </span>
+
+                                <div
+                                    class="barra-distribuicao"
+                                    role="progressbar"
+                                    aria-label="Avaliações de 3 estrelas"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    aria-valuenow="0"
+                                >
+
+                                    <div
+                                        class="preenchimento-distribuicao"
+                                        id="barraNota3"
+                                        style="width: 0%"
+                                    ></div>
+
+                                </div>
+
+                                <span
+                                    class="quantidade-distribuicao"
+                                    id="quantidadeNota3"
+                                >
+                                    0
+                                </span>
+
+                            </div>
+
+
+                            <!-- DUAS ESTRELAS -->
+
+                            <div
+                                class="linha-distribuicao"
+                                data-distribuicao-nota="2"
+                            >
+
+                                <span class="rotulo-distribuicao">
+                                    2 ★
+                                </span>
+
+                                <div
+                                    class="barra-distribuicao"
+                                    role="progressbar"
+                                    aria-label="Avaliações de 2 estrelas"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    aria-valuenow="0"
+                                >
+
+                                    <div
+                                        class="preenchimento-distribuicao"
+                                        id="barraNota2"
+                                        style="width: 0%"
+                                    ></div>
+
+                                </div>
+
+                                <span
+                                    class="quantidade-distribuicao"
+                                    id="quantidadeNota2"
+                                >
+                                    0
+                                </span>
+
+                            </div>
+
+
+                            <!-- UMA ESTRELA -->
+
+                            <div
+                                class="linha-distribuicao"
+                                data-distribuicao-nota="1"
+                            >
+
+                                <span class="rotulo-distribuicao">
+                                    1 ★
+                                </span>
+
+                                <div
+                                    class="barra-distribuicao"
+                                    role="progressbar"
+                                    aria-label="Avaliações de 1 estrela"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    aria-valuenow="0"
+                                >
+
+                                    <div
+                                        class="preenchimento-distribuicao"
+                                        id="barraNota1"
+                                        style="width: 0%"
+                                    ></div>
+
+                                </div>
+
+                                <span
+                                    class="quantidade-distribuicao"
+                                    id="quantidadeNota1"
+                                >
+                                    0
+                                </span>
+
+                            </div>
+
+                        </div>
 
                     </div>
 
+                </div>
 
-                    <div
-                        class="lista-avaliacoes"
-                        id="listaAvaliacoes"
+
+                <!-- ERRO AO CARREGAR AVALIAÇÕES -->
+
+                <div
+                    class="erro-avaliacoes"
+                    id="erroAvaliacoes"
+                    hidden
+                >
+
+                    <p>
+                        Não foi possível carregar as avaliações.
+                        Verifique sua conexão e tente novamente.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="botao-secundario-avaliacao"
+                        id="btnRecarregarAvaliacoes"
                     >
-
-                        <p class="mensagem-vazia">
-                            Ainda não existem avaliações para este destino.
-                            Seja a primeira pessoa a avaliar quando a
-                            funcionalidade estiver disponível.
-                        </p>
-
-                    </div>
+                        Tentar novamente
+                    </button>
 
                 </div>
 
 
                 <!-- FORMULÁRIO DE AVALIAÇÃO -->
 
-                <div class="formulario-avaliacao">
+                <div
+                    class="formulario-avaliacao"
+                    id="areaFormularioAvaliacao"
+                >
 
-                    <h3>Avalie este destino</h3>
+                    <div class="cabecalho-formulario-avaliacao">
 
-                    <p>
-                        Compartilhe sua opinião e ajude outras pessoas
-                        a escolherem seu próximo destino.
-                    </p>
+                        <span class="subtitulo">
+                            COMPARTILHE SUA OPINIÃO
+                        </span>
 
-                    <form id="formAvaliacao">
+                        <h3 id="tituloFormularioAvaliacao">
+                            Avalie este destino
+                        </h3>
 
-                        <label for="notaAvaliacao">
-                            Sua nota
-                        </label>
+                        <p id="descricaoFormularioAvaliacao">
+                            Já visitou este lugar? Compartilhe sua opinião
+                            e ajude outras pessoas a planejarem suas viagens.
+                        </p>
+
+                    </div>
+
+
+                    <!-- AVISO PARA VISITANTES -->
+
+                    <div
+                        class="aviso-login-avaliacao"
+                        id="avisoLoginAvaliacao"
+                        hidden
+                    >
+
+                        <div class="icone-login-avaliacao" aria-hidden="true">
+                            ☆
+                        </div>
+
+                        <h4>Compartilhe sua experiência</h4>
+
+                        <p>
+                            Entre na sua conta para publicar uma avaliação
+                            sobre este destino.
+                        </p>
+
+                        <a
+                            href="login.html"
+                            class="botao-principal"
+                            id="linkLoginAvaliacao"
+                        >
+                            Entrar na minha conta
+                        </a>
+
+                        <a
+                            href="cadastro.html"
+                            class="link-cadastro-avaliacao"
+                        >
+                            Ainda não tem uma conta? Cadastre-se
+                        </a>
+
+                    </div>
+
+
+                    <!-- AVALIAÇÃO JÁ PUBLICADA PELO USUÁRIO -->
+
+                    <div
+                        class="minha-avaliacao"
+                        id="minhaAvaliacao"
+                        hidden
+                    >
+
+                        <div class="minha-avaliacao-topo">
+
+                            <div>
+
+                                <span class="selo-minha-avaliacao">
+                                    Sua avaliação
+                                </span>
+
+                                <div
+                                    class="estrelas-minha-avaliacao"
+                                    id="estrelasMinhaAvaliacao"
+                                    aria-label="Sua nota"
+                                >
+                                    ☆ ☆ ☆ ☆ ☆
+                                </div>
+
+                            </div>
+
+                            <span
+                                class="data-minha-avaliacao"
+                                id="dataMinhaAvaliacao"
+                            ></span>
+
+                        </div>
+
+                        <p
+                            class="comentario-minha-avaliacao"
+                            id="comentarioMinhaAvaliacao"
+                        ></p>
+
+                        <div class="acoes-minha-avaliacao">
+
+                            <button
+                                type="button"
+                                class="botao-editar-avaliacao"
+                                id="btnEditarMinhaAvaliacao"
+                            >
+                                Editar avaliação
+                            </button>
+
+                            <button
+                                type="button"
+                                class="botao-excluir-avaliacao"
+                                id="btnExcluirMinhaAvaliacao"
+                            >
+                                Excluir avaliação
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FORMULÁRIO DE PUBLICAÇÃO E EDIÇÃO -->
+
+                    <form id="formAvaliacao" hidden>
+
+                        <span id="rotuloNotaAvaliacao">
+                            Sua nota *
+                        </span>
 
                         <div
                             class="seletor-estrelas"
                             id="seletorEstrelas"
                             role="group"
-                            aria-label="Selecione uma nota de uma a cinco estrelas"
+                            aria-labelledby="rotuloNotaAvaliacao"
                         >
 
                             <button
                                 type="button"
                                 data-nota="1"
                                 aria-label="1 estrela"
+                                aria-pressed="false"
                             >
                                 ☆
                             </button>
@@ -482,6 +911,7 @@
                                 type="button"
                                 data-nota="2"
                                 aria-label="2 estrelas"
+                                aria-pressed="false"
                             >
                                 ☆
                             </button>
@@ -490,6 +920,7 @@
                                 type="button"
                                 data-nota="3"
                                 aria-label="3 estrelas"
+                                aria-pressed="false"
                             >
                                 ☆
                             </button>
@@ -498,6 +929,7 @@
                                 type="button"
                                 data-nota="4"
                                 aria-label="4 estrelas"
+                                aria-pressed="false"
                             >
                                 ☆
                             </button>
@@ -506,12 +938,26 @@
                                 type="button"
                                 data-nota="5"
                                 aria-label="5 estrelas"
+                                aria-pressed="false"
                             >
                                 ☆
                             </button>
 
                         </div>
 
+
+                        <!-- DESCRIÇÃO DA NOTA SELECIONADA -->
+
+                        <p
+                            class="descricao-nota"
+                            id="descricaoNotaAvaliacao"
+                            aria-live="polite"
+                        >
+                            Selecione uma nota de 1 a 5 estrelas.
+                        </p>
+
+
+                        <!-- NOTA SELECIONADA -->
 
                         <input
                             type="hidden"
@@ -521,6 +967,17 @@
                         >
 
 
+                        <!-- IDENTIFICADOR PARA EDIÇÃO -->
+
+                        <input
+                            type="hidden"
+                            id="avaliacaoEditandoId"
+                            value=""
+                        >
+
+
+                        <!-- COMENTÁRIO -->
+
                         <label for="comentarioAvaliacao">
                             Comentário (opcional)
                         </label>
@@ -528,27 +985,152 @@
                         <textarea
                             id="comentarioAvaliacao"
                             name="comentario"
-                            rows="4"
+                            rows="5"
                             maxlength="1000"
-                            placeholder="Conte um pouco sobre sua experiência..."
+                            aria-describedby="contadorComentarioAvaliacao"
+                            placeholder="Conte o que você achou do destino, dos passeios, da hospedagem ou dos gastos durante sua viagem..."
                         ></textarea>
 
+                        <div class="rodape-comentario-avaliacao">
 
-                        <button
-                            type="submit"
-                            class="botao-principal"
-                            id="btnEnviarAvaliacao"
-                        >
-                            Enviar avaliação
-                        </button>
+                            <span class="orientacao-comentario">
+                                Compartilhe sua opinião de forma respeitosa.
+                            </span>
 
-                        <p
-                            id="mensagemAvaliacao"
-                            class="mensagem-formulario"
-                            aria-live="polite"
-                        ></p>
+                            <span
+                                class="contador-comentario-avaliacao"
+                                id="contadorComentarioAvaliacao"
+                            >
+                                0/1000
+                            </span>
+
+                        </div>
+
+
+                        <!-- BOTÕES DO FORMULÁRIO -->
+
+                        <div class="acoes-formulario-avaliacao">
+
+                            <button
+                                type="submit"
+                                class="botao-principal"
+                                id="btnEnviarAvaliacao"
+                                disabled
+                            >
+                                Enviar avaliação
+                            </button>
+
+                            <button
+                                type="button"
+                                class="botao-secundario-avaliacao"
+                                id="btnCancelarEdicaoAvaliacao"
+                                hidden
+                            >
+                                Cancelar
+                            </button>
+
+                        </div>
 
                     </form>
+
+
+                    <!-- MENSAGENS DO FORMULÁRIO -->
+
+                    <p
+                        id="mensagemAvaliacao"
+                        class="mensagem-formulario"
+                        role="status"
+                        aria-live="polite"
+                        aria-atomic="true"
+                    ></p>
+
+                </div>
+
+
+                <!-- AVALIAÇÕES PUBLICADAS -->
+
+                <div class="avaliacoes-publicadas">
+
+                    <div class="cabecalho-lista-avaliacoes">
+
+                        <div>
+
+                            <h3>Avaliações dos viajantes</h3>
+
+                            <p>
+                                Conheça as opiniões compartilhadas pela comunidade.
+                            </p>
+
+                        </div>
+
+                        <div class="ordenacao-avaliacoes">
+
+                            <label for="ordenarAvaliacoes">
+                                Ordenar por
+                            </label>
+
+                            <select
+                                id="ordenarAvaliacoes"
+                                disabled
+                            >
+
+                                <option value="recentes">
+                                    Mais recentes
+                                </option>
+
+                                <option value="antigas">
+                                    Mais antigas
+                                </option>
+
+                                <option value="maiores">
+                                    Maiores notas
+                                </option>
+
+                                <option value="menores">
+                                    Menores notas
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- LISTAGEM DINÂMICA -->
+
+                    <div
+                        class="lista-avaliacoes"
+                        id="listaAvaliacoes"
+                        aria-busy="true"
+                    >
+
+                        <p class="mensagem-vazia">
+
+                            Carregando avaliações dos viajantes...
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- CARREGAR MAIS AVALIAÇÕES -->
+
+                    <div
+                        class="mais-avaliacoes"
+                        id="areaMaisAvaliacoes"
+                        hidden
+                    >
+
+                        <button
+                            type="button"
+                            class="botao-secundario-avaliacao"
+                            id="btnMaisAvaliacoes"
+                        >
+                            Ver mais avaliações
+                        </button>
+
+                    </div>
 
                 </div>
 
@@ -573,7 +1155,6 @@
                     </p>
 
                 </div>
-
 
                 <div
                     class="lista-relatos"
@@ -630,6 +1211,123 @@
     </main>
 
 
+    <!-- =============================================
+         TEMPLATE DE AVALIAÇÃO INDIVIDUAL
+    ============================================== -->
+
+    <template id="templateAvaliacaoDestino">
+
+        <article class="card-avaliacao">
+
+            <div class="topo-card-avaliacao">
+
+
+                <!-- AVATAR DO AUTOR -->
+
+                <div class="avatar-avaliacao">
+
+                    <span class="inicial-autor-avaliacao">
+                        V
+                    </span>
+
+                    <img
+                        class="foto-autor-avaliacao"
+                        alt=""
+                        loading="lazy"
+                        hidden
+                    >
+
+                </div>
+
+
+                <!-- INFORMAÇÕES DO AUTOR -->
+
+                <div class="informacoes-autor-avaliacao">
+
+                    <div class="nome-autor-container">
+
+                        <h4 class="nome-autor-avaliacao">
+                            Viajante
+                        </h4>
+
+                        <span
+                            class="selo-avaliacao-propria"
+                            hidden
+                        >
+                            Você
+                        </span>
+
+                    </div>
+
+                    <div class="metadados-avaliacao">
+
+                        <time class="data-avaliacao"></time>
+
+                        <span
+                            class="avaliacao-editada"
+                            hidden
+                        >
+                            Editada
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- NOTA DO AUTOR -->
+
+                <div class="nota-card-avaliacao">
+
+                    <span class="valor-nota-avaliacao"></span>
+
+                    <div class="estrelas-card-avaliacao">
+                        ☆ ☆ ☆ ☆ ☆
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- COMENTÁRIO DO AUTOR -->
+
+            <div class="conteudo-card-avaliacao">
+
+                <p class="texto-avaliacao"></p>
+
+            </div>
+
+        </article>
+
+    </template>
+
+
+    <!-- TEMPLATE DE LISTA VAZIA -->
+
+    <template id="templateAvaliacoesVazias">
+
+        <div class="estado-avaliacoes-vazias">
+
+            <div
+                class="icone-avaliacoes-vazias"
+                aria-hidden="true"
+            >
+                ☆
+            </div>
+
+            <h4>Ainda não existem avaliações</h4>
+
+            <p>
+                Seja a primeira pessoa a compartilhar sua opinião
+                sobre este destino.
+            </p>
+
+        </div>
+
+    </template>
+
+
     <!-- RODAPÉ -->
 
     <footer class="footer">
@@ -649,3 +1347,4 @@
 </body>
 
 </html>
+

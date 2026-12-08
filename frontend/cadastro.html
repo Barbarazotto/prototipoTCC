@@ -1,46 +1,219 @@
+
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
-    <title>Cadastro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-   <link rel="stylesheet" href="../css/cadastro.css">
+    <meta
+        name="description"
+        content="Crie sua conta no TripInsight, planeje suas viagens e compartilhe suas experiências."
+    >
+
+    <title>Cadastro | TripInsight</title>
+
+
+    <!-- PREFERÊNCIAS GLOBAIS -->
+
+    <script src="../JS/preferencias.js"></script>
+
+
+    <!-- ESTILIZAÇÃO -->
+
+    <link rel="stylesheet" href="../CSS/cadastro.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
+
 </head>
+
 <body>
-<div class="container">
 
-    <h1>TripInsight</h1>
+    <!-- CONTEÚDO PRINCIPAL -->
 
-    <form id="cadastroForm">
+    <main class="container">
 
-        <label>Nome completo</label>
-        <input type="text" id="nome" placeholder="Seu nome" required>
+        <!-- LOGO -->
 
-        <label>E-mail</label>
-        <input type="email" id="email" placeholder="seu@email.com" required>
+        <div class="logo">
 
-        <label>Senha</label>
-        <div class="senha-box">
-            <input type="password" id="senha" placeholder="Digite sua senha" required>
-            <img src="https://img.icons8.com/ios-glyphs/30/000000/visible.png" id="toggleSenha" class="icon-senha">
+            <span aria-hidden="true">✈</span>
+
+            <h1>TripInsight</h1>
+
         </div>
 
-        <label>Confirmar senha</label>
-        <input type="password" id="confirmarSenha" placeholder="Confirme sua senha" required>
 
-        <button type="submit">Cadastrar</button>
+        <!-- APRESENTAÇÃO -->
 
-    </form>
+        <h2>Crie sua conta</h2>
 
-    <p id="mensagem"></p>
+        <p class="subtitulo">
+            Comece a planejar suas próximas viagens
+        </p>
 
-    <p class="login-text">
-        Já tem uma conta?
-        <a href="login.html">Entre</a>
-    </p>
 
-</div>
+        <!-- FORMULÁRIO DE CADASTRO -->
 
-<script src="../js/cadastro.js"></script>
+        <form id="cadastroForm">
+
+            <!-- NOME COMPLETO -->
+
+            <label for="nome">
+                Nome completo
+            </label>
+
+            <input
+                type="text"
+                id="nome"
+                placeholder="Seu nome"
+                autocomplete="name"
+                required
+            >
+
+
+            <!-- E-MAIL -->
+
+            <label for="email">
+                E-mail
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="seu@email.com"
+                autocomplete="email"
+                required
+            >
+
+
+            <!-- SENHA -->
+
+            <label for="senha">
+                Senha
+            </label>
+
+            <div class="senha-box">
+
+                <input
+                    type="password"
+                    id="senha"
+                    placeholder="Digite sua senha"
+                    autocomplete="new-password"
+                    required
+                >
+
+
+                <!-- MOSTRAR OU OCULTAR SENHA -->
+
+                <button
+                    type="button"
+                    class="botao-toggle-senha"
+                    aria-label="Mostrar ou ocultar senha"
+                    aria-controls="senha"
+                    title="Mostrar ou ocultar senha"
+                >
+
+                    <img
+                        src="https://img.icons8.com/ios-glyphs/30/000000/visible.png"
+                        id="toggleSenha"
+                        class="icon-senha"
+                        alt=""
+                        aria-hidden="true"
+                    >
+
+                </button>
+
+            </div>
+
+
+            <!-- CONFIRMAR SENHA -->
+
+            <label for="confirmarSenha">
+                Confirmar senha
+            </label>
+
+            <input
+                type="password"
+                id="confirmarSenha"
+                placeholder="Confirme sua senha"
+                autocomplete="new-password"
+                required
+            >
+
+
+            <!-- BOTÃO CADASTRAR -->
+
+            <button
+                type="submit"
+                class="botao-cadastro"
+            >
+                Cadastrar
+            </button>
+
+        </form>
+
+
+        <!-- MENSAGENS DO SISTEMA -->
+
+        <p
+            id="mensagem"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+        ></p>
+
+
+        <!-- ACESSAR CONTA EXISTENTE -->
+
+        <p class="login-text">
+
+            Já tem uma conta?
+
+            <a href="login.html">
+                Entre
+            </a>
+
+        </p>
+
+    </main>
+
+
+    <!-- FUNCIONALIDADES DO CADASTRO -->
+
+    <script src="../JS/cadastro.js"></script>
+
+
+    <!-- ACESSIBILIDADE DO BOTÃO DE SENHA -->
+
+    <script>
+
+        const botaoToggleCadastro = document.querySelector(
+            ".botao-toggle-senha"
+        );
+
+        const iconeToggleCadastro = document.getElementById(
+            "toggleSenha"
+        );
+
+        if (botaoToggleCadastro && iconeToggleCadastro) {
+
+            botaoToggleCadastro.addEventListener(
+                "click",
+                function (evento) {
+
+                    if (evento.target !== iconeToggleCadastro) {
+
+                        iconeToggleCadastro.click();
+
+                    }
+
+                }
+            );
+
+        }
+
+    </script>
+
 </body>
+
 </html>

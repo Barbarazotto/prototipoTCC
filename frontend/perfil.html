@@ -5,12 +5,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gerencie seu perfil, suas experiências, viagens e informações pessoais no TripInsight.">
+    <meta name="description" content="Gerencie seu perfil, experiências, favoritos, avaliações e viagens no TripInsight.">
 
     <title>Meu perfil | TripInsight</title>
 
+    <script src="../JS/preferencias.js"></script>
+
     <link rel="stylesheet" href="../CSS/perfil.css">
     <link rel="stylesheet" href="../CSS/header.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 </head>
 
@@ -27,50 +31,91 @@
 
         <div class="pagina-topo">
 
-            <p class="caminho">
+            <p class="caminho" id="caminhoPerfil">
                 Início / Perfil
             </p>
 
-            <h2>Meu perfil</h2>
+            <h2 id="tituloPaginaPerfil">Meu perfil</h2>
 
         </div>
 
 
         <section class="perfil-layout">
 
-
             <!-- MENU LATERAL -->
 
-            <aside class="menu-perfil">
+            <aside class="menu-perfil" aria-label="Menu do perfil">
 
-                <a href="perfil.html" class="ativo">
-                    <span>♙</span>
+                <button
+                    type="button"
+                    class="ativo"
+                    data-aba="perfil"
+                    aria-controls="abaPerfil"
+                    aria-current="true"
+                >
+                    <span>
+                        <i class="fa-regular fa-user" aria-hidden="true"></i>
+                    </span>
+
                     Meu perfil
-                </a>
+                </button>
 
-                <a href="experiencias.html">
-                    <span>✈</span>
+                <button
+                    type="button"
+                    data-aba="experiencias"
+                    aria-controls="abaExperiencias"
+                >
+                    <span>
+                        <i class="fa-solid fa-plane" aria-hidden="true"></i>
+                    </span>
+
                     Minhas experiências
-                </a>
+                </button>
 
-                <a href="#">
-                    <span>♡</span>
+                <button
+                    type="button"
+                    data-aba="favoritos"
+                    aria-controls="abaFavoritos"
+                >
+                    <span>
+                        <i class="fa-regular fa-heart" aria-hidden="true"></i>
+                    </span>
+
                     Favoritos
-                </a>
+                </button>
 
-                <a href="#">
-                    <span>☆</span>
+                <button
+                    type="button"
+                    data-aba="avaliacoes"
+                    aria-controls="abaAvaliacoes"
+                >
+                    <span>
+                        <i class="fa-regular fa-star" aria-hidden="true"></i>
+                    </span>
+
                     Avaliações
-                </a>
+                </button>
 
-                <a href="#">
-                    <span>⚙</span>
+                <button
+                    type="button"
+                    data-aba="configuracoes"
+                    aria-controls="abaConfiguracoes"
+                >
+                    <span>
+                        <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                    </span>
+
                     Configurações
-                </a>
+                </button>
 
                 <button type="button" id="sair">
-                    <span>↪</span>
+
+                    <span>
+                        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                    </span>
+
                     Sair
+
                 </button>
 
             </aside>
@@ -81,207 +126,1214 @@
             <div class="conteudo-perfil">
 
 
-                <!-- CARTÃO PRINCIPAL -->
+                <!-- =====================================
+                     ABA MEU PERFIL
+                ====================================== -->
 
-                <section class="perfil-principal">
+                <div class="aba-perfil" id="abaPerfil">
 
-                    <div class="perfil-identificacao">
+                    <section class="perfil-principal">
 
-                        <div class="avatar">
+                        <div class="perfil-identificacao">
 
-                            <span id="inicialUsuario">
-                                U
-                            </span>
+                            <div class="avatar">
 
-                            <img
-                                id="fotoUsuario"
-                                alt="Foto de perfil"
-                            >
+                                <span id="inicialUsuario">U</span>
+
+                                <img
+                                    id="fotoUsuario"
+                                    alt="Foto de perfil"
+                                >
+
+                            </div>
+
+                            <div class="dados-principais">
+
+                                <h3 id="nomeUsuario">
+                                    Usuário
+                                </h3>
+
+                                <p id="emailUsuario">
+                                    Carregando e-mail...
+                                </p>
+
+                                <button
+                                    type="button"
+                                    class="editar-btn"
+                                    id="abrirEdicao"
+                                >
+                                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                    Editar perfil
+                                </button>
+
+                            </div>
 
                         </div>
 
 
-                        <div class="dados-principais">
+                        <!-- ESTATÍSTICAS -->
 
-                            <h3 id="nomeUsuario">
-                                Usuário
-                            </h3>
-
-                            <p id="emailUsuario">
-                                Carregando e-mail...
-                            </p>
+                        <div class="estatisticas">
 
                             <button
                                 type="button"
-                                class="editar-btn"
-                                id="abrirEdicao"
+                                class="estatistica"
+                                data-abrir-aba="experiencias"
                             >
-                                Editar perfil
+                                <strong id="totalExperienciasPerfil">--</strong>
+
+                                <span>Experiências</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="estatistica"
+                                data-abrir-aba="favoritos"
+                            >
+                                <strong id="totalFavoritosPerfil">--</strong>
+
+                                <span>Favoritos</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="estatistica"
+                                data-abrir-aba="avaliacoes"
+                            >
+                                <strong id="totalAvaliacoesPerfil">--</strong>
+
+                                <span>Avaliações</span>
+                            </button>
+
+                            <a
+                                href="dashboard.html"
+                                class="estatistica"
+                            >
+                                <strong id="totalViagensPerfil">--</strong>
+
+                                <span>Viagens</span>
+                            </a>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- INFORMAÇÕES DA CONTA -->
+
+                    <section class="informacoes-conta">
+
+                        <div class="secao-titulo">
+
+                            <div>
+
+                                <h3>Informações da conta</h3>
+
+                                <p>
+                                    Seus dados cadastrados no TripInsight.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="informacoes-grid">
+
+                            <div class="informacao">
+
+                                <span>Nome completo</span>
+
+                                <strong id="nomePerfil">
+                                    Usuário
+                                </strong>
+
+                            </div>
+
+                            <div class="informacao">
+
+                                <span>E-mail</span>
+
+                                <strong id="emailPerfil">
+                                    Carregando e-mail...
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- EXPERIÊNCIAS RECENTES -->
+
+                    <section class="minhas-experiencias">
+
+                        <div class="secao-titulo">
+
+                            <div>
+
+                                <h3>Minhas experiências</h3>
+
+                                <p>
+                                    Viagens que você compartilhou.
+                                </p>
+
+                            </div>
+
+                            <button
+                                type="button"
+                                class="botao-ver-todas"
+                                data-abrir-aba="experiencias"
+                            >
+                                Ver todas
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                             </button>
 
                         </div>
 
-                    </div>
-
-
-                    <!-- ESTATÍSTICAS DO USUÁRIO -->
-
-                    <div class="estatisticas">
-
-                        <div class="estatistica">
-
-                            <strong>0</strong>
-
-                            <span>
-                                Experiências
-                            </span>
-
-                        </div>
-
-
-                        <div class="estatistica">
-
-                            <strong>0</strong>
-
-                            <span>
-                                Favoritos
-                            </span>
-
-                        </div>
-
-
-                        <div class="estatistica">
-
-                            <strong>0</strong>
-
-                            <span>
-                                Avaliações
-                            </span>
-
-                        </div>
-
-
-                        <div class="estatistica">
-
-                            <strong>0</strong>
-
-                            <span>
-                                Viagens
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <!-- INFORMAÇÕES DA CONTA -->
-
-                <section class="informacoes-conta">
-
-                    <div class="secao-titulo">
-
-                        <div>
-
-                            <h3>
-                                Informações da conta
-                            </h3>
-
-                            <p>
-                                Seus dados cadastrados no TripInsight
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="informacoes-grid">
-
-                        <div class="informacao">
-
-                            <span>
-                                Nome completo
-                            </span>
-
-                            <strong id="nomePerfil">
-                                Usuário
-                            </strong>
-
-                        </div>
-
-
-                        <div class="informacao">
-
-                            <span>
-                                E-mail
-                            </span>
-
-                            <strong id="emailPerfil">
-                                Carregando e-mail...
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <!-- MINHAS EXPERIÊNCIAS -->
-
-                <section class="minhas-experiencias">
-
-                    <div class="secao-titulo">
-
-                        <div>
-
-                            <h3>
-                                Minhas experiências
-                            </h3>
-
-                            <p>
-                                Viagens que você compartilhou
-                            </p>
-
-                        </div>
-
-                        <a href="experiencias.html">
-                            Ver todas
-                        </a>
-
-                    </div>
-
-
-                    <!-- ESTADO VAZIO -->
-
-                    <div class="experiencia-vazia">
-
-                        <div class="icone-vazio">
-                            ✈
-                        </div>
-
-                        <h4>
-                            Você ainda não compartilhou nenhuma experiência
-                        </h4>
-
-                        <p>
-                            Compartilhe sua viagem e ajude outros
-                            viajantes a planejarem melhor.
-                        </p>
-
-                        <button
-                            type="button"
-                            onclick="window.location.href='experiencias.html#areaFormulario'"
+                        <div
+                            id="experienciasRecentesPerfil"
+                            class="lista-experiencias-perfil"
                         >
-                            Compartilhar experiência
-                        </button>
 
-                    </div>
+                            <div class="estado-perfil">
 
-                </section>
+                                <i
+                                    class="fa-solid fa-spinner fa-spin"
+                                    aria-hidden="true"
+                                ></i>
 
+                                <p>Carregando suas experiências...</p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- =====================================
+                     ABA MINHAS EXPERIÊNCIAS
+                ====================================== -->
+
+                <div
+                    class="aba-perfil"
+                    id="abaExperiencias"
+                    hidden
+                >
+
+                    <section class="painel-perfil">
+
+                        <div class="secao-titulo">
+
+                            <div>
+
+                                <span class="subtitulo-perfil">
+                                    SUAS HISTÓRIAS
+                                </span>
+
+                                <h3>Minhas experiências</h3>
+
+                                <p>
+                                    Gerencie todas as experiências que
+                                    você compartilhou com a comunidade.
+                                </p>
+
+                            </div>
+
+                            <a
+                                href="experiencias.html#areaFormulario"
+                                class="botao-primario-perfil"
+                            >
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+
+                                Nova experiência
+                            </a>
+
+                        </div>
+
+                        <p
+                            id="mensagemExperienciasPerfil"
+                            class="mensagem-perfil"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
+
+                        <div
+                            id="listaExperienciasPerfil"
+                            class="lista-experiencias-perfil"
+                        >
+
+                            <div class="estado-perfil">
+
+                                <i
+                                    class="fa-solid fa-spinner fa-spin"
+                                    aria-hidden="true"
+                                ></i>
+
+                                <p>Carregando experiências...</p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- =====================================
+                     ABA FAVORITOS
+                ====================================== -->
+
+                <div
+                    class="aba-perfil"
+                    id="abaFavoritos"
+                    hidden
+                >
+
+                    <section class="painel-perfil">
+
+                        <div class="secao-titulo">
+
+                            <div>
+
+                                <span class="subtitulo-perfil">
+                                    SUA LISTA DE DESEJOS
+                                </span>
+
+                                <h3>Meus favoritos</h3>
+
+                                <p>
+                                    Reencontre os destinos e as experiências
+                                    que você salvou para suas próximas viagens.
+                                </p>
+
+                            </div>
+
+                            <div class="icone-secao-perfil">
+
+                                <i
+                                    class="fa-solid fa-heart"
+                                    aria-hidden="true"
+                                ></i>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- RESUMO DOS FAVORITOS -->
+
+                        <div class="resumo-favoritos">
+
+                            <div class="resumo-favorito">
+
+                                <div class="icone-resumo-favorito">
+
+                                    <i
+                                        class="fa-solid fa-map-location-dot"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                </div>
+
+                                <div>
+
+                                    <strong id="totalDestinosFavoritos">
+                                        --
+                                    </strong>
+
+                                    <span>Destinos favoritos</span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="resumo-favorito">
+
+                                <div class="icone-resumo-favorito">
+
+                                    <i
+                                        class="fa-solid fa-book-open"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                </div>
+
+                                <div>
+
+                                    <strong id="totalExperienciasFavoritas">
+                                        --
+                                    </strong>
+
+                                    <span>Experiências favoritas</span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- FILTROS -->
+
+                        <div
+                            class="filtros-favoritos"
+                            role="group"
+                            aria-label="Filtrar favoritos"
+                        >
+
+                            <button
+                                type="button"
+                                class="filtro-favorito ativo"
+                                data-filtro-favorito="todos"
+                                aria-pressed="true"
+                            >
+                                Todos
+                            </button>
+
+                            <button
+                                type="button"
+                                class="filtro-favorito"
+                                data-filtro-favorito="destinos"
+                                aria-pressed="false"
+                            >
+                                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+
+                                Destinos
+                            </button>
+
+                            <button
+                                type="button"
+                                class="filtro-favorito"
+                                data-filtro-favorito="experiencias"
+                                aria-pressed="false"
+                            >
+                                <i class="fa-solid fa-plane" aria-hidden="true"></i>
+
+                                Experiências
+                            </button>
+
+                        </div>
+
+
+                        <p
+                            id="mensagemFavoritosPerfil"
+                            class="mensagem-perfil"
+                            role="status"
+                            aria-live="polite"
+                            aria-atomic="true"
+                        ></p>
+
+
+                        <!-- DESTINOS FAVORITOS -->
+
+                        <section
+                            class="grupo-favoritos"
+                            id="grupoDestinosFavoritos"
+                        >
+
+                            <div class="titulo-grupo-favoritos">
+
+                                <h4>
+
+                                    <i
+                                        class="fa-solid fa-location-dot"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    Destinos salvos
+
+                                </h4>
+
+                                <a href="destinos.html">
+                                    Explorar destinos
+                                </a>
+
+                            </div>
+
+                            <div
+                                id="listaDestinosFavoritos"
+                                class="lista-destinos-favoritos"
+                            >
+
+                                <div class="estado-perfil">
+
+                                    <i
+                                        class="fa-solid fa-spinner fa-spin"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    <p>Carregando destinos...</p>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+
+                        <!-- EXPERIÊNCIAS FAVORITAS -->
+
+                        <section
+                            class="grupo-favoritos"
+                            id="grupoExperienciasFavoritas"
+                        >
+
+                            <div class="titulo-grupo-favoritos">
+
+                                <h4>
+
+                                    <i
+                                        class="fa-solid fa-book-open"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    Experiências salvas
+
+                                </h4>
+
+                                <a href="experiencias.html">
+                                    Explorar experiências
+                                </a>
+
+                            </div>
+
+                            <div
+                                id="listaExperienciasFavoritas"
+                                class="lista-experiencias-favoritas"
+                            >
+
+                                <div class="estado-perfil">
+
+                                    <i
+                                        class="fa-solid fa-spinner fa-spin"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    <p>Carregando experiências...</p>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                    </section>
+
+                </div>
+
+
+                <!-- =====================================
+                     ABA AVALIAÇÕES
+                ====================================== -->
+
+                <div
+                    class="aba-perfil"
+                    id="abaAvaliacoes"
+                    hidden
+                >
+
+                    <section class="painel-perfil">
+
+                        <div class="secao-titulo">
+
+                            <div>
+
+                                <span class="subtitulo-perfil">
+                                    SUAS OPINIÕES
+                                </span>
+
+                                <h3>Minhas avaliações</h3>
+
+                                <p>
+                                    Consulte e gerencie suas avaliações
+                                    sobre os destinos visitados.
+                                </p>
+
+                            </div>
+
+                            <div class="icone-secao-perfil icone-avaliacoes">
+
+                                <i
+                                    class="fa-solid fa-star"
+                                    aria-hidden="true"
+                                ></i>
+
+                            </div>
+
+                        </div>
+
+                        <p
+                            id="mensagemAvaliacoesPerfil"
+                            class="mensagem-perfil"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
+
+                        <div
+                            id="listaAvaliacoesPerfil"
+                            class="lista-avaliacoes-perfil"
+                        >
+
+                            <div class="estado-perfil">
+
+                                <i
+                                    class="fa-solid fa-spinner fa-spin"
+                                    aria-hidden="true"
+                                ></i>
+
+                                <p>Carregando suas avaliações...</p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- =====================================
+                     ABA CONFIGURAÇÕES
+                ====================================== -->
+
+                <div
+                    class="aba-perfil"
+                    id="abaConfiguracoes"
+                    hidden
+                >
+
+                    <section class="painel-perfil">
+
+                        <div class="secao-titulo">
+
+                            <div>
+
+                                <span class="subtitulo-perfil">
+                                    PERSONALIZE SUA CONTA
+                                </span>
+
+                                <h3>Configurações</h3>
+
+                                <p>
+                                    Gerencie suas preferências, segurança,
+                                    aparência e acessibilidade.
+                                </p>
+
+                            </div>
+
+                            <div class="icone-secao-perfil">
+
+                                <i
+                                    class="fa-solid fa-gear"
+                                    aria-hidden="true"
+                                ></i>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- SEGURANÇA -->
+
+                        <section class="grupo-configuracoes">
+
+                            <h4>
+
+                                <i
+                                    class="fa-solid fa-shield-halved"
+                                    aria-hidden="true"
+                                ></i>
+
+                                Segurança da conta
+
+                            </h4>
+
+                            <div class="item-configuracao">
+
+                                <div>
+
+                                    <h5>Alterar senha</h5>
+
+                                    <p>
+                                        Solicite um link seguro para
+                                        redefinir sua senha por e-mail.
+                                    </p>
+
+                                </div>
+
+                                <a
+                                    href="recuperar-senha.html"
+                                    class="botao-secundario-perfil"
+                                >
+                                    Alterar senha
+                                </a>
+
+                            </div>
+
+                        </section>
+
+
+                        <!-- =====================================
+                             APARÊNCIA E TEMAS
+                        ====================================== -->
+
+                        <section
+                            class="grupo-configuracoes grupo-aparencia"
+                            id="configuracoesAparencia"
+                        >
+
+                            <h4>
+
+                                <i
+                                    class="fa-solid fa-palette"
+                                    aria-hidden="true"
+                                ></i>
+
+                                Aparência
+
+                            </h4>
+
+                            <p class="descricao-aparencia">
+                                Personalize a aparência do TripInsight
+                                de acordo com sua preferência.
+                            </p>
+
+                            <fieldset
+                                class="seletor-temas"
+                                id="seletorTemas"
+                                disabled
+                            >
+
+                                <legend>Escolha seu tema</legend>
+
+                                <div class="opcoes-temas">
+
+
+                                    <!-- TEMA CLARO -->
+
+                                    <label class="opcao-tema">
+
+                                        <input
+                                            type="radio"
+                                            name="tema"
+                                            id="temaClaro"
+                                            value="claro"
+                                            checked
+                                        >
+
+                                        <div
+                                            class="preview-tema preview-tema-claro"
+                                            aria-hidden="true"
+                                        >
+
+                                            <div class="preview-cabecalho">
+
+                                                <span class="preview-logo">
+                                                    <i class="fa-solid fa-plane"></i>
+                                                    TripInsight
+                                                </span>
+
+                                                <span class="preview-avatar"></span>
+
+                                            </div>
+
+                                            <div class="preview-conteudo">
+
+                                                <div class="preview-titulo"></div>
+
+                                                <div class="preview-texto"></div>
+
+                                                <div class="preview-texto curto"></div>
+
+                                                <div class="preview-cards">
+
+                                                    <div class="preview-card">
+
+                                                        <div class="preview-imagem"></div>
+
+                                                        <div class="preview-linha"></div>
+
+                                                        <div class="preview-linha curta"></div>
+
+                                                    </div>
+
+                                                    <div class="preview-card">
+
+                                                        <div class="preview-imagem"></div>
+
+                                                        <div class="preview-linha"></div>
+
+                                                        <div class="preview-linha curta"></div>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                        <span class="nome-opcao-tema">
+
+                                            <i
+                                                class="fa-regular fa-sun"
+                                                aria-hidden="true"
+                                            ></i>
+
+                                            Tema claro
+
+                                        </span>
+
+                                        <span class="descricao-opcao-tema">
+                                            Visual leve e iluminado.
+                                        </span>
+
+                                        <span
+                                            class="indicador-tema"
+                                            aria-hidden="true"
+                                        >
+                                            <i class="fa-solid fa-check"></i>
+                                        </span>
+
+                                    </label>
+
+
+                                    <!-- TEMA ESCURO -->
+
+                                    <label class="opcao-tema">
+
+                                        <input
+                                            type="radio"
+                                            name="tema"
+                                            id="temaEscuro"
+                                            value="escuro"
+                                        >
+
+                                        <div
+                                            class="preview-tema preview-tema-escuro"
+                                            aria-hidden="true"
+                                        >
+
+                                            <div class="preview-cabecalho">
+
+                                                <span class="preview-logo">
+                                                    <i class="fa-solid fa-plane"></i>
+                                                    TripInsight
+                                                </span>
+
+                                                <span class="preview-avatar"></span>
+
+                                            </div>
+
+                                            <div class="preview-conteudo">
+
+                                                <div class="preview-titulo"></div>
+
+                                                <div class="preview-texto"></div>
+
+                                                <div class="preview-texto curto"></div>
+
+                                                <div class="preview-cards">
+
+                                                    <div class="preview-card">
+
+                                                        <div class="preview-imagem"></div>
+
+                                                        <div class="preview-linha"></div>
+
+                                                        <div class="preview-linha curta"></div>
+
+                                                    </div>
+
+                                                    <div class="preview-card">
+
+                                                        <div class="preview-imagem"></div>
+
+                                                        <div class="preview-linha"></div>
+
+                                                        <div class="preview-linha curta"></div>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                        <span class="nome-opcao-tema">
+
+                                            <i
+                                                class="fa-regular fa-moon"
+                                                aria-hidden="true"
+                                            ></i>
+
+                                            Tema escuro
+
+                                        </span>
+
+                                        <span class="descricao-opcao-tema">
+                                            Visual escuro e confortável.
+                                        </span>
+
+                                        <span
+                                            class="indicador-tema"
+                                            aria-hidden="true"
+                                        >
+                                            <i class="fa-solid fa-check"></i>
+                                        </span>
+
+                                    </label>
+
+
+                                    <!-- TEMA DO SISTEMA -->
+
+                                    <label class="opcao-tema">
+
+                                        <input
+                                            type="radio"
+                                            name="tema"
+                                            id="temaSistema"
+                                            value="sistema"
+                                        >
+
+                                        <div
+                                            class="preview-tema preview-tema-sistema"
+                                            aria-hidden="true"
+                                        >
+
+                                            <div class="preview-cabecalho">
+
+                                                <span class="preview-logo">
+                                                    <i class="fa-solid fa-plane"></i>
+                                                    TripInsight
+                                                </span>
+
+                                                <span class="preview-avatar"></span>
+
+                                            </div>
+
+                                            <div class="preview-conteudo">
+
+                                                <div class="preview-titulo"></div>
+
+                                                <div class="preview-texto"></div>
+
+                                                <div class="preview-texto curto"></div>
+
+                                                <div class="preview-cards">
+
+                                                    <div class="preview-card">
+
+                                                        <div class="preview-imagem"></div>
+
+                                                        <div class="preview-linha"></div>
+
+                                                        <div class="preview-linha curta"></div>
+
+                                                    </div>
+
+                                                    <div class="preview-card">
+
+                                                        <div class="preview-imagem"></div>
+
+                                                        <div class="preview-linha"></div>
+
+                                                        <div class="preview-linha curta"></div>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                        <span class="nome-opcao-tema">
+
+                                            <i
+                                                class="fa-solid fa-desktop"
+                                                aria-hidden="true"
+                                            ></i>
+
+                                            Tema do sistema
+
+                                        </span>
+
+                                        <span class="descricao-opcao-tema">
+                                            Acompanha seu dispositivo.
+                                        </span>
+
+                                        <span
+                                            class="indicador-tema"
+                                            aria-hidden="true"
+                                        >
+                                            <i class="fa-solid fa-check"></i>
+                                        </span>
+
+                                    </label>
+
+                                </div>
+
+                            </fieldset>
+
+                            <div class="informacao-tema">
+
+                                <i
+                                    class="fa-solid fa-circle-info"
+                                    aria-hidden="true"
+                                ></i>
+
+                                <p>
+                                    Sua preferência de tema será salva
+                                    neste navegador.
+                                </p>
+
+                            </div>
+
+                            <p
+                                id="mensagemAparencia"
+                                class="mensagem-perfil"
+                                role="status"
+                                aria-live="polite"
+                            ></p>
+
+                        </section>
+
+
+                        <!-- =====================================
+                             ACESSIBILIDADE
+                        ====================================== -->
+
+                        <section class="grupo-configuracoes">
+
+                            <h4>
+
+                                <i
+                                    class="fa-solid fa-universal-access"
+                                    aria-hidden="true"
+                                ></i>
+
+                                Acessibilidade
+
+                            </h4>
+
+                            <div class="item-configuracao">
+
+                                <div>
+
+                                    <label for="tamanhoFonte">
+                                        Tamanho do texto
+                                    </label>
+
+                                    <p>
+                                        Ajuste o tamanho das letras
+                                        para facilitar a leitura.
+                                    </p>
+
+                                </div>
+
+                                <select id="tamanhoFonte" disabled>
+
+                                    <option value="pequeno">
+                                        Pequeno
+                                    </option>
+
+                                    <option value="normal" selected>
+                                        Padrão
+                                    </option>
+
+                                    <option value="grande">
+                                        Grande
+                                    </option>
+
+                                    <option value="extra-grande">
+                                        Extra grande
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="item-configuracao">
+
+                                <div>
+
+                                    <label for="altoContraste">
+                                        Alto contraste
+                                    </label>
+
+                                    <p>
+                                        Melhore a distinção entre
+                                        textos, fundos e elementos.
+                                    </p>
+
+                                </div>
+
+                                <label class="interruptor">
+
+                                    <input
+                                        type="checkbox"
+                                        id="altoContraste"
+                                        disabled
+                                    >
+
+                                    <span
+                                        class="interruptor-visual"
+                                        aria-hidden="true"
+                                    ></span>
+
+                                </label>
+
+                            </div>
+
+                            <div class="item-configuracao">
+
+                                <div>
+
+                                    <label for="reduzirAnimacoes">
+                                        Reduzir animações
+                                    </label>
+
+                                    <p>
+                                        Diminua movimentos e efeitos
+                                        durante a navegação.
+                                    </p>
+
+                                </div>
+
+                                <label class="interruptor">
+
+                                    <input
+                                        type="checkbox"
+                                        id="reduzirAnimacoes"
+                                        disabled
+                                    >
+
+                                    <span
+                                        class="interruptor-visual"
+                                        aria-hidden="true"
+                                    ></span>
+
+                                </label>
+
+                            </div>
+
+
+                            <!-- PRÉVIA DE ACESSIBILIDADE -->
+
+                            <div class="preview-acessibilidade">
+
+                                <span class="titulo-preview-acessibilidade">
+                                    PRÉVIA DE LEITURA
+                                </span>
+
+                                <h5>Sua próxima viagem começa aqui!</h5>
+
+                                <p>
+                                    Descubra novos destinos, compartilhe
+                                    experiências e planeje viagens de
+                                    maneira mais inteligente.
+                                </p>
+
+                            </div>
+
+                            <p
+                                id="mensagemAcessibilidade"
+                                class="mensagem-perfil"
+                                role="status"
+                                aria-live="polite"
+                            ></p>
+
+                            <div class="acoes-preferencias">
+
+                                <button
+                                    type="button"
+                                    id="restaurarPreferencias"
+                                    class="botao-secundario-perfil"
+                                    disabled
+                                >
+                                    <i
+                                        class="fa-solid fa-rotate-left"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    Restaurar padrão
+                                </button>
+
+                                <button
+                                    type="button"
+                                    id="salvarAcessibilidade"
+                                    class="botao-primario-perfil"
+                                    disabled
+                                >
+                                    <i
+                                        class="fa-solid fa-check"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    Salvar preferências
+                                </button>
+
+                            </div>
+
+                        </section>
+
+
+                        <!-- EXCLUSÃO DA CONTA -->
+
+                        <section class="grupo-configuracoes zona-perigo">
+
+                            <h4>
+
+                                <i
+                                    class="fa-solid fa-triangle-exclamation"
+                                    aria-hidden="true"
+                                ></i>
+
+                                Gerenciamento da conta
+
+                            </h4>
+
+                            <div class="item-configuracao">
+
+                                <div>
+
+                                    <h5>Excluir minha conta</h5>
+
+                                    <p>
+                                        Exclua permanentemente sua conta
+                                        e os dados associados a ela.
+                                        Essa ação não poderá ser desfeita.
+                                    </p>
+
+                                </div>
+
+                                <button
+                                    type="button"
+                                    id="abrirExcluirConta"
+                                    class="botao-perigo-perfil"
+                                    disabled
+                                >
+                                    Excluir conta
+                                </button>
+
+                            </div>
+
+                            <p class="aviso-configuracao">
+                                Funcionalidade em desenvolvimento.
+                            </p>
+
+                        </section>
+
+                    </section>
+
+                </div>
 
             </div>
 
@@ -290,19 +1342,302 @@
     </main>
 
 
-    <!-- =====================================================
+    <!-- =====================================
+         TEMPLATE DE DESTINO FAVORITO
+    ====================================== -->
+
+    <template id="templateDestinoFavorito">
+
+        <article class="card-destino-favorito">
+
+            <div class="imagem-destino-favorito">
+
+                <img
+                    class="foto-destino-favorito"
+                    alt=""
+                    loading="lazy"
+                >
+
+                <button
+                    type="button"
+                    class="remover-destino-favorito"
+                    aria-label="Remover destino dos favoritos"
+                    title="Remover dos favoritos"
+                >
+
+                    <i
+                        class="fa-solid fa-heart"
+                        aria-hidden="true"
+                    ></i>
+
+                </button>
+
+            </div>
+
+            <div class="conteudo-destino-favorito">
+
+                <span class="estado-destino-favorito"></span>
+
+                <h4 class="nome-destino-favorito"></h4>
+
+                <p class="descricao-destino-favorito"></p>
+
+                <a class="link-destino-favorito">
+
+                    Explorar destino
+
+                    <i
+                        class="fa-solid fa-arrow-right"
+                        aria-hidden="true"
+                    ></i>
+
+                </a>
+
+            </div>
+
+        </article>
+
+    </template>
+
+
+    <!-- =====================================
+         TEMPLATE DE EXPERIÊNCIA FAVORITA
+    ====================================== -->
+
+    <template id="templateExperienciaFavorita">
+
+        <article class="card-experiencia-favorita">
+
+            <div class="topo-experiencia-favorita">
+
+                <div class="avatar-experiencia-favorita">
+                    V
+                </div>
+
+                <div class="autor-experiencia-favorita">
+
+                    <strong class="nome-autor-favorito"></strong>
+
+                    <span class="data-experiencia-favorita"></span>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="remover-experiencia-favorita"
+                    aria-label="Remover experiência dos favoritos"
+                    title="Remover dos favoritos"
+                >
+
+                    <i
+                        class="fa-solid fa-heart"
+                        aria-hidden="true"
+                    ></i>
+
+                </button>
+
+            </div>
+
+            <p class="destino-experiencia-favorita"></p>
+
+            <h4 class="titulo-experiencia-favorita"></h4>
+
+            <p class="relato-experiencia-favorita"></p>
+
+            <div class="informacoes-experiencia-favorita">
+
+                <span class="gasto-experiencia-favorita"></span>
+
+                <span class="estrelas-experiencia-favorita"></span>
+
+            </div>
+
+            <a class="link-experiencia-favorita">
+
+                Ver experiência
+
+                <i
+                    class="fa-solid fa-arrow-right"
+                    aria-hidden="true"
+                ></i>
+
+            </a>
+
+        </article>
+
+    </template>
+
+
+    <!-- =====================================
+         TEMPLATE DE EXPERIÊNCIA DO USUÁRIO
+    ====================================== -->
+
+    <template id="templateExperienciaPerfil">
+
+        <article class="card-experiencia-perfil">
+
+            <div class="experiencia-perfil-topo">
+
+                <span class="experiencia-destino"></span>
+
+                <span class="experiencia-data"></span>
+
+            </div>
+
+            <h4 class="experiencia-titulo"></h4>
+
+            <p class="experiencia-relato"></p>
+
+            <div class="experiencia-perfil-informacoes">
+
+                <span class="experiencia-gasto"></span>
+
+                <span class="experiencia-estrelas"></span>
+
+            </div>
+
+            <div class="acoes-experiencia-perfil">
+
+                <a class="ver-experiencia-perfil">
+
+                    <i
+                        class="fa-regular fa-eye"
+                        aria-hidden="true"
+                    ></i>
+
+                    Visualizar
+
+                </a>
+
+                <button
+                    type="button"
+                    class="excluir-experiencia-perfil"
+                    aria-label="Excluir experiência"
+                >
+
+                    <i
+                        class="fa-solid fa-trash"
+                        aria-hidden="true"
+                    ></i>
+
+                    Excluir
+
+                </button>
+
+            </div>
+
+        </article>
+
+    </template>
+
+
+    <!-- =====================================
+         TEMPLATE DE AVALIAÇÃO
+    ====================================== -->
+
+    <template id="templateAvaliacaoPerfil">
+
+        <article class="card-avaliacao-perfil">
+
+            <div class="topo-avaliacao-perfil">
+
+                <div>
+
+                    <h4 class="destino-avaliacao-perfil"></h4>
+
+                    <span class="data-avaliacao-perfil"></span>
+
+                </div>
+
+                <span class="estrelas-avaliacao-perfil"></span>
+
+            </div>
+
+            <p class="comentario-avaliacao-perfil"></p>
+
+            <div class="acoes-avaliacao-perfil">
+
+                <button
+                    type="button"
+                    class="editar-avaliacao-perfil"
+                >
+
+                    <i
+                        class="fa-solid fa-pen"
+                        aria-hidden="true"
+                    ></i>
+
+                    Editar
+
+                </button>
+
+                <button
+                    type="button"
+                    class="excluir-avaliacao-perfil"
+                >
+
+                    <i
+                        class="fa-solid fa-trash"
+                        aria-hidden="true"
+                    ></i>
+
+                    Excluir
+
+                </button>
+
+            </div>
+
+        </article>
+
+    </template>
+
+
+    <!-- =====================================
+         TEMPLATE DE ESTADO VAZIO
+    ====================================== -->
+
+    <template id="templateEstadoVazioPerfil">
+
+        <div class="estado-perfil estado-vazio-perfil">
+
+            <div class="icone-estado-vazio">
+
+                <i
+                    class="fa-regular fa-heart"
+                    aria-hidden="true"
+                ></i>
+
+            </div>
+
+            <h4 class="titulo-estado-vazio"></h4>
+
+            <p class="descricao-estado-vazio"></p>
+
+            <a class="link-estado-vazio botao-primario-perfil"></a>
+
+        </div>
+
+    </template>
+
+
+    <!-- =====================================
          MODAL DE EDIÇÃO DO PERFIL
-    ====================================================== -->
+    ====================================== -->
 
     <div id="modalEdicao" class="modal">
 
-        <div class="modal-conteudo">
+        <div
+            class="modal-conteudo"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tituloModalEdicao"
+        >
 
             <div class="modal-cabecalho">
 
                 <div>
 
-                    <h3>
+                    <h3 id="tituloModalEdicao">
                         Editar perfil
                     </h3>
 
@@ -330,9 +1665,7 @@
 
                 <div class="avatar-edicao">
 
-                    <span id="inicialEdicao">
-                        U
-                    </span>
+                    <span id="inicialEdicao">U</span>
 
                     <img
                         id="previewFoto"
@@ -340,7 +1673,6 @@
                     >
 
                 </div>
-
 
                 <div class="foto-acoes">
 
@@ -387,6 +1719,8 @@
                     id="nomeEdicao"
                     placeholder="Seu nome"
                     autocomplete="name"
+                    maxlength="100"
+                    required
                 >
 
             </div>
@@ -405,6 +1739,8 @@
                     id="emailEdicao"
                     placeholder="seu@email.com"
                     autocomplete="email"
+                    maxlength="150"
+                    required
                 >
 
             </div>
@@ -415,9 +1751,9 @@
             <div
                 id="mensagemEdicao"
                 class="mensagem-edicao"
+                role="status"
                 aria-live="polite"
-            >
-            </div>
+            ></div>
 
 
             <!-- BOTÕES DO MODAL -->
@@ -447,6 +1783,122 @@
     </div>
 
 
+    <!-- =====================================
+         MODAL DE EXCLUSÃO DA CONTA
+    ====================================== -->
+
+    <div id="modalExcluirConta" class="modal">
+
+        <div
+            class="modal-conteudo modal-excluir-conta"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tituloExcluirConta"
+        >
+
+            <div class="modal-cabecalho">
+
+                <div>
+
+                    <h3 id="tituloExcluirConta">
+                        Excluir minha conta
+                    </h3>
+
+                    <p>
+                        Essa ação é permanente e não poderá ser desfeita.
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="fecharExcluirConta"
+                    class="fechar-modal"
+                    aria-label="Fechar confirmação de exclusão"
+                >
+                    ×
+                </button>
+
+            </div>
+
+            <div class="aviso-exclusao">
+
+                <i
+                    class="fa-solid fa-triangle-exclamation"
+                    aria-hidden="true"
+                ></i>
+
+                <p>
+                    Ao excluir sua conta, você perderá suas experiências,
+                    favoritos, avaliações, planejamentos e informações
+                    pessoais armazenadas no TripInsight.
+                </p>
+
+            </div>
+
+            <div class="campo-edicao">
+
+                <label for="senhaExcluirConta">
+                    Confirme sua senha
+                </label>
+
+                <input
+                    type="password"
+                    id="senhaExcluirConta"
+                    autocomplete="current-password"
+                    placeholder="Digite sua senha"
+                >
+
+            </div>
+
+            <div class="campo-edicao">
+
+                <label for="confirmacaoExcluirConta">
+                    Digite EXCLUIR para confirmar
+                </label>
+
+                <input
+                    type="text"
+                    id="confirmacaoExcluirConta"
+                    placeholder="EXCLUIR"
+                    autocomplete="off"
+                >
+
+            </div>
+
+            <p
+                id="mensagemExcluirConta"
+                class="mensagem-edicao"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+            <div class="acoes-edicao">
+
+                <button
+                    type="button"
+                    id="cancelarExcluirConta"
+                    class="cancelar-btn"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="button"
+                    id="confirmarExcluirConta"
+                    class="botao-perigo-perfil"
+                    disabled
+                >
+                    Excluir permanentemente
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
     <!-- CABEÇALHO COMPARTILHADO -->
 
     <script src="../JS/header.js"></script>
@@ -459,3 +1911,4 @@
 </body>
 
 </html>
+

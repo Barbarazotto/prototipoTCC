@@ -4,13 +4,35 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Encontre dicas de economia, hospedagem, transporte e planejamento para sua próxima viagem.">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="Descubra dicas de viagem, economia, hospedagem, segurança, transporte e planejamento com o TripInsight."
+    >
 
     <title>Dicas | TripInsight</title>
 
+    <!-- PREFERÊNCIAS GLOBAIS -->
+
+    <script src="../JS/preferencias.js"></script>
+
+    <!-- ESTILIZAÇÃO -->
+
     <link rel="stylesheet" href="../CSS/dicas.css">
     <link rel="stylesheet" href="../CSS/header.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
+
+    <!-- ÍCONES -->
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    >
 
 </head>
 
@@ -21,118 +43,340 @@
     <div id="headerTripInsight"></div>
 
 
-    <!-- VOLTAR: VISÍVEL APENAS PARA VISITANTES -->
+    <!-- VOLTAR PARA VISITANTES -->
 
     <div class="voltar-container" id="voltarContainer">
 
         <a href="index.html" class="botao-voltar">
-            ← Voltar
+
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+
+            Voltar
+
         </a>
 
     </div>
 
 
-    <main>
+    <main class="container-dicas">
 
-        <!-- TOPO -->
+        <!-- BANNER PRINCIPAL -->
 
-        <section class="topo">
+        <section class="topo banner-dicas">
 
-            <p class="caminho">
-                Início / Dicas
-            </p>
+            <div class="banner-conteudo">
 
-            <h2>
-                Dicas para viajar melhor
-            </h2>
+                <p class="caminho">
+                    Início / Dicas
+                </p>
 
-            <p class="descricao">
-                Encontre dicas para economizar, organizar sua viagem
-                e aproveitar melhor cada destino.
-            </p>
+                <span class="tag-banner">
+
+                    <i class="fa-solid fa-compass" aria-hidden="true"></i>
+
+                    GUIA DO VIAJANTE
+
+                </span>
+
+                <h1>
+                    Viaje melhor, gaste menos e aproveite mais.
+                </h1>
+
+                <p class="descricao">
+                    Descubra orientações práticas para planejar
+                    sua próxima viagem, economizar dinheiro
+                    e viver novas experiências com tranquilidade.
+                </p>
+
+                <div class="informacoes-banner">
+
+                    <span>
+
+                        <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+
+                        18 dicas disponíveis
+
+                    </span>
+
+                    <span>
+
+                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+
+                        10 categorias
+
+                    </span>
+
+                    <span>
+
+                        <i class="fa-solid fa-lock-open" aria-hidden="true"></i>
+
+                        Acesso gratuito
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="banner-ilustracao" aria-hidden="true">
+
+                <i class="fa-solid fa-earth-americas"></i>
+
+                <i class="fa-solid fa-plane aviao-banner"></i>
+
+                <i class="fa-solid fa-location-dot localizacao-banner"></i>
+
+            </div>
 
         </section>
 
 
         <!-- PESQUISA -->
 
-        <section class="pesquisa">
+        <section
+            class="secao-pesquisa"
+            aria-labelledby="tituloPesquisa"
+        >
 
-            <input
-                type="text"
-                id="pesquisaDica"
-                placeholder="Pesquise uma dica..."
-                aria-label="Pesquisar dica"
-            >
+            <h2 id="tituloPesquisa">
+                O que você quer aprender hoje?
+            </h2>
 
-            <button type="button" id="buscarDica">
-                Buscar
-            </button>
+            <p>
+                Encontre orientações para cada etapa da sua viagem.
+            </p>
+
+            <div class="pesquisa" role="search">
+
+                <div class="campo-pesquisa">
+
+                    <i
+                        class="fa-solid fa-magnifying-glass"
+                        aria-hidden="true"
+                    ></i>
+
+                    <input
+                        type="search"
+                        id="pesquisaDica"
+                        placeholder="Ex.: passagens, bagagem, orçamento..."
+                        aria-label="Pesquisar dicas de viagem"
+                        autocomplete="off"
+                    >
+
+                </div>
+
+                <button type="button" id="buscarDica">
+                    Buscar
+                </button>
+
+            </div>
 
         </section>
 
 
         <!-- CATEGORIAS -->
 
-        <section class="categorias">
+        <section
+            class="categorias"
+            aria-label="Categorias de dicas"
+        >
 
             <button
                 type="button"
                 class="categoria ativo"
                 data-categoria="todas"
+                aria-pressed="true"
             >
+
+                <i class="fa-solid fa-border-all" aria-hidden="true"></i>
+
                 Todas
+
             </button>
 
             <button
                 type="button"
                 class="categoria"
                 data-categoria="economia"
+                aria-pressed="false"
             >
+
+                <i class="fa-solid fa-wallet" aria-hidden="true"></i>
+
                 Economia
+
             </button>
 
             <button
                 type="button"
                 class="categoria"
                 data-categoria="hospedagem"
+                aria-pressed="false"
             >
+
+                <i class="fa-solid fa-bed" aria-hidden="true"></i>
+
                 Hospedagem
+
             </button>
 
             <button
                 type="button"
                 class="categoria"
                 data-categoria="transporte"
+                aria-pressed="false"
             >
+
+                <i class="fa-solid fa-plane" aria-hidden="true"></i>
+
                 Transporte
+
             </button>
 
             <button
                 type="button"
                 class="categoria"
                 data-categoria="planejamento"
+                aria-pressed="false"
             >
+
+                <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+
                 Planejamento
+
+            </button>
+
+            <button
+                type="button"
+                class="categoria"
+                data-categoria="seguranca"
+                aria-pressed="false"
+            >
+
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+
+                Segurança
+
+            </button>
+
+            <button
+                type="button"
+                class="categoria"
+                data-categoria="bagagem"
+                aria-pressed="false"
+            >
+
+                <i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i>
+
+                Bagagem
+
+            </button>
+
+            <button
+                type="button"
+                class="categoria"
+                data-categoria="familia"
+                aria-pressed="false"
+            >
+
+                <i class="fa-solid fa-people-group" aria-hidden="true"></i>
+
+                Família
+
+            </button>
+
+            <button
+                type="button"
+                class="categoria"
+                data-categoria="solo"
+                aria-pressed="false"
+            >
+
+                <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
+
+                Viagem solo
+
+            </button>
+
+            <button
+                type="button"
+                class="categoria"
+                data-categoria="alimentacao"
+                aria-pressed="false"
+            >
+
+                <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+
+                Alimentação
+
+            </button>
+
+            <button
+                type="button"
+                class="categoria"
+                data-categoria="documentacao"
+                aria-pressed="false"
+            >
+
+                <i class="fa-solid fa-passport" aria-hidden="true"></i>
+
+                Documentação
+
             </button>
 
         </section>
 
 
-        <!-- DICAS -->
+        <!-- CABEÇALHO DA LISTAGEM -->
 
-        <section class="lista-dicas">
+        <section class="cabecalho-listagem">
+
+            <div>
+
+                <h2>Explore nossas dicas</h2>
+
+                <p>
+                    Pequenas decisões podem fazer uma grande
+                    diferença na sua viagem.
+                </p>
+
+            </div>
+
+            <span
+                id="contadorDicas"
+                class="contador-dicas"
+                role="status"
+                aria-live="polite"
+            >
+                18 dicas encontradas
+            </span>
+
+        </section>
 
 
-            <!-- ECONOMIA DURANTE A VIAGEM -->
+        <!-- LISTAGEM DE DICAS -->
 
-            <div
+        <section
+            class="lista-dicas"
+            id="listaDicas"
+            aria-label="Dicas de viagem disponíveis"
+        >
+
+
+            <!-- DICA 01 -->
+
+            <article
                 class="card-dica"
+                data-id="economizar-viagem"
                 data-categoria="economia"
                 data-titulo="Como economizar durante a viagem"
             >
 
-                <div class="icone">R$</div>
+                <div class="icone icone-economia" aria-hidden="true">
+
+                    <i class="fa-solid fa-wallet"></i>
+
+                </div>
 
                 <span class="categoria-card">
                     Economia
@@ -141,26 +385,48 @@
                 <h3>Como economizar durante a viagem</h3>
 
                 <p>
-                    Organize seus gastos antes de viajar e defina
-                    um limite para alimentação, transporte e passeios.
+                    Aprenda a controlar os gastos com alimentação,
+                    transporte e passeios sem deixar de aproveitar
+                    o destino.
                 </p>
 
-                <a href="#" class="ler-dica">
-                    Ler dica →
-                </a>
+                <div class="rodape-card">
 
-            </div>
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        4 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Como economizar durante a viagem"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
 
 
-            <!-- HOSPEDAGEM -->
+            <!-- DICA 02 -->
 
-            <div
+            <article
                 class="card-dica"
+                data-id="economizar-hospedagem"
                 data-categoria="hospedagem"
                 data-titulo="Como economizar na hospedagem"
             >
 
-                <div class="icone">H</div>
+                <div class="icone icone-hospedagem" aria-hidden="true">
+
+                    <i class="fa-solid fa-bed"></i>
+
+                </div>
 
                 <span class="categoria-card">
                     Hospedagem
@@ -169,26 +435,47 @@
                 <h3>Como economizar na hospedagem</h3>
 
                 <p>
-                    Compare preços, localização e avaliações antes
-                    de escolher onde ficar.
+                    Compare hotéis, pousadas, hostels e apartamentos
+                    considerando localização, conforto e custo-benefício.
                 </p>
 
-                <a href="#" class="ler-dica">
-                    Ler dica →
-                </a>
+                <div class="rodape-card">
 
-            </div>
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        4 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Como economizar na hospedagem"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
 
 
-            <!-- TRANSPORTE -->
+            <!-- DICA 03 -->
 
-            <div
+            <article
                 class="card-dica"
+                data-id="economizar-transporte"
                 data-categoria="transporte"
                 data-titulo="Economizando no transporte"
             >
 
-                <div class="icone">T</div>
+                <div class="icone icone-transporte" aria-hidden="true">
+
+                    <i class="fa-solid fa-bus"></i>
+
+                </div>
 
                 <span class="categoria-card">
                     Transporte
@@ -197,26 +484,48 @@
                 <h3>Economizando no transporte</h3>
 
                 <p>
-                    Pesquise diferentes formas de chegar ao destino
-                    e compare os preços antes de comprar.
+                    Descubra como comparar viagens de avião,
+                    ônibus e carro, além das opções de transporte
+                    dentro do destino.
                 </p>
 
-                <a href="#" class="ler-dica">
-                    Ler dica →
-                </a>
+                <div class="rodape-card">
 
-            </div>
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        4 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Economizando no transporte"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
 
 
-            <!-- PLANEJAMENTO FINANCEIRO -->
+            <!-- DICA 04 -->
 
-            <div
+            <article
                 class="card-dica"
+                data-id="planejar-gastos"
                 data-categoria="planejamento"
                 data-titulo="Planeje seus gastos"
             >
 
-                <div class="icone">P</div>
+                <div class="icone icone-planejamento" aria-hidden="true">
+
+                    <i class="fa-solid fa-calculator"></i>
+
+                </div>
 
                 <span class="categoria-card">
                     Planejamento
@@ -225,54 +534,97 @@
                 <h3>Planeje seus gastos</h3>
 
                 <p>
-                    Faça uma estimativa dos principais gastos da viagem
-                    para evitar surpresas durante o passeio.
+                    Monte um orçamento completo, acompanhe
+                    suas despesas e reserve dinheiro para
+                    possíveis imprevistos.
                 </p>
 
-                <a href="#" class="ler-dica">
-                    Ler dica →
-                </a>
+                <div class="rodape-card">
 
-            </div>
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        5 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Planeje seus gastos"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
 
 
-            <!-- ORGANIZAÇÃO DA BAGAGEM -->
+            <!-- DICA 05 -->
 
-            <div
+            <article
                 class="card-dica"
-                data-categoria="planejamento"
+                data-id="organizar-bagagem"
+                data-categoria="bagagem"
                 data-titulo="O que levar na viagem"
             >
 
-                <div class="icone">✓</div>
+                <div class="icone icone-bagagem" aria-hidden="true">
+
+                    <i class="fa-solid fa-suitcase-rolling"></i>
+
+                </div>
 
                 <span class="categoria-card">
-                    Planejamento
+                    Bagagem
                 </span>
 
                 <h3>O que levar na viagem</h3>
 
                 <p>
-                    Monte uma lista com documentos, roupas, produtos
-                    pessoais e outros itens importantes.
+                    Organize sua mala com um checklist de roupas,
+                    documentos, produtos pessoais e itens essenciais.
                 </p>
 
-                <a href="#" class="ler-dica">
-                    Ler dica →
-                </a>
+                <div class="rodape-card">
 
-            </div>
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        5 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: O que levar na viagem"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
 
 
-            <!-- COMPARAÇÃO DE PREÇOS -->
+            <!-- DICA 06 -->
 
-            <div
+            <article
                 class="card-dica"
+                data-id="comparar-precos"
                 data-categoria="economia"
                 data-titulo="Compare preços antes de comprar"
             >
 
-                <div class="icone">%</div>
+                <div class="icone icone-economia" aria-hidden="true">
+
+                    <i class="fa-solid fa-tags"></i>
+
+                </div>
 
                 <span class="categoria-card">
                     Economia
@@ -281,26 +633,1098 @@
                 <h3>Compare preços antes de comprar</h3>
 
                 <p>
-                    Pesquisar diferentes opções pode ajudar você a
-                    encontrar preços melhores para sua viagem.
+                    Saiba identificar ofertas vantajosas,
+                    comparar taxas e analisar o valor final
+                    antes de realizar uma reserva.
                 </p>
 
-                <a href="#" class="ler-dica">
-                    Ler dica →
-                </a>
+                <div class="rodape-card">
 
-            </div>
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        3 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Compare preços antes de comprar"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 07 -->
+
+            <article
+                class="card-dica"
+                data-id="passagens-baratas"
+                data-categoria="transporte"
+                data-titulo="Como encontrar passagens mais baratas"
+            >
+
+                <div class="icone icone-transporte" aria-hidden="true">
+
+                    <i class="fa-solid fa-plane-departure"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Transporte
+                </span>
+
+                <h3>Como encontrar passagens mais baratas</h3>
+
+                <p>
+                    Aprenda a pesquisar datas alternativas,
+                    acompanhar preços e comparar tarifas
+                    antes de comprar sua passagem.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        5 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Como encontrar passagens mais baratas"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 08 -->
+
+            <article
+                class="card-dica"
+                data-id="escolher-hospedagem"
+                data-categoria="hospedagem"
+                data-titulo="Como escolher uma hospedagem segura"
+            >
+
+                <div class="icone icone-hospedagem" aria-hidden="true">
+
+                    <i class="fa-solid fa-hotel"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Hospedagem
+                </span>
+
+                <h3>Como escolher uma hospedagem segura</h3>
+
+                <p>
+                    Confira avaliações, localização,
+                    políticas de cancelamento e a confiabilidade
+                    dos anúncios antes de reservar.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        4 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Como escolher uma hospedagem segura"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 09 -->
+
+            <article
+                class="card-dica"
+                data-id="evitar-golpes"
+                data-categoria="seguranca"
+                data-titulo="Como evitar golpes durante a viagem"
+            >
+
+                <div class="icone icone-seguranca" aria-hidden="true">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Segurança
+                </span>
+
+                <h3>Como evitar golpes durante a viagem</h3>
+
+                <p>
+                    Reconheça anúncios suspeitos, cobranças
+                    indevidas e situações que podem colocar
+                    seu dinheiro em risco.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        5 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Como evitar golpes durante a viagem"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 10 -->
+
+            <article
+                class="card-dica"
+                data-id="montar-roteiro"
+                data-categoria="planejamento"
+                data-titulo="Como montar um roteiro de viagem"
+            >
+
+                <div class="icone icone-planejamento" aria-hidden="true">
+
+                    <i class="fa-solid fa-map-location-dot"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Planejamento
+                </span>
+
+                <h3>Como montar um roteiro de viagem</h3>
+
+                <p>
+                    Organize os passeios por região,
+                    considere os horários de funcionamento
+                    e aproveite melhor o seu tempo.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        5 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Como montar um roteiro de viagem"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 11 -->
+
+            <article
+                class="card-dica"
+                data-id="viajar-familia"
+                data-categoria="familia"
+                data-titulo="Como planejar uma viagem em família"
+            >
+
+                <div class="icone icone-familia" aria-hidden="true">
+
+                    <i class="fa-solid fa-people-group"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Família
+                </span>
+
+                <h3>Como planejar uma viagem em família</h3>
+
+                <p>
+                    Organize os gastos, escolha passeios
+                    adequados para diferentes idades e
+                    prepare uma viagem confortável para todos.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        6 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Como planejar uma viagem em família"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 12 -->
+
+            <article
+                class="card-dica"
+                data-id="viajar-sozinho"
+                data-categoria="solo"
+                data-titulo="Dicas para quem vai viajar sozinho"
+            >
+
+                <div class="icone icone-solo" aria-hidden="true">
+
+                    <i class="fa-solid fa-person-walking-luggage"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Viagem solo
+                </span>
+
+                <h3>Dicas para quem vai viajar sozinho</h3>
+
+                <p>
+                    Descubra como organizar sua primeira
+                    viagem individual com autonomia,
+                    segurança e planejamento financeiro.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        6 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Dicas para quem vai viajar sozinho"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 13 -->
+
+            <article
+                class="card-dica"
+                data-id="economizar-alimentacao"
+                data-categoria="alimentacao"
+                data-titulo="Como economizar com alimentação"
+            >
+
+                <div class="icone icone-alimentacao" aria-hidden="true">
+
+                    <i class="fa-solid fa-utensils"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Alimentação
+                </span>
+
+                <h3>Como economizar com alimentação</h3>
+
+                <p>
+                    Conheça estratégias para gastar menos
+                    com refeições sem deixar de experimentar
+                    a gastronomia local.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        4 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Como economizar com alimentação"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 14 -->
+
+            <article
+                class="card-dica"
+                data-id="documentos-viagem"
+                data-categoria="documentacao"
+                data-titulo="Documentos necessários para viajar"
+            >
+
+                <div class="icone icone-documentacao" aria-hidden="true">
+
+                    <i class="fa-solid fa-passport"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Documentação
+                </span>
+
+                <h3>Documentos necessários para viajar</h3>
+
+                <p>
+                    Saiba quais documentos verificar antes
+                    de uma viagem nacional ou internacional
+                    e evite problemas no embarque.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        5 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Documentos necessários para viajar"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 15 -->
+
+            <article
+                class="card-dica"
+                data-id="bagagem-aviao"
+                data-categoria="bagagem"
+                data-titulo="Bagagem de mão e bagagem despachada"
+            >
+
+                <div class="icone icone-bagagem" aria-hidden="true">
+
+                    <i class="fa-solid fa-suitcase"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Bagagem
+                </span>
+
+                <h3>Bagagem de mão e bagagem despachada</h3>
+
+                <p>
+                    Entenda as diferenças entre os tipos
+                    de bagagem e saiba o que conferir
+                    antes de embarcar.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        5 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Bagagem de mão e bagagem despachada"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 16 -->
+
+            <article
+                class="card-dica"
+                data-id="baixa-temporada"
+                data-categoria="economia"
+                data-titulo="Vantagens de viajar na baixa temporada"
+            >
+
+                <div class="icone icone-economia" aria-hidden="true">
+
+                    <i class="fa-solid fa-calendar-check"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Economia
+                </span>
+
+                <h3>Vantagens de viajar na baixa temporada</h3>
+
+                <p>
+                    Descubra como a escolha das datas
+                    pode influenciar os preços, a lotação
+                    dos passeios e sua experiência.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        4 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Vantagens de viajar na baixa temporada"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 17 -->
+
+            <article
+                class="card-dica"
+                data-id="viajar-criancas"
+                data-categoria="familia"
+                data-titulo="Cuidados ao viajar com crianças"
+            >
+
+                <div class="icone icone-familia" aria-hidden="true">
+
+                    <i class="fa-solid fa-child-reaching"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Família
+                </span>
+
+                <h3>Cuidados ao viajar com crianças</h3>
+
+                <p>
+                    Prepare documentos, alimentação,
+                    atividades e itens essenciais para
+                    uma viagem mais tranquila com crianças.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        6 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Cuidados ao viajar com crianças"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICA 18 -->
+
+            <article
+                class="card-dica"
+                data-id="emergencias-viagem"
+                data-categoria="seguranca"
+                data-titulo="Como se preparar para emergências"
+            >
+
+                <div class="icone icone-seguranca" aria-hidden="true">
+
+                    <i class="fa-solid fa-kit-medical"></i>
+
+                </div>
+
+                <span class="categoria-card">
+                    Segurança
+                </span>
+
+                <h3>Como se preparar para emergências</h3>
+
+                <p>
+                    Organize contatos importantes,
+                    informações de saúde e recursos
+                    para lidar com imprevistos durante a viagem.
+                </p>
+
+                <div class="rodape-card">
+
+                    <span class="tempo-leitura">
+
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+
+                        5 min
+
+                    </span>
+
+                    <a
+                        href="#"
+                        class="ler-dica"
+                        aria-label="Ler dica: Como se preparar para emergências"
+                    >
+                        Ler dica →
+                    </a>
+
+                </div>
+
+            </article>
 
         </section>
 
 
         <!-- NENHUM RESULTADO -->
 
-        <p id="nenhumaDica">
-            Nenhuma dica encontrada.
-        </p>
+        <div
+            id="nenhumaDica"
+            class="nenhuma-dica"
+            role="status"
+            aria-live="polite"
+            hidden
+        >
+
+            <div class="icone-sem-resultados">
+
+                <i
+                    class="fa-solid fa-magnifying-glass"
+                    aria-hidden="true"
+                ></i>
+
+            </div>
+
+            <h3>Nenhuma dica encontrada</h3>
+
+            <p>
+                Tente pesquisar outra palavra ou selecionar
+                uma categoria diferente.
+            </p>
+
+            <button
+                type="button"
+                id="limparFiltros"
+                class="botao-limpar-filtros"
+            >
+                Limpar filtros
+            </button>
+
+        </div>
+
+
+        <!-- AVISO SOBRE AS INFORMAÇÕES -->
+
+        <section class="aviso-informacoes">
+
+            <div class="icone-aviso" aria-hidden="true">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+            </div>
+
+            <div>
+
+                <h3>Informação também faz parte da viagem</h3>
+
+                <p>
+                    Preços, regras de transporte, documentação
+                    e condições de viagem podem mudar.
+                    Consulte sempre as fontes oficiais e
+                    confirme as informações antes de viajar.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- CHAMADA PARA EXPERIÊNCIAS -->
+
+        <section class="banner-experiencias-dicas">
+
+            <div class="conteudo-banner-final">
+
+                <span class="tag-banner-final">
+                    COMUNIDADE TRIPINSIGHT
+                </span>
+
+                <h2>
+                    Aprenda com quem já esteve lá.
+                </h2>
+
+                <p>
+                    Conheça relatos de outros viajantes,
+                    descubra quanto gastaram e encontre
+                    inspiração para sua próxima aventura.
+                </p>
+
+                <a
+                    href="experiencias.html"
+                    class="botao-explorar-experiencias"
+                    id="explorarExperiencias"
+                >
+
+                    Explorar experiências
+
+                    <i
+                        class="fa-solid fa-arrow-right"
+                        aria-hidden="true"
+                    ></i>
+
+                </a>
+
+            </div>
+
+            <div class="icone-banner-final" aria-hidden="true">
+
+                <i class="fa-solid fa-comments"></i>
+
+            </div>
+
+        </section>
 
     </main>
+
+
+    <!-- MODAL DE LEITURA DA DICA -->
+
+    <dialog
+        id="modalDica"
+        class="modal-dica"
+        aria-labelledby="tituloModalDica"
+        aria-describedby="descricaoModalDica"
+    >
+
+        <div class="modal-dica-container">
+
+            <!-- CABEÇALHO DO MODAL -->
+
+            <header class="modal-dica-cabecalho">
+
+                <div class="identificacao-modal">
+
+                    <span class="marca-modal">
+
+                        <i
+                            class="fa-solid fa-compass"
+                            aria-hidden="true"
+                        ></i>
+
+                        Guia do viajante
+
+                    </span>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="fecharModalDica"
+                    class="botao-fechar-modal"
+                    aria-label="Fechar dica"
+                    title="Fechar dica"
+                >
+
+                    <i
+                        class="fa-solid fa-xmark"
+                        aria-hidden="true"
+                    ></i>
+
+                </button>
+
+            </header>
+
+
+            <!-- CONTEÚDO PRINCIPAL -->
+
+            <div
+                class="modal-dica-corpo"
+                id="corpoModalDica"
+            >
+
+                <!-- APRESENTAÇÃO -->
+
+                <section class="apresentacao-dica">
+
+                    <div
+                        id="iconeModalDica"
+                        class="icone-modal-dica"
+                        aria-hidden="true"
+                    ></div>
+
+                    <span
+                        id="categoriaModalDica"
+                        class="categoria-modal-dica"
+                    ></span>
+
+                    <h2 id="tituloModalDica"></h2>
+
+                    <p
+                        id="descricaoModalDica"
+                        class="descricao-modal-dica"
+                    ></p>
+
+                    <div class="metadados-dica">
+
+                        <span>
+
+                            <i
+                                class="fa-regular fa-clock"
+                                aria-hidden="true"
+                            ></i>
+
+                            <span id="tempoModalDica"></span>
+
+                        </span>
+
+                        <span>
+
+                            <i
+                                class="fa-solid fa-book-open"
+                                aria-hidden="true"
+                            ></i>
+
+                            Guia prático
+
+                        </span>
+
+                    </div>
+
+                </section>
+
+
+                <!-- CONTEÚDO DETALHADO -->
+
+                <article
+                    id="conteudoModalDica"
+                    class="conteudo-modal-dica"
+                    aria-label="Conteúdo completo da dica"
+                ></article>
+
+
+                <!-- CHECKLIST INTERATIVO -->
+
+                <section
+                    id="secaoChecklist"
+                    class="secao-checklist"
+                    aria-labelledby="tituloChecklist"
+                    hidden
+                >
+
+                    <div class="cabecalho-checklist">
+
+                        <div>
+
+                            <span class="tag-checklist">
+                                COLOQUE EM PRÁTICA
+                            </span>
+
+                            <h3 id="tituloChecklist">
+
+                                <i
+                                    class="fa-solid fa-list-check"
+                                    aria-hidden="true"
+                                ></i>
+
+                                Seu checklist
+
+                            </h3>
+
+                        </div>
+
+                        <span
+                            id="contadorChecklist"
+                            class="contador-checklist"
+                            role="status"
+                            aria-live="polite"
+                        >
+                            0 de 0
+                        </span>
+
+                    </div>
+
+                    <p>
+                        Marque os itens conforme você
+                        organiza sua viagem.
+                    </p>
+
+                    <progress
+                        id="progressoChecklist"
+                        class="progresso-checklist"
+                        value="0"
+                        max="1"
+                        aria-label="Progresso do checklist"
+                    ></progress>
+
+                    <div
+                        id="listaChecklist"
+                        class="lista-checklist"
+                    ></div>
+
+                    <button
+                        type="button"
+                        id="reiniciarChecklist"
+                        class="botao-reiniciar-checklist"
+                    >
+
+                        <i
+                            class="fa-solid fa-rotate-left"
+                            aria-hidden="true"
+                        ></i>
+
+                        Reiniciar checklist
+
+                    </button>
+
+                </section>
+
+
+                <!-- DICA EXTRA -->
+
+                <aside
+                    id="secaoDicaExtra"
+                    class="dica-extra"
+                    hidden
+                >
+
+                    <div class="icone-dica-extra">
+
+                        <i
+                            class="fa-solid fa-lightbulb"
+                            aria-hidden="true"
+                        ></i>
+
+                    </div>
+
+                    <div>
+
+                        <h3>Dica extra do TripInsight</h3>
+
+                        <p id="textoDicaExtra"></p>
+
+                    </div>
+
+                </aside>
+
+
+                <!-- FONTES E REFERÊNCIAS -->
+
+                <section
+                    id="secaoFontesDica"
+                    class="fontes-dica"
+                    aria-labelledby="tituloFontes"
+                    hidden
+                >
+
+                    <h3 id="tituloFontes">
+
+                        <i
+                            class="fa-solid fa-link"
+                            aria-hidden="true"
+                        ></i>
+
+                        Fontes e informações úteis
+
+                    </h3>
+
+                    <p>
+                        Consulte os canais oficiais para
+                        confirmar as informações e conhecer
+                        as regras atualizadas.
+                    </p>
+
+                    <ul id="listaFontesDica"></ul>
+
+                </section>
+
+
+                <!-- DICAS RELACIONADAS -->
+
+                <section
+                    id="secaoDicasRelacionadas"
+                    class="dicas-relacionadas"
+                    aria-labelledby="tituloDicasRelacionadas"
+                    hidden
+                >
+
+                    <h3 id="tituloDicasRelacionadas">
+                        Continue aprendendo
+                    </h3>
+
+                    <div
+                        id="listaDicasRelacionadas"
+                        class="lista-dicas-relacionadas"
+                    ></div>
+
+                </section>
+
+            </div>
+
+
+            <!-- RODAPÉ DO MODAL -->
+
+            <footer class="modal-dica-rodape">
+
+                <button
+                    type="button"
+                    id="voltarDicas"
+                    class="botao-voltar-dicas"
+                >
+
+                    <i
+                        class="fa-solid fa-arrow-left"
+                        aria-hidden="true"
+                    ></i>
+
+                    Voltar às dicas
+
+                </button>
+
+                <button
+                    type="button"
+                    id="compartilharDica"
+                    class="botao-compartilhar-dica"
+                >
+
+                    <i
+                        class="fa-solid fa-share-nodes"
+                        aria-hidden="true"
+                    ></i>
+
+                    Compartilhar
+
+                </button>
+
+            </footer>
+
+            <p
+                id="mensagemCompartilhamento"
+                class="mensagem-compartilhamento"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- RODAPÉ DA PÁGINA -->
+
+    <footer class="rodape-dicas">
+
+        <div class="rodape-dicas-conteudo">
+
+            <div class="marca-rodape">
+
+                <i
+                    class="fa-solid fa-plane"
+                    aria-hidden="true"
+                ></i>
+
+                <strong>TripInsight</strong>
+
+            </div>
+
+            <p>
+                Planeje melhor. Viaje mais. Compartilhe experiências.
+            </p>
+
+            <span>
+                © 2026 TripInsight.
+                Todos os direitos reservados.
+            </span>
+
+        </div>
+
+    </footer>
 
 
     <!-- CABEÇALHO COMPARTILHADO -->
@@ -331,24 +1755,38 @@
 
             }
 
-
             const estaLogadoNaPagina = Boolean(
                 usuarioLogado &&
                 usuarioLogado.id
             );
 
-
             const voltarContainer =
                 document.getElementById("voltarContainer");
 
+            const explorarExperiencias =
+                document.getElementById("explorarExperiencias");
 
-            if (estaLogadoNaPagina) {
 
-                voltarContainer.style.display = "none";
+            /* BOTÃO VOLTAR */
 
-            } else {
+            if (voltarContainer) {
 
-                voltarContainer.style.display = "block";
+                voltarContainer.style.display =
+                    estaLogadoNaPagina
+                        ? "none"
+                        : "block";
+
+            }
+
+
+            /* ACESSO À COMUNIDADE */
+
+            if (explorarExperiencias) {
+
+                explorarExperiencias.href =
+                    estaLogadoNaPagina
+                        ? "experiencias.html"
+                        : "login.html";
 
             }
 
@@ -368,7 +1806,7 @@
         );
 
 
-        /* ATUALIZAR QUANDO A SESSÃO MUDAR EM OUTRA ABA */
+        /* ATUALIZAR QUANDO A SESSÃO MUDAR */
 
         window.addEventListener(
             "storage",

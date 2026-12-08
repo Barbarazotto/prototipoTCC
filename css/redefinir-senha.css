@@ -1,4 +1,11 @@
 
+/* =========================================================
+   TRIPINSIGHT | REDEFINIR SENHA
+========================================================= */
+
+
+/* CONFIGURAÇÕES GERAIS */
+
 * {
     margin: 0;
     padding: 0;
@@ -9,87 +16,137 @@
 body {
     min-height: 100vh;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: #f5f7fb;
+    padding: 25px 15px;
+    background: var(--pref-fundo, #f5f7fb);
+    color: var(--pref-texto, #334155);
 }
 
-/* CONTAINER */
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid var(--pref-azul, #2563eb);
+    outline-offset: 4px;
+}
+
+
+/* =========================================================
+   CONTAINER PRINCIPAL
+========================================================= */
 
 .login-container {
-    width: 390px;
-    padding: 35px;
-    background: white;
-    border: 1px solid #e5e8ee;
-    border-radius: 10px;
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+    padding: 38px;
+    background: var(--pref-superficie, #ffffff);
+    border: 1px solid var(--pref-borda, #e5e8ee);
+    border-radius: 12px;
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
 }
 
-/* LOGO */
+
+/* =========================================================
+   LOGO
+========================================================= */
 
 .logo {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    margin-bottom: 25px;
+    gap: 8px;
+    margin-bottom: 28px;
 }
 
 .logo span {
-    color: #2563eb;
-    font-size: 16px;
+    color: var(--pref-azul, #2563eb);
+    font-size: 21px;
 }
 
 .logo h1 {
-    color: #2563eb;
-    font-size: 19px;
+    color: var(--pref-azul, #2563eb);
+    font-size: 23px;
+    font-weight: 700;
 }
 
-/* TÍTULO */
+
+/* =========================================================
+   TÍTULO E SUBTÍTULO
+========================================================= */
 
 .login-container h2 {
     text-align: center;
-    font-size: 23px;
-    margin-bottom: 7px;
+    color: var(--pref-titulo, #172554);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 9px;
+    overflow-wrap: anywhere;
 }
 
 .subtitulo {
     text-align: center;
-    color: #777;
-    font-size: 12px;
-    margin-bottom: 25px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 28px;
 }
 
-/* FORMULÁRIO */
 
-form {
+/* =========================================================
+   FORMULÁRIO
+========================================================= */
+
+#redefinirForm {
     display: flex;
     flex-direction: column;
 }
 
-label {
-    font-size: 11px;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 6px;
+#redefinirForm label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pref-texto, #334155);
+    margin-bottom: 8px;
 }
 
-input {
+#redefinirForm input {
     width: 100%;
-    height: 40px;
-    padding: 0 12px;
-    border: 1px solid #d9dee7;
-    border-radius: 6px;
-    outline: none;
-    font-size: 12px;
-    background: white;
+    min-width: 0;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid var(--pref-borda, #d9dee7);
+    border-radius: 8px;
+    font-size: 14px;
+    background: var(--pref-superficie, #ffffff);
+    color: var(--pref-texto, #334155);
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
 }
 
-input:focus {
-    border-color: #2563eb;
+#redefinirForm input::placeholder {
+    color: var(--pref-texto-secundario, #64748b);
+    opacity: 1;
 }
 
-/* SENHA E OLHINHO */
+#redefinirForm input:hover {
+    border-color: var(--pref-azul, #2563eb);
+}
+
+#redefinirForm input:focus {
+    border-color: var(--pref-azul, #2563eb);
+    outline: 2px solid var(--pref-azul, #2563eb);
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   CAMPOS DE SENHA
+========================================================= */
 
 .senha-container {
     position: relative;
@@ -97,19 +154,29 @@ input:focus {
     margin-bottom: 18px;
 }
 
-.senha-container input {
-    padding-right: 45px;
+#redefinirForm .senha-container input {
+    padding-right: 54px;
 }
+
+#redefinirForm .senha-container:has(#novaSenha) {
+    margin-bottom: 8px;
+}
+
+
+/* =========================================================
+   MOSTRAR OU OCULTAR SENHA
+========================================================= */
 
 .olho {
     position: absolute;
-    right: 10px;
+    right: 3px;
     top: 50%;
     transform: translateY(-50%);
-    width: 25px;
-    height: 25px;
-    padding: 4px;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
     border: none;
+    border-radius: 7px;
     background: transparent;
     cursor: pointer;
     display: flex;
@@ -118,73 +185,607 @@ input:focus {
 }
 
 .olho img {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     object-fit: contain;
-    opacity: 0.55;
+    opacity: 0.65;
+    transition: opacity 0.2s;
 }
 
 .olho:hover img {
-    opacity: 0.9;
+    opacity: 1;
 }
 
-/* BOTÃO */
+.olho:focus-visible {
+    outline: 2px solid var(--pref-azul, #2563eb);
+    outline-offset: -3px;
+}
+
+
+/* =========================================================
+   REQUISITOS DA SENHA
+========================================================= */
+
+.requisito-senha {
+    display: block;
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding: 10px 12px;
+    border: 1px solid var(--pref-borda, #dbeafe);
+    border-radius: 7px;
+    background: var(--pref-azul-claro, #eff6ff);
+    color: var(--pref-texto, #334155);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   BOTÃO SALVAR NOVA SENHA
+========================================================= */
 
 .botao-login {
     width: 100%;
-    height: 40px;
-    margin-top: 3px;
-    border: none;
-    border-radius: 6px;
+    min-height: 46px;
+    margin-top: 4px;
+    padding: 12px 18px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
     background: #2563eb;
-    color: white;
-    font-size: 12px;
-    font-weight: bold;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
     cursor: pointer;
+    overflow-wrap: anywhere;
+    transition:
+        background 0.2s,
+        transform 0.2s,
+        box-shadow 0.2s;
 }
 
-.botao-login:hover {
-    background: #1e4fd6;
+.botao-login:hover:not(:disabled) {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.botao-login:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .botao-login:disabled {
-    background: #8baaf0;
+    opacity: 0.65;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
-/* MENSAGEM */
+
+/* =========================================================
+   MENSAGENS DO SISTEMA
+========================================================= */
 
 #mensagem {
     text-align: center;
-    font-size: 11px;
-    margin-top: 15px;
-    min-height: 15px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 16px;
+    overflow-wrap: anywhere;
 }
 
-/* VOLTAR AO LOGIN */
+#mensagem:empty {
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-height: 0;
+}
+
+#mensagem:not(:empty) {
+    padding: 12px;
+    border-radius: 8px;
+}
+
+#mensagem.sucesso:not(:empty) {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+#mensagem.erro:not(:empty) {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+#mensagem.info:not(:empty),
+#mensagem.carregando:not(:empty) {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+
+/* =========================================================
+   VOLTAR AO LOGIN
+========================================================= */
 
 .cadastro-texto {
     text-align: center;
     margin-top: 22px;
-    color: #777;
-    font-size: 11px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 13px;
+    line-height: 1.7;
 }
 
 .cadastro-texto a {
-    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: 3px;
+    color: var(--pref-azul, #2563eb);
     text-decoration: none;
-    font-weight: bold;
+    font-weight: 700;
+    transition: color 0.2s;
 }
 
 .cadastro-texto a:hover {
+    color: var(--pref-azul-escuro, #1d4ed8);
     text-decoration: underline;
 }
 
-/* RESPONSIVO */
+
+/* =========================================================
+   TEMA ESCURO
+========================================================= */
+
+html[data-tema="escuro"] body {
+    background: var(--pref-fundo);
+    color: var(--pref-texto);
+}
+
+
+/* CONTAINER */
+
+html[data-tema="escuro"] .login-container {
+    background: var(--pref-superficie);
+    border-color: var(--pref-borda);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+
+/* LOGO */
+
+html[data-tema="escuro"] .login-container .logo span,
+html[data-tema="escuro"] .login-container .logo h1 {
+    color: var(--pref-azul);
+}
+
+
+/* TÍTULOS E TEXTOS */
+
+html[data-tema="escuro"] .login-container h2 {
+    color: var(--pref-titulo);
+}
+
+html[data-tema="escuro"] .subtitulo,
+html[data-tema="escuro"] .cadastro-texto {
+    color: var(--pref-texto-secundario);
+}
+
+html[data-tema="escuro"] #redefinirForm label {
+    color: var(--pref-texto);
+}
+
+
+/* CAMPOS DE SENHA */
+
+html[data-tema="escuro"] #redefinirForm input {
+    background: var(--pref-fundo);
+    color: var(--pref-texto);
+    border-color: var(--pref-borda);
+    color-scheme: dark;
+}
+
+html[data-tema="escuro"] #redefinirForm input::placeholder {
+    color: var(--pref-texto-secundario);
+    opacity: 1;
+}
+
+html[data-tema="escuro"] #redefinirForm input:hover,
+html[data-tema="escuro"] #redefinirForm input:focus {
+    border-color: var(--pref-azul);
+}
+
+
+/* ÍCONES DE MOSTRAR SENHA */
+
+html[data-tema="escuro"] .login-container .olho {
+    background: transparent;
+    border: none;
+}
+
+html[data-tema="escuro"] .olho img {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+}
+
+html[data-tema="escuro"] .olho:hover img {
+    opacity: 1;
+}
+
+
+/* REQUISITOS DA SENHA */
+
+html[data-tema="escuro"] .requisito-senha {
+    background: var(--pref-azul-claro);
+    border-color: #3b5270;
+    color: var(--pref-texto);
+}
+
+
+/* BOTÃO SALVAR */
+
+html[data-tema="escuro"] .login-container .botao-login {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+html[data-tema="escuro"]
+.login-container .botao-login:hover:not(:disabled) {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+
+/* MENSAGENS */
+
+html[data-tema="escuro"] #mensagem {
+    color: var(--pref-texto-secundario);
+}
+
+html[data-tema="escuro"] #mensagem.sucesso:not(:empty) {
+    background: #14352a;
+    color: #86efac !important;
+    border-color: #166534;
+}
+
+html[data-tema="escuro"] #mensagem.erro:not(:empty) {
+    background: #451a24;
+    color: #fca5a5 !important;
+    border-color: #9f1239;
+}
+
+html[data-tema="escuro"] #mensagem.info:not(:empty),
+html[data-tema="escuro"] #mensagem.carregando:not(:empty) {
+    background: #1e3a5f;
+    color: #bfdbfe !important;
+    border-color: #3b82f6;
+}
+
+
+/* COMPATIBILIDADE COM CORES DO JAVASCRIPT */
+
+html[data-tema="escuro"] #mensagem[style*="color: red"],
+html[data-tema="escuro"] #mensagem[style*="color: rgb(255, 0, 0)"] {
+    color: #fca5a5 !important;
+}
+
+html[data-tema="escuro"] #mensagem[style*="color: green"],
+html[data-tema="escuro"] #mensagem[style*="color: rgb(0, 128, 0)"] {
+    color: #86efac !important;
+}
+
+
+/* VOLTAR AO LOGIN */
+
+html[data-tema="escuro"] .cadastro-texto a {
+    color: var(--pref-azul);
+}
+
+html[data-tema="escuro"] .cadastro-texto a:hover {
+    color: var(--pref-azul-escuro);
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE - ALTO CONTRASTE
+========================================================= */
+
+html[data-alto-contraste="true"] body {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+
+/* CONTAINER */
+
+html[data-alto-contraste="true"] .login-container {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: none !important;
+}
+
+
+/* LOGO */
+
+html[data-alto-contraste="true"] .login-container .logo h1,
+html[data-alto-contraste="true"] .login-container .logo span {
+    color: #ffff00 !important;
+}
+
+
+/* TÍTULOS E TEXTOS */
+
+html[data-alto-contraste="true"] .login-container h2,
+html[data-alto-contraste="true"] .login-container .subtitulo,
+html[data-alto-contraste="true"] .login-container .cadastro-texto,
+html[data-alto-contraste="true"] #redefinirForm label {
+    color: #ffffff !important;
+}
+
+
+/* CAMPOS DE SENHA */
+
+html[data-alto-contraste="true"] #redefinirForm input {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+}
+
+html[data-alto-contraste="true"]
+#redefinirForm input::placeholder {
+    color: #ffffff !important;
+    opacity: 1;
+}
+
+html[data-alto-contraste="true"] #redefinirForm input:focus {
+    border-color: #ffff00 !important;
+    outline: 2px solid #ffff00 !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
+
+
+/* MOSTRAR SENHA */
+
+html[data-alto-contraste="true"] .login-container .olho {
+    background: #000000 !important;
+    border: none !important;
+}
+
+html[data-alto-contraste="true"] .olho img {
+    filter: brightness(0) invert(1);
+    opacity: 1;
+}
+
+
+/* REQUISITOS DA SENHA */
+
+html[data-alto-contraste="true"] .requisito-senha {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffff00 !important;
+}
+
+
+/* BOTÃO SALVAR */
+
+html[data-alto-contraste="true"]
+.login-container .botao-login {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+    box-shadow: none !important;
+}
+
+html[data-alto-contraste="true"]
+.login-container .botao-login:hover:not(:disabled) {
+    background: #ffff00 !important;
+    color: #000000 !important;
+}
+
+html[data-alto-contraste="true"]
+.login-container .botao-login:disabled {
+    opacity: 0.7;
+    border-style: dashed !important;
+}
+
+
+/* MENSAGENS */
+
+html[data-alto-contraste="true"] #mensagem:not(:empty),
+html[data-alto-contraste="true"] #mensagem.sucesso:not(:empty),
+html[data-alto-contraste="true"] #mensagem.erro:not(:empty),
+html[data-alto-contraste="true"] #mensagem.info:not(:empty),
+html[data-alto-contraste="true"] #mensagem.carregando:not(:empty),
+html[data-alto-contraste="true"] #mensagem[style]:not(:empty) {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffff00 !important;
+}
+
+
+/* VOLTAR AO LOGIN */
+
+html[data-alto-contraste="true"] .cadastro-texto a {
+    color: #ffff00 !important;
+    text-decoration: underline;
+}
+
+
+/* FOCO PELO TECLADO */
+
+html[data-alto-contraste="true"] :focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 4px;
+}
+
+html[data-alto-contraste="true"] .olho:focus-visible {
+    outline-offset: -4px;
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE - REDUÇÃO DE ANIMAÇÕES
+========================================================= */
+
+html[data-reduzir-animacoes="true"] *,
+html[data-reduzir-animacoes="true"] *::before,
+html[data-reduzir-animacoes="true"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+html[data-reduzir-animacoes="true"] .botao-login:hover,
+html[data-reduzir-animacoes="true"] .botao-login:active {
+    transform: none !important;
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE - TEXTOS AMPLIADOS
+========================================================= */
+
+html[data-tamanho-texto="grande"] .login-container {
+    max-width: 450px;
+}
+
+html[data-tamanho-texto="extra-grande"] .login-container {
+    max-width: 480px;
+    padding: 30px;
+}
+
+html[data-tamanho-texto="grande"] .cadastro-texto,
+html[data-tamanho-texto="extra-grande"] .cadastro-texto {
+    overflow-wrap: anywhere;
+}
+
+html[data-tamanho-texto="extra-grande"] .botao-login {
+    white-space: normal;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE - CELULARES
+========================================================= */
 
 @media (max-width: 450px) {
-    .login-container {
-        width: calc(100% - 30px);
+
+    body {
+        padding: 20px 15px;
+    }
+
+    .login-container,
+    html[data-tamanho-texto="grande"] .login-container,
+    html[data-tamanho-texto="extra-grande"] .login-container {
+        width: 100%;
         padding: 28px 22px;
     }
+
+    .logo {
+        margin-bottom: 23px;
+    }
+
+    .logo h1 {
+        font-size: 22px;
+    }
+
+    .login-container h2 {
+        font-size: 23px;
+    }
+
+    .subtitulo {
+        margin-bottom: 23px;
+    }
+
+    #redefinirForm input {
+        font-size: 16px;
+    }
+
+    .botao-login {
+        min-height: 46px;
+    }
+
 }
+
+
+/* =========================================================
+   RESPONSIVIDADE - TELAS MENORES
+========================================================= */
+
+@media (max-width: 340px) {
+
+    body {
+        padding: 15px 10px;
+    }
+
+    .login-container,
+    html[data-tamanho-texto="grande"] .login-container,
+    html[data-tamanho-texto="extra-grande"] .login-container {
+        padding: 24px 16px;
+    }
+
+    .login-container h2 {
+        font-size: 21px;
+    }
+
+    .logo h1 {
+        font-size: 20px;
+    }
+
+    .cadastro-texto a {
+        margin-left: 0;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE - TELAS BAIXAS
+========================================================= */
+
+@media (max-height: 650px) {
+
+    body {
+        justify-content: flex-start;
+    }
+
+    .login-container {
+        margin: 15px auto;
+    }
+
+}
+
+
+/* =========================================================
+   PREFERÊNCIA DE MOVIMENTO DO SISTEMA
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    .botao-login:hover,
+    .botao-login:active {
+        transform: none !important;
+    }
+
+}
+
+
+/* =========================================================
+   FIM DA PÁGINA DE REDEFINIÇÃO DE SENHA
+========================================================= */

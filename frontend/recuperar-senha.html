@@ -6,20 +6,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta
+        name="description"
+        content="Recupere o acesso à sua conta TripInsight por meio do seu e-mail cadastrado."
+    >
+
     <title>Recuperar senha | TripInsight</title>
 
+
+    <!-- PREFERÊNCIAS GLOBAIS -->
+
+    <script src="../JS/preferencias.js"></script>
+
+
+    <!-- ESTILIZAÇÃO -->
+
     <link rel="stylesheet" href="../CSS/recuperar-senha.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
+
 </head>
 
 <body>
 
-    <div class="login-container">
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <main class="login-container">
+
 
         <!-- LOGO -->
 
         <div class="logo">
-            <span>✈</span>
+
+            <span aria-hidden="true">✈</span>
+
             <h1>TripInsight</h1>
+
         </div>
 
 
@@ -48,6 +69,7 @@
                 name="email"
                 placeholder="Digite seu e-mail cadastrado"
                 autocomplete="email"
+                aria-describedby="informacaoRecuperacao"
                 required
             >
 
@@ -57,7 +79,8 @@
             <button
                 type="submit"
                 class="botao-login"
-                id="botaoRecuperar">
+                id="botaoRecuperar"
+            >
 
                 Enviar link de recuperação
 
@@ -66,18 +89,22 @@
         </form>
 
 
-        <!-- MENSAGENS -->
+        <!-- MENSAGENS DO SISTEMA -->
 
         <p
             id="mensagem"
             role="status"
-            aria-live="polite">
-        </p>
+            aria-live="polite"
+            aria-atomic="true"
+        ></p>
 
 
-        <!-- INFORMAÇÕES -->
+        <!-- INFORMAÇÕES DE RECUPERAÇÃO -->
 
-        <div class="informacao-recuperacao">
+        <div
+            class="informacao-recuperacao"
+            id="informacaoRecuperacao"
+        >
 
             <p>
                 Por segurança, o link de recuperação
@@ -104,8 +131,10 @@
 
         </p>
 
-    </div>
+    </main>
 
+
+    <!-- FUNCIONALIDADES DA RECUPERAÇÃO DE SENHA -->
 
     <script src="../JS/recuperar-senha.js"></script>
 

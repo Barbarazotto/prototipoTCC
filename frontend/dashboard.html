@@ -1,16 +1,33 @@
 
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Gerencie suas viagens, acompanhe seus gastos e descubra novos destinos com o TripInsight.">
 
     <title>Dashboard | TripInsight</title>
 
+    <!-- PREFERÊNCIAS GLOBAIS -->
+
+    <script src="../JS/preferencias.js"></script>
+
+    <!-- ESTILIZAÇÃO -->
+
     <link rel="stylesheet" href="../CSS/dashboard.css">
     <link rel="stylesheet" href="../CSS/header.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
+
+    <!-- ÍCONES -->
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 </head>
 
@@ -23,90 +40,651 @@
 
     <!-- CONTEÚDO PRINCIPAL -->
 
-    <main>
+    <main class="pagina-dashboard">
 
-        <!-- BOAS-VINDAS -->
+
+        <!-- BANNER DE BOAS-VINDAS -->
 
         <section class="boas-vindas">
 
-            <div class="boas-texto">
+            <div class="hero-decoracao" aria-hidden="true">
 
-                <span class="tag">
-                    SEU PAINEL DE VIAGENS
-                </span>
+                <div class="circulo-decorativo circulo-um"></div>
 
-                <h2>
-                    Olá,
-                    <span id="nomeUsuario">Viajante</span>!
-                </h2>
+                <div class="circulo-decorativo circulo-dois"></div>
 
-                <p>
-                    Planeje sua próxima viagem, organize seus gastos
-                    e descubra experiências de outros viajantes.
-                </p>
+                <i class="fa-solid fa-earth-americas hero-globo"></i>
+
+                <i class="fa-solid fa-plane hero-aviao"></i>
+
+                <div class="rota-decorativa"></div>
 
             </div>
 
-            <button
-                class="btn-principal"
-                id="planejarViagem">
 
-                + Planejar uma viagem
+            <div class="boas-texto">
 
-            </button>
+                <div class="hero-etiqueta">
+
+                    <span class="ponto-online"></span>
+
+                    SUA CENTRAL DE VIAGENS
+
+                </div>
+
+                <h1>
+
+                    Olá,
+
+                    <span id="nomeUsuario">Viajante</span>!
+
+                </h1>
+
+                <h2>
+
+                    Sua próxima aventura começa aqui.
+
+                </h2>
+
+                <p>
+
+                    Organize suas viagens, acompanhe seu orçamento
+                    e descubra experiências que tornam cada destino
+                    ainda mais especial.
+
+                </p>
+
+
+                <div class="hero-acoes">
+
+                    <button
+                        type="button"
+                        class="btn-principal"
+                        id="planejarViagem">
+
+                        <i class="fa-solid fa-plus"
+                            aria-hidden="true"></i>
+
+                        Planejar uma viagem
+
+                    </button>
+
+
+                    <a href="destinos.html"
+                        class="btn-hero-secundario">
+
+                        <i class="fa-regular fa-compass"
+                            aria-hidden="true"></i>
+
+                        Explorar destinos
+
+                    </a>
+
+                </div>
+
+
+                <div class="hero-beneficios">
+
+                    <span>
+
+                        <i class="fa-solid fa-check"
+                            aria-hidden="true"></i>
+
+                        Viagens ilimitadas
+
+                    </span>
+
+                    <span>
+
+                        <i class="fa-solid fa-check"
+                            aria-hidden="true"></i>
+
+                        Controle financeiro
+
+                    </span>
+
+                    <span>
+
+                        <i class="fa-solid fa-check"
+                            aria-hidden="true"></i>
+
+                        Tudo em um só lugar
+
+                    </span>
+
+                </div>
+
+            </div>
 
         </section>
 
 
-        <!-- INDICADORES -->
+        <!-- MENSAGENS GERAIS -->
 
-        <section class="indicadores">
+        <div class="mensagem-dashboard"
+            id="mensagemDashboard"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            hidden>
 
-            <div class="indicador">
+        </div>
 
-                <div class="indicador-icone">✈</div>
+
+        <!-- VISÃO GERAL -->
+
+        <section class="secao-visao-geral"
+            aria-labelledby="tituloVisaoGeral">
+
+            <div class="secao-cabecalho">
 
                 <div>
-                    <span>Minhas viagens</span>
-                    <strong id="totalViagens">0</strong>
-                    <small>viagens planejadas</small>
+
+                    <span class="tag">SEU TRIPINSIGHT</span>
+
+                    <h2 id="tituloVisaoGeral">
+
+                        Visão geral
+
+                    </h2>
+
+                    <p>
+
+                        Acompanhe suas atividades e seus planejamentos.
+
+                    </p>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="btn-atualizar"
+                    id="atualizarDashboard"
+                    title="Atualizar informações">
+
+                    <i class="fa-solid fa-arrows-rotate"
+                        aria-hidden="true"></i>
+
+                    Atualizar
+
+                </button>
+
+            </div>
+
+
+            <!-- INDICADORES -->
+
+            <div class="indicadores">
+
+
+                <!-- VIAGENS -->
+
+                <article class="indicador indicador-viagens">
+
+                    <div class="indicador-topo">
+
+                        <div class="indicador-icone">
+
+                            <i class="fa-solid fa-plane-departure"
+                                aria-hidden="true"></i>
+
+                        </div>
+
+                        <span class="indicador-etiqueta">
+
+                            Planejamentos
+
+                        </span>
+
+                    </div>
+
+                    <div class="indicador-conteudo">
+
+                        <span>Minhas viagens</span>
+
+                        <strong id="totalViagens">--</strong>
+
+                        <small>Todos os seus planejamentos</small>
+
+                    </div>
+
+                    <a href="#minhasViagens"
+                        class="indicador-link">
+
+                        Ver minhas viagens
+
+                        <i class="fa-solid fa-arrow-right"
+                            aria-hidden="true"></i>
+
+                    </a>
+
+                </article>
+
+
+                <!-- ORÇAMENTO -->
+
+                <article class="indicador indicador-orcamento">
+
+                    <div class="indicador-topo">
+
+                        <div class="indicador-icone">
+
+                            <i class="fa-solid fa-wallet"
+                                aria-hidden="true"></i>
+
+                        </div>
+
+                        <span class="indicador-etiqueta">
+
+                            Financeiro
+
+                        </span>
+
+                    </div>
+
+                    <div class="indicador-conteudo">
+
+                        <span>Meu orçamento</span>
+
+                        <strong id="orcamentoTotal">--</strong>
+
+                        <small>Orçamento total planejado</small>
+
+                    </div>
+
+                    <a href="#controleFinanceiro"
+                        class="indicador-link">
+
+                        Acompanhar gastos
+
+                        <i class="fa-solid fa-arrow-right"
+                            aria-hidden="true"></i>
+
+                    </a>
+
+                </article>
+
+
+                <!-- FAVORITOS -->
+
+                <article class="indicador indicador-favoritos">
+
+                    <div class="indicador-topo">
+
+                        <div class="indicador-icone">
+
+                            <i class="fa-regular fa-heart"
+                                aria-hidden="true"></i>
+
+                        </div>
+
+                        <span class="indicador-etiqueta">
+
+                            Coleção pessoal
+
+                        </span>
+
+                    </div>
+
+                    <div class="indicador-conteudo">
+
+                        <span>Favoritos</span>
+
+                        <strong id="totalFavoritos">--</strong>
+
+                        <small>Destinos e experiências salvos</small>
+
+                    </div>
+
+                    <a href="perfil.html#favoritos"
+                        class="indicador-link">
+
+                        Ver favoritos
+
+                        <i class="fa-solid fa-arrow-right"
+                            aria-hidden="true"></i>
+
+                    </a>
+
+                </article>
+
+
+                <!-- EXPERIÊNCIAS -->
+
+                <article class="indicador indicador-experiencias">
+
+                    <div class="indicador-topo">
+
+                        <div class="indicador-icone">
+
+                            <i class="fa-regular fa-star"
+                                aria-hidden="true"></i>
+
+                        </div>
+
+                        <span class="indicador-etiqueta">
+
+                            Minhas histórias
+
+                        </span>
+
+                    </div>
+
+                    <div class="indicador-conteudo">
+
+                        <span>Experiências</span>
+
+                        <strong id="totalExperiencias">--</strong>
+
+                        <small>Experiências compartilhadas</small>
+
+                    </div>
+
+                    <a href="perfil.html#experiencias"
+                        class="indicador-link">
+
+                        Ver experiências
+
+                        <i class="fa-solid fa-arrow-right"
+                            aria-hidden="true"></i>
+
+                    </a>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- CONTROLE FINANCEIRO -->
+
+        <section class="secao secao-financeira"
+            id="controleFinanceiro"
+            aria-labelledby="tituloFinanceiro">
+
+            <div class="secao-cabecalho">
+
+                <div>
+
+                    <span class="tag">
+
+                        VIAJE COM TRANQUILIDADE
+
+                    </span>
+
+                    <h2 id="tituloFinanceiro">
+
+                        Minha visão financeira
+
+                    </h2>
+
+                    <p>
+
+                        Entenda quanto você planejou gastar,
+                        quanto já gastou e quanto ainda tem disponível.
+
+                    </p>
+
+                </div>
+
+                <div class="etiqueta-financeira">
+
+                    <i class="fa-solid fa-chart-line"
+                        aria-hidden="true"></i>
+
+                    Controle de orçamento
+
                 </div>
 
             </div>
 
-            <div class="indicador">
 
-                <div class="indicador-icone">R$</div>
+            <div class="financeiro-layout">
 
-                <div>
-                    <span>Meu orçamento</span>
-                    <strong id="orcamentoTotal">R$ 0,00</strong>
-                    <small>orçamento planejado</small>
-                </div>
 
-            </div>
+                <!-- RESUMO FINANCEIRO -->
 
-            <div class="indicador">
+                <article class="card-financeiro">
 
-                <div class="indicador-icone">♡</div>
+                    <div class="financeiro-cabecalho">
 
-                <div>
-                    <span>Favoritos</span>
-                    <strong id="totalFavoritos">0</strong>
-                    <small>experiências salvas</small>
-                </div>
+                        <div class="financeiro-icone">
 
-            </div>
+                            <i class="fa-solid fa-wallet"
+                                aria-hidden="true"></i>
 
-            <div class="indicador">
+                        </div>
 
-                <div class="indicador-icone">☆</div>
+                        <div>
 
-                <div>
-                    <span>Experiências</span>
-                    <strong id="totalExperiencias">0</strong>
-                    <small>experiências compartilhadas</small>
-                </div>
+                            <span class="tag">
+
+                                MEU ORÇAMENTO
+
+                            </span>
+
+                            <h3>Resumo dos planejamentos</h3>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="financeiro-valores">
+
+                        <div class="financeiro-valor">
+
+                            <span>
+
+                                <i class="fa-solid fa-coins"
+                                    aria-hidden="true"></i>
+
+                                Orçamento planejado
+
+                            </span>
+
+                            <strong id="financeiroOrcamento">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+
+                        <div class="financeiro-valor valor-gasto">
+
+                            <span>
+
+                                <i class="fa-solid fa-credit-card"
+                                    aria-hidden="true"></i>
+
+                                Total gasto
+
+                            </span>
+
+                            <strong id="financeiroGasto">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+
+                        <div class="financeiro-valor valor-saldo">
+
+                            <span>
+
+                                <i class="fa-solid fa-piggy-bank"
+                                    aria-hidden="true"></i>
+
+                                Saldo disponível
+
+                            </span>
+
+                            <strong id="financeiroSaldo">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="financeiro-progresso">
+
+                        <div class="financeiro-progresso-topo">
+
+                            <span>Orçamento utilizado</span>
+
+                            <strong id="financeiroPercentual">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+
+                        <div class="barra-financeira"
+                            id="barraFinanceira"
+                            role="progressbar"
+                            aria-label="Percentual do orçamento utilizado"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="0">
+
+                            <div class="barra-financeira-preenchimento"
+                                id="preenchimentoFinanceiro">
+
+                            </div>
+
+                        </div>
+
+                        <p id="mensagemFinanceira">
+
+                            Carregando informações financeiras...
+
+                        </p>
+
+                    </div>
+
+
+                    <div class="financeiro-rodape">
+
+                        <div>
+
+                            <i class="fa-solid fa-receipt"
+                                aria-hidden="true"></i>
+
+                            <strong id="totalDespesas">--</strong>
+
+                            <span>despesas registradas</span>
+
+                        </div>
+
+                        <div>
+
+                            <i class="fa-solid fa-circle-info"
+                                aria-hidden="true"></i>
+
+                            <strong id="viagensSemOrcamento">--</strong>
+
+                            <span>viagens sem orçamento</span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="aviso-sem-orcamento"
+                        id="avisoGastosSemOrcamento"
+                        hidden>
+
+                        <i class="fa-solid fa-circle-info"
+                            aria-hidden="true"></i>
+
+                        <p id="textoGastosSemOrcamento"></p>
+
+                    </div>
+
+                </article>
+
+
+                <!-- DISTRIBUIÇÃO DE GASTOS -->
+
+                <article class="card-categorias">
+
+                    <div class="categorias-cabecalho">
+
+                        <div class="categorias-icone">
+
+                            <i class="fa-solid fa-chart-pie"
+                                aria-hidden="true"></i>
+
+                        </div>
+
+                        <div>
+
+                            <span class="tag">
+
+                                PARA ONDE VAI SEU DINHEIRO?
+
+                            </span>
+
+                            <h3>Gastos por categoria</h3>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="grafico-categorias"
+                        id="graficoCategorias"
+                        role="img"
+                        aria-label="Distribuição das despesas por categoria">
+
+                        <div class="grafico-centro">
+
+                            <span>Total gasto</span>
+
+                            <strong id="graficoTotal">--</strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="legenda-categorias"
+                        id="legendaCategorias">
+
+                        <!-- Gerada pelo JavaScript -->
+
+                    </div>
+
+
+                    <div class="categorias-vazio"
+                        id="categoriasVazio"
+                        hidden>
+
+                        <i class="fa-solid fa-chart-simple"
+                            aria-hidden="true"></i>
+
+                        <p>
+
+                            Registre suas primeiras despesas para
+                            visualizar a distribuição dos seus gastos.
+
+                        </p>
+
+                    </div>
+
+                </article>
 
             </div>
 
@@ -115,48 +693,356 @@
 
         <!-- MINHAS VIAGENS -->
 
-        <section class="secao" id="minhasViagens">
+        <section class="secao secao-viagens"
+            id="minhasViagens"
+            aria-labelledby="tituloMinhasViagens">
 
             <div class="secao-cabecalho">
 
                 <div>
 
                     <span class="tag">
-                        PLANEJAMENTO
+
+                        SUAS PRÓXIMAS AVENTURAS
+
                     </span>
 
-                    <h2>
+                    <h2 id="tituloMinhasViagens">
+
                         Minhas viagens
+
                     </h2>
 
                     <p>
-                        Organize suas viagens e acompanhe seus planejamentos.
+
+                        Gerencie seus planejamentos, organize suas despesas
+                        e acompanhe cada etapa da sua viagem.
+
                     </p>
+
+                </div>
+
+
+                <button type="button"
+                    class="btn-principal"
+                    id="novaViagem">
+
+                    <i class="fa-solid fa-plus"
+                        aria-hidden="true"></i>
+
+                    Nova viagem
+
+                </button>
+
+            </div>
+
+
+            <!-- FILTROS POR STATUS -->
+
+            <div class="filtros-viagens"
+                id="filtrosViagens"
+                aria-label="Filtrar viagens por situação">
+
+                <button type="button"
+                    class="filtro-viagem ativo"
+                    data-filtro="todas"
+                    aria-pressed="true">
+
+                    Todas
+
+                    <span id="contadorTodas">0</span>
+
+                </button>
+
+
+                <button type="button"
+                    class="filtro-viagem"
+                    data-filtro="planejada"
+                    aria-pressed="false">
+
+                    <span class="ponto-status ponto-planejada"></span>
+
+                    Planejadas
+
+                    <span id="contadorPlanejadas">0</span>
+
+                </button>
+
+
+                <button type="button"
+                    class="filtro-viagem"
+                    data-filtro="em_andamento"
+                    aria-pressed="false">
+
+                    <span class="ponto-status ponto-andamento"></span>
+
+                    Em andamento
+
+                    <span id="contadorAndamento">0</span>
+
+                </button>
+
+
+                <button type="button"
+                    class="filtro-viagem"
+                    data-filtro="concluida"
+                    aria-pressed="false">
+
+                    <span class="ponto-status ponto-concluida"></span>
+
+                    Concluídas
+
+                    <span id="contadorConcluidas">0</span>
+
+                </button>
+
+
+                <button type="button"
+                    class="filtro-viagem"
+                    data-filtro="cancelada"
+                    aria-pressed="false">
+
+                    <span class="ponto-status ponto-cancelada"></span>
+
+                    Canceladas
+
+                    <span id="contadorCanceladas">0</span>
+
+                </button>
+
+            </div>
+
+
+            <!-- PESQUISA E ORDENAÇÃO -->
+
+            <div class="ferramentas-viagens">
+
+                <div class="pesquisa-viagens">
+
+                    <i class="fa-solid fa-magnifying-glass"
+                        aria-hidden="true"></i>
+
+                    <input
+                        type="search"
+                        id="pesquisaViagens"
+                        placeholder="Buscar por nome ou destino..."
+                        aria-label="Pesquisar minhas viagens">
+
+                </div>
+
+
+                <div class="ordenacao-viagens">
+
+                    <i class="fa-solid fa-arrow-down-wide-short"
+                        aria-hidden="true"></i>
+
+                    <select id="ordenarViagens"
+                        aria-label="Ordenar viagens">
+
+                        <option value="recentes">
+
+                            Mais recentes
+
+                        </option>
+
+                        <option value="proximas">
+
+                            Próximas viagens
+
+                        </option>
+
+                        <option value="nome">
+
+                            Nome: A a Z
+
+                        </option>
+
+                        <option value="maior_orcamento">
+
+                            Maior orçamento
+
+                        </option>
+
+                        <option value="menor_orcamento">
+
+                            Menor orçamento
+
+                        </option>
+
+                    </select>
 
                 </div>
 
             </div>
 
-            <div class="estado-vazio">
 
-                <div class="icone-vazio">
-                    ✈
+            <div class="resultado-viagens">
+
+                <p id="contadorResultadosViagens"
+                    aria-live="polite">
+
+                    Carregando viagens...
+
+                </p>
+
+                <button type="button"
+                    id="limparFiltrosViagens"
+                    class="btn-limpar-filtros"
+                    hidden>
+
+                    Limpar filtros
+
+                </button>
+
+            </div>
+
+
+            <!-- CARREGAMENTO -->
+
+            <div class="estado-carregando"
+                id="carregandoViagens"
+                role="status">
+
+                <i class="fa-solid fa-spinner fa-spin"
+                    aria-hidden="true"></i>
+
+                <h3>Carregando suas viagens</h3>
+
+                <p>
+
+                    Estamos reunindo seus planejamentos.
+
+                </p>
+
+            </div>
+
+
+            <!-- LISTA DE VIAGENS -->
+
+            <div class="viagens-grid"
+                id="listaViagensDashboard"
+                aria-busy="true"
+                hidden>
+
+                <!-- Cards gerados pelo JavaScript -->
+
+            </div>
+
+
+            <!-- ESTADO VAZIO -->
+
+            <div class="estado-vazio"
+                id="estadoVazioViagens"
+                hidden>
+
+                <div class="ilustracao-vazia">
+
+                    <div class="circulo-vazio"></div>
+
+                    <div class="icone-vazio">
+
+                        <i class="fa-solid fa-suitcase-rolling"
+                            aria-hidden="true"></i>
+
+                    </div>
+
+                    <i class="fa-solid fa-plane aviao-vazio"
+                        aria-hidden="true"></i>
+
                 </div>
 
+                <span class="tag">
+
+                    TODA VIAGEM TEM UM COMEÇO
+
+                </span>
+
                 <h3>
-                    Você ainda não possui viagens planejadas
+
+                    Sua próxima aventura espera por você!
+
                 </h3>
 
                 <p>
-                    Comece a planejar sua próxima viagem e organize
-                    tudo em um só lugar.
+
+                    Você ainda não possui planejamentos.
+                    Escolha um destino e comece a organizar
+                    sua próxima viagem.
+
                 </p>
 
-                <button
+                <button type="button"
                     class="btn-principal"
                     id="planejarViagemVazio">
 
-                    + Planejar uma viagem
+                    <i class="fa-solid fa-plus"
+                        aria-hidden="true"></i>
+
+                    Planejar minha primeira viagem
+
+                </button>
+
+            </div>
+
+
+            <!-- NENHUM RESULTADO -->
+
+            <div class="estado-sem-resultados"
+                id="nenhumaViagemEncontrada"
+                hidden>
+
+                <i class="fa-solid fa-magnifying-glass"
+                    aria-hidden="true"></i>
+
+                <h3>Nenhuma viagem encontrada</h3>
+
+                <p>
+
+                    Tente pesquisar outro nome ou alterar os filtros.
+
+                </p>
+
+                <button type="button"
+                    class="btn-secundario"
+                    id="limparPesquisaViagens">
+
+                    Limpar pesquisa e filtros
+
+                </button>
+
+            </div>
+
+
+            <!-- ERRO -->
+
+            <div class="estado-erro"
+                id="erroViagens"
+                role="alert"
+                hidden>
+
+                <i class="fa-solid fa-circle-exclamation"
+                    aria-hidden="true"></i>
+
+                <h3>
+
+                    Não foi possível carregar suas viagens
+
+                </h3>
+
+                <p id="textoErroViagens">
+
+                    Verifique sua conexão e tente novamente.
+
+                </p>
+
+                <button type="button"
+                    class="btn-secundario"
+                    id="tentarCarregarViagens">
+
+                    <i class="fa-solid fa-arrows-rotate"
+                        aria-hidden="true"></i>
+
+                    Tentar novamente
 
                 </button>
 
@@ -167,33 +1053,48 @@
 
         <!-- DESTINOS EM DESTAQUE -->
 
-        <section class="secao">
+        <section class="secao secao-destinos">
 
             <div class="secao-cabecalho">
 
                 <div>
 
                     <span class="tag">
-                        INSPIRAÇÃO
+
+                        INSPIRAÇÃO PARA VIAJAR
+
                     </span>
 
                     <h2>
-                        Destinos em destaque
+
+                        Seu próximo destino pode estar aqui
+
                     </h2>
 
                     <p>
-                        Descubra destinos e compare informações de viagem.
+
+                        Descubra lugares incríveis e compare informações
+                        antes de organizar sua próxima aventura.
+
                     </p>
 
                 </div>
 
-                <a href="destinos.html">
-                    Ver destinos →
+                <a href="destinos.html"
+                    class="link-secao">
+
+                    Ver todos os destinos
+
+                    <i class="fa-solid fa-arrow-right"
+                        aria-hidden="true"></i>
+
                 </a>
 
             </div>
 
+
             <div class="destinos-grid">
+
 
                 <!-- GRAMADO -->
 
@@ -201,29 +1102,53 @@
 
                     <div class="destino-imagem destino-gramado">
 
-                        <span>
+                        <img
+                            src="../image/destinos/gramado.jpg"
+                            alt="Paisagem de Gramado, no Rio Grande do Sul"
+                            loading="lazy">
+
+                        <div class="destino-overlay"></div>
+
+                        <span class="destino-categoria">
+
+                            <i class="fa-solid fa-mountain"
+                                aria-hidden="true"></i>
+
                             Serra
+
                         </span>
 
                     </div>
 
+
                     <div class="destino-conteudo">
 
                         <small>
+
+                            <i class="fa-solid fa-location-dot"
+                                aria-hidden="true"></i>
+
                             Rio Grande do Sul
+
                         </small>
 
-                        <h3>
-                            Gramado
-                        </h3>
+                        <h3>Gramado</h3>
 
                         <p>
-                            Descubra experiências e informações para
-                            planejar sua viagem.
+
+                            Paisagens encantadoras, arquitetura charmosa
+                            e experiências gastronômicas na Serra Gaúcha.
+
                         </p>
 
-                        <a href="destinos.html" class="destino-link">
-                            Ver destino
+                        <a href="destino-detalhe.html?destino=gramado"
+                            class="destino-link">
+
+                            Explorar destino
+
+                            <i class="fa-solid fa-arrow-right"
+                                aria-hidden="true"></i>
+
                         </a>
 
                     </div>
@@ -237,29 +1162,53 @@
 
                     <div class="destino-imagem destino-porto">
 
-                        <span>
+                        <img
+                            src="../image/destinos/porto-de-galinhas.jpg"
+                            alt="Piscinas naturais de Porto de Galinhas"
+                            loading="lazy">
+
+                        <div class="destino-overlay"></div>
+
+                        <span class="destino-categoria">
+
+                            <i class="fa-solid fa-umbrella-beach"
+                                aria-hidden="true"></i>
+
                             Praia
+
                         </span>
 
                     </div>
 
+
                     <div class="destino-conteudo">
 
                         <small>
+
+                            <i class="fa-solid fa-location-dot"
+                                aria-hidden="true"></i>
+
                             Pernambuco
+
                         </small>
 
-                        <h3>
-                            Porto de Galinhas
-                        </h3>
+                        <h3>Porto de Galinhas</h3>
 
                         <p>
-                            Explore experiências de outros viajantes
-                            antes de planejar sua viagem.
+
+                            Águas cristalinas, piscinas naturais
+                            e dias inesquecíveis no litoral nordestino.
+
                         </p>
 
-                        <a href="destinos.html" class="destino-link">
-                            Ver destino
+                        <a href="destino-detalhe.html?destino=porto-de-galinhas"
+                            class="destino-link">
+
+                            Explorar destino
+
+                            <i class="fa-solid fa-arrow-right"
+                                aria-hidden="true"></i>
+
                         </a>
 
                     </div>
@@ -273,29 +1222,53 @@
 
                     <div class="destino-imagem destino-salvador">
 
-                        <span>
-                            Cultural
+                        <img
+                            src="../image/destinos/salvador.jpg"
+                            alt="Paisagem histórica de Salvador, na Bahia"
+                            loading="lazy">
+
+                        <div class="destino-overlay"></div>
+
+                        <span class="destino-categoria">
+
+                            <i class="fa-solid fa-landmark"
+                                aria-hidden="true"></i>
+
+                            Cultura
+
                         </span>
 
                     </div>
 
+
                     <div class="destino-conteudo">
 
                         <small>
+
+                            <i class="fa-solid fa-location-dot"
+                                aria-hidden="true"></i>
+
                             Bahia
+
                         </small>
 
-                        <h3>
-                            Salvador
-                        </h3>
+                        <h3>Salvador</h3>
 
                         <p>
-                            Conheça experiências compartilhadas por
-                            outros viajantes.
+
+                            Uma mistura de história, cultura,
+                            gastronomia e belas praias.
+
                         </p>
 
-                        <a href="destinos.html" class="destino-link">
-                            Ver destino
+                        <a href="destino-detalhe.html?destino=salvador"
+                            class="destino-link">
+
+                            Explorar destino
+
+                            <i class="fa-solid fa-arrow-right"
+                                aria-hidden="true"></i>
+
                         </a>
 
                     </div>
@@ -307,51 +1280,1236 @@
         </section>
 
 
-        <!-- EXPERIÊNCIAS REAIS -->
+        <!-- EXPERIÊNCIAS E DICAS -->
 
-        <section class="experiencias-banner">
+        <section class="comunidade-dashboard">
 
-            <div class="experiencias-texto">
 
-                <span class="tag">
-                    EXPERIÊNCIAS REAIS
-                </span>
+            <!-- EXPERIÊNCIAS -->
 
-                <h2>
-                    Veja o que outros viajantes compartilharam
-                </h2>
+            <article class="experiencias-banner">
 
-                <p>
-                    Descubra experiências, gastos e dicas de pessoas
-                    que já conheceram diferentes destinos.
-                </p>
+                <div class="experiencias-texto">
 
-                <button
-                    class="btn-principal"
-                    onclick="window.location.href='experiencias.html'">
+                    <span class="tag">
 
-                    Explorar experiências
+                        HISTÓRIAS QUE INSPIRAM
 
-                </button>
+                    </span>
 
-            </div>
+                    <h2>
 
-            <div class="experiencias-icone">
+                        Viaje através de outras histórias.
 
-                <span>
-                    ☆
-                </span>
+                    </h2>
 
-            </div>
+                    <p>
+
+                        Descubra relatos, avaliações e gastos
+                        compartilhados por outros viajantes.
+
+                    </p>
+
+                    <a href="experiencias.html"
+                        class="btn-comunidade">
+
+                        Explorar experiências
+
+                        <i class="fa-solid fa-arrow-right"
+                            aria-hidden="true"></i>
+
+                    </a>
+
+                </div>
+
+                <div class="experiencias-icone"
+                    aria-hidden="true">
+
+                    <i class="fa-solid fa-comments"></i>
+
+                </div>
+
+            </article>
+
+
+            <!-- DICAS -->
+
+            <article class="dicas-banner">
+
+                <div class="dicas-banner-texto">
+
+                    <span class="tag">
+
+                        VIAJE MELHOR, GASTE MENOS
+
+                    </span>
+
+                    <h2>
+
+                        Pequenas dicas, grandes aventuras.
+
+                    </h2>
+
+                    <p>
+
+                        Aprenda a economizar, organizar sua bagagem
+                        e planejar viagens com mais tranquilidade.
+
+                    </p>
+
+                    <a href="dicas.html"
+                        class="btn-comunidade">
+
+                        Conhecer dicas
+
+                        <i class="fa-solid fa-arrow-right"
+                            aria-hidden="true"></i>
+
+                    </a>
+
+                </div>
+
+                <div class="dicas-banner-icone"
+                    aria-hidden="true">
+
+                    <i class="fa-regular fa-lightbulb"></i>
+
+                </div>
+
+            </article>
 
         </section>
 
     </main>
 
 
+    <!-- TEMPLATE DO CARD DE VIAGEM -->
+
+    <template id="templateViagem">
+
+        <article class="viagem-card">
+
+            <div class="viagem-imagem-container">
+
+                <img class="viagem-imagem"
+                    alt=""
+                    loading="lazy"
+                    hidden>
+
+                <div class="viagem-imagem-vazia">
+
+                    <i class="fa-solid fa-earth-americas"
+                        aria-hidden="true"></i>
+
+                </div>
+
+                <div class="viagem-imagem-overlay"></div>
+
+                <span class="viagem-status">
+
+                    Planejada
+
+                </span>
+
+                <span class="viagem-contagem-regressiva"
+                    hidden>
+
+                </span>
+
+            </div>
+
+
+            <div class="viagem-conteudo">
+
+                <span class="viagem-destino"></span>
+
+                <h3 class="viagem-nome"></h3>
+
+                <div class="viagem-informacoes">
+
+                    <div class="viagem-informacao">
+
+                        <i class="fa-solid fa-location-dot"
+                            aria-hidden="true"></i>
+
+                        <span class="viagem-origem"></span>
+
+                    </div>
+
+                    <div class="viagem-informacao">
+
+                        <i class="fa-regular fa-calendar"
+                            aria-hidden="true"></i>
+
+                        <span class="viagem-datas"></span>
+
+                    </div>
+
+                    <div class="viagem-informacao">
+
+                        <i class="fa-solid fa-users"
+                            aria-hidden="true"></i>
+
+                        <span class="viagem-viajantes"></span>
+
+                    </div>
+
+                    <div class="viagem-informacao">
+
+                        <i class="fa-regular fa-clock"
+                            aria-hidden="true"></i>
+
+                        <span class="viagem-duracao"></span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="viagem-etiquetas">
+
+                    <span class="viagem-perfil"></span>
+
+                    <span class="viagem-estilo"></span>
+
+                </div>
+
+
+                <!-- ORÇAMENTO DA VIAGEM -->
+
+                <div class="viagem-financeiro">
+
+                    <div class="viagem-valores">
+
+                        <div>
+
+                            <span>Orçamento</span>
+
+                            <strong class="viagem-orcamento">
+
+                                Não definido
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Total gasto</span>
+
+                            <strong class="viagem-gasto">
+
+                                R$ 0,00
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="viagem-barra"
+                        role="progressbar"
+                        aria-label="Orçamento utilizado nesta viagem"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0">
+
+                        <div class="viagem-barra-preenchimento">
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="viagem-saldo-linha">
+
+                        <span>Saldo disponível</span>
+
+                        <strong class="viagem-saldo">
+
+                            --
+
+                        </strong>
+
+                    </div>
+
+
+                    <p class="viagem-aviso-financeiro"
+                        hidden>
+
+                    </p>
+
+                </div>
+
+
+                <!-- AÇÕES DA VIAGEM -->
+
+                <div class="viagem-acoes">
+
+                    <button type="button"
+                        class="btn-gerenciar-viagem">
+
+                        <i class="fa-solid fa-suitcase"
+                            aria-hidden="true"></i>
+
+                        Gerenciar viagem
+
+                        <i class="fa-solid fa-arrow-right"
+                            aria-hidden="true"></i>
+
+                    </button>
+
+
+                    <div class="viagem-acoes-secundarias">
+
+                        <button type="button"
+                            class="btn-editar-viagem">
+
+                            <i class="fa-regular fa-pen-to-square"
+                                aria-hidden="true"></i>
+
+                            Editar
+
+                        </button>
+
+                        <a class="btn-ver-destino"
+                            href="destinos.html">
+
+                            <i class="fa-regular fa-compass"
+                                aria-hidden="true"></i>
+
+                            Destino
+
+                        </a>
+
+                        <button type="button"
+                            class="btn-excluir-viagem">
+
+                            <i class="fa-regular fa-trash-can"
+                                aria-hidden="true"></i>
+
+                            Excluir
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </template>
+
+
+    <!-- MODAL DE GERENCIAMENTO DA VIAGEM -->
+
+    <dialog class="modal-dashboard modal-gerenciar"
+        id="modalGerenciarViagem"
+        aria-labelledby="tituloModalGerenciar">
+
+        <div class="modal-cabecalho">
+
+            <div>
+
+                <span class="tag">
+
+                    SUA CENTRAL DE PLANEJAMENTO
+
+                </span>
+
+                <h2 id="tituloModalGerenciar">
+
+                    Gerenciar viagem
+
+                </h2>
+
+                <p id="modalDestinoViagem"></p>
+
+            </div>
+
+            <button type="button"
+                class="btn-fechar-modal"
+                id="fecharModalGerenciar"
+                aria-label="Fechar gerenciamento">
+
+                <i class="fa-solid fa-xmark"
+                    aria-hidden="true"></i>
+
+            </button>
+
+        </div>
+
+
+        <div class="modal-corpo">
+
+            <div class="modal-carregando"
+                id="carregandoGerenciamento"
+                role="status"
+                hidden>
+
+                <i class="fa-solid fa-spinner fa-spin"
+                    aria-hidden="true"></i>
+
+                Carregando informações da viagem...
+
+            </div>
+
+
+            <div id="conteudoGerenciamento"
+                hidden>
+
+
+                <!-- RESUMO DA VIAGEM -->
+
+                <section class="gerenciamento-resumo">
+
+                    <div class="gerenciamento-imagem-container">
+
+                        <img id="gerenciamentoImagem"
+                            alt=""
+                            hidden>
+
+                        <div id="gerenciamentoImagemVazia">
+
+                            <i class="fa-solid fa-earth-americas"
+                                aria-hidden="true"></i>
+
+                        </div>
+
+                    </div>
+
+                    <div class="gerenciamento-dados">
+
+                        <span id="gerenciamentoStatus"
+                            class="viagem-status">
+
+                        </span>
+
+                        <h3 id="gerenciamentoNome"></h3>
+
+                        <p id="gerenciamentoOrigem"></p>
+
+                        <p id="gerenciamentoDatas"></p>
+
+                        <p id="gerenciamentoViajantes"></p>
+
+                        <p id="gerenciamentoDuracao"></p>
+
+                        <a id="editarPlanejamentoModal"
+                            href="planejamento.html"
+                            class="btn-secundario">
+
+                            <i class="fa-regular fa-pen-to-square"
+                                aria-hidden="true"></i>
+
+                            Editar planejamento
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+
+                <!-- OBSERVAÇÕES -->
+
+                <section class="gerenciamento-observacoes">
+
+                    <h3>
+
+                        <i class="fa-regular fa-note-sticky"
+                            aria-hidden="true"></i>
+
+                        Minhas anotações
+
+                    </h3>
+
+                    <p id="gerenciamentoObservacoes">
+
+                        Nenhuma anotação adicionada.
+
+                    </p>
+
+                </section>
+
+
+                <!-- RESUMO FINANCEIRO INDIVIDUAL -->
+
+                <section class="gerenciamento-financeiro">
+
+                    <div class="gerenciamento-secao-titulo">
+
+                        <span class="tag">
+
+                            CONTROLE FINANCEIRO
+
+                        </span>
+
+                        <h3>Orçamento desta viagem</h3>
+
+                    </div>
+
+
+                    <div class="gerenciamento-valores">
+
+                        <div class="gerenciamento-valor">
+
+                            <span>Orçamento planejado</span>
+
+                            <strong id="gerenciamentoOrcamento">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+                        <div class="gerenciamento-valor">
+
+                            <span>Total gasto</span>
+
+                            <strong id="gerenciamentoGasto">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+                        <div class="gerenciamento-valor">
+
+                            <span>Saldo disponível</span>
+
+                            <strong id="gerenciamentoSaldo">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="gerenciamento-progresso">
+
+                        <div class="financeiro-progresso-topo">
+
+                            <span>Orçamento utilizado</span>
+
+                            <strong id="gerenciamentoPercentual">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+                        <div class="barra-financeira"
+                            id="barraGerenciamento"
+                            role="progressbar"
+                            aria-label="Orçamento utilizado"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="0">
+
+                            <div class="barra-financeira-preenchimento"
+                                id="preenchimentoGerenciamento">
+
+                            </div>
+
+                        </div>
+
+                        <p id="gerenciamentoAvisoFinanceiro"></p>
+
+                    </div>
+
+
+                    <div class="gerenciamento-medias">
+
+                        <div>
+
+                            <span>Orçamento por pessoa</span>
+
+                            <strong id="gerenciamentoOrcamentoPessoa">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Orçamento por dia</span>
+
+                            <strong id="gerenciamentoOrcamentoDia">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Gasto por pessoa</span>
+
+                            <strong id="gerenciamentoGastoPessoa">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Gasto por dia</span>
+
+                            <strong id="gerenciamentoGastoDia">
+
+                                --
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- DESPESAS POR CATEGORIA -->
+
+                <section class="gerenciamento-categorias">
+
+                    <h3>Distribuição dos gastos</h3>
+
+                    <div id="categoriasGerenciamento"
+                        class="categorias-gerenciamento">
+
+                        <!-- Gerado pelo JavaScript -->
+
+                    </div>
+
+                </section>
+
+
+                <!-- DESPESAS -->
+
+                <section class="gerenciamento-despesas">
+
+                    <div class="despesas-cabecalho">
+
+                        <div>
+
+                            <span class="tag">
+
+                                CADA GASTO IMPORTA
+
+                            </span>
+
+                            <h3>Minhas despesas</h3>
+
+                            <p id="contadorDespesasViagem">
+
+                                0 despesas registradas
+
+                            </p>
+
+                        </div>
+
+
+                        <button type="button"
+                            class="btn-principal"
+                            id="abrirFormularioDespesa">
+
+                            <i class="fa-solid fa-plus"
+                                aria-hidden="true"></i>
+
+                            Registrar despesa
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- FORMULÁRIO DE DESPESA -->
+
+                    <div class="area-formulario-despesa"
+                        id="areaFormularioDespesa"
+                        hidden>
+
+                        <div class="formulario-despesa-cabecalho">
+
+                            <h3 id="tituloFormularioDespesa">
+
+                                Nova despesa
+
+                            </h3>
+
+                            <button type="button"
+                                id="fecharFormularioDespesa"
+                                class="btn-fechar-modal"
+                                aria-label="Fechar formulário de despesa">
+
+                                <i class="fa-solid fa-xmark"
+                                    aria-hidden="true"></i>
+
+                            </button>
+
+                        </div>
+
+
+                        <form id="formDespesa">
+
+                            <div class="campo">
+
+                                <label for="descricaoDespesa">
+
+                                    Descrição da despesa *
+
+                                </label>
+
+                                <input type="text"
+                                    id="descricaoDespesa"
+                                    name="descricao"
+                                    maxlength="150"
+                                    placeholder="Ex.: Passagens aéreas"
+                                    required>
+
+                            </div>
+
+
+                            <div class="grade-campos">
+
+                                <div class="campo">
+
+                                    <label for="categoriaDespesa">
+
+                                        Categoria *
+
+                                    </label>
+
+                                    <select id="categoriaDespesa"
+                                        name="categoria"
+                                        required>
+
+                                        <option value="">
+
+                                            Selecione
+
+                                        </option>
+
+                                        <option value="hospedagem">
+
+                                            Hospedagem
+
+                                        </option>
+
+                                        <option value="alimentacao">
+
+                                            Alimentação
+
+                                        </option>
+
+                                        <option value="transporte">
+
+                                            Transporte
+
+                                        </option>
+
+                                        <option value="passeios">
+
+                                            Passeios e atrações
+
+                                        </option>
+
+                                        <option value="compras">
+
+                                            Compras
+
+                                        </option>
+
+                                        <option value="documentacao">
+
+                                            Documentação
+
+                                        </option>
+
+                                        <option value="saude">
+
+                                            Saúde
+
+                                        </option>
+
+                                        <option value="outros">
+
+                                            Outros
+
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <div class="campo">
+
+                                    <label for="valorDespesa">
+
+                                        Valor *
+
+                                    </label>
+
+                                    <div class="campo-moeda">
+
+                                        <span>R$</span>
+
+                                        <input type="number"
+                                            id="valorDespesa"
+                                            name="valor"
+                                            min="0.01"
+                                            max="9999999999.99"
+                                            step="0.01"
+                                            placeholder="0,00"
+                                            required>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="grade-campos">
+
+                                <div class="campo">
+
+                                    <label for="dataDespesa">
+
+                                        Data da despesa *
+
+                                    </label>
+
+                                    <input type="date"
+                                        id="dataDespesa"
+                                        name="data_despesa"
+                                        required>
+
+                                </div>
+
+
+                                <div class="campo">
+
+                                    <label for="pagamentoDespesa">
+
+                                        Forma de pagamento
+
+                                    </label>
+
+                                    <select id="pagamentoDespesa"
+                                        name="forma_pagamento">
+
+                                        <option value="">
+
+                                            Não informado
+
+                                        </option>
+
+                                        <option value="Pix">Pix</option>
+
+                                        <option value="Dinheiro">
+
+                                            Dinheiro
+
+                                        </option>
+
+                                        <option value="Cartão de crédito">
+
+                                            Cartão de crédito
+
+                                        </option>
+
+                                        <option value="Cartão de débito">
+
+                                            Cartão de débito
+
+                                        </option>
+
+                                        <option value="Transferência">
+
+                                            Transferência
+
+                                        </option>
+
+                                        <option value="Outro">
+
+                                            Outro
+
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="campo">
+
+                                <label for="observacoesDespesa">
+
+                                    Observações
+
+                                </label>
+
+                                <textarea
+                                    id="observacoesDespesa"
+                                    name="observacoes"
+                                    maxlength="1000"
+                                    rows="3"
+                                    placeholder="Algum detalhe sobre esta despesa?"></textarea>
+
+                            </div>
+
+
+                            <div class="mensagem-despesa"
+                                id="mensagemDespesa"
+                                role="status"
+                                aria-live="polite"
+                                hidden>
+
+                            </div>
+
+
+                            <div class="acoes-formulario-despesa">
+
+                                <button type="button"
+                                    class="btn-secundario"
+                                    id="cancelarDespesa">
+
+                                    Cancelar
+
+                                </button>
+
+                                <button type="submit"
+                                    class="btn-principal"
+                                    id="salvarDespesa">
+
+                                    <i class="fa-solid fa-check"
+                                        aria-hidden="true"></i>
+
+                                    <span id="textoSalvarDespesa">
+
+                                        Registrar despesa
+
+                                    </span>
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- FILTRO DE DESPESAS -->
+
+                    <div class="filtros-despesas">
+
+                        <div class="pesquisa-despesas">
+
+                            <i class="fa-solid fa-magnifying-glass"
+                                aria-hidden="true"></i>
+
+                            <input type="search"
+                                id="pesquisaDespesas"
+                                placeholder="Buscar despesa..."
+                                aria-label="Pesquisar despesas">
+
+                        </div>
+
+                        <select id="filtroCategoriaDespesa"
+                            aria-label="Filtrar despesas por categoria">
+
+                            <option value="todas">
+
+                                Todas as categorias
+
+                            </option>
+
+                            <option value="hospedagem">Hospedagem</option>
+
+                            <option value="alimentacao">Alimentação</option>
+
+                            <option value="transporte">Transporte</option>
+
+                            <option value="passeios">Passeios</option>
+
+                            <option value="compras">Compras</option>
+
+                            <option value="documentacao">Documentação</option>
+
+                            <option value="saude">Saúde</option>
+
+                            <option value="outros">Outros</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- LISTA DE DESPESAS -->
+
+                    <div class="lista-despesas"
+                        id="listaDespesas">
+
+                        <!-- Gerada pelo JavaScript -->
+
+                    </div>
+
+
+                    <div class="despesas-vazio"
+                        id="estadoVazioDespesas"
+                        hidden>
+
+                        <i class="fa-solid fa-receipt"
+                            aria-hidden="true"></i>
+
+                        <h3>Nenhuma despesa registrada</h3>
+
+                        <p>
+
+                            Registre os gastos que você já teve
+                            com esta viagem.
+
+                        </p>
+
+                    </div>
+
+
+                    <div class="despesas-sem-resultados"
+                        id="nenhumaDespesaEncontrada"
+                        hidden>
+
+                        <p>
+
+                            Nenhuma despesa corresponde aos filtros.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <div class="mensagem-gerenciamento"
+                id="mensagemGerenciamento"
+                role="status"
+                aria-live="polite"
+                hidden>
+
+            </div>
+
+        </div>
+
+
+        <div class="modal-rodape">
+
+            <button type="button"
+                class="btn-secundario"
+                id="fecharGerenciamentoRodape">
+
+                Voltar ao Dashboard
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- TEMPLATE DE DESPESA -->
+
+    <template id="templateDespesa">
+
+        <article class="despesa-card">
+
+            <div class="despesa-icone">
+
+                <i class="fa-solid fa-receipt"
+                    aria-hidden="true"></i>
+
+            </div>
+
+            <div class="despesa-informacoes">
+
+                <h4 class="despesa-descricao"></h4>
+
+                <div class="despesa-metadados">
+
+                    <span class="despesa-categoria"></span>
+
+                    <span class="despesa-data"></span>
+
+                    <span class="despesa-pagamento"></span>
+
+                </div>
+
+                <p class="despesa-observacoes"
+                    hidden>
+
+                </p>
+
+            </div>
+
+            <div class="despesa-valor-acoes">
+
+                <strong class="despesa-valor"></strong>
+
+                <div class="despesa-acoes">
+
+                    <button type="button"
+                        class="btn-editar-despesa"
+                        aria-label="Editar despesa"
+                        title="Editar despesa">
+
+                        <i class="fa-regular fa-pen-to-square"
+                            aria-hidden="true"></i>
+
+                    </button>
+
+                    <button type="button"
+                        class="btn-excluir-despesa"
+                        aria-label="Excluir despesa"
+                        title="Excluir despesa">
+
+                        <i class="fa-regular fa-trash-can"
+                            aria-hidden="true"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </template>
+
+
+    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO -->
+
+    <dialog class="modal-dashboard modal-exclusao"
+        id="modalConfirmarExclusao"
+        aria-labelledby="tituloConfirmarExclusao"
+        aria-describedby="textoConfirmarExclusao">
+
+        <div class="exclusao-conteudo">
+
+            <div class="exclusao-icone">
+
+                <i class="fa-regular fa-trash-can"
+                    aria-hidden="true"></i>
+
+            </div>
+
+            <h2 id="tituloConfirmarExclusao">
+
+                Excluir planejamento?
+
+            </h2>
+
+            <p id="textoConfirmarExclusao">
+
+                Esta ação não poderá ser desfeita.
+
+            </p>
+
+            <div class="mensagem-exclusao"
+                id="mensagemExclusao"
+                role="alert"
+                hidden>
+
+            </div>
+
+            <div class="exclusao-acoes">
+
+                <button type="button"
+                    class="btn-secundario"
+                    id="cancelarExclusao">
+
+                    Cancelar
+
+                </button>
+
+                <button type="button"
+                    class="btn-perigo"
+                    id="confirmarExclusao">
+
+                    <i class="fa-regular fa-trash-can"
+                        aria-hidden="true"></i>
+
+                    Confirmar exclusão
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- NOTIFICAÇÕES -->
+
+    <div class="notificacoes-dashboard"
+        id="notificacoesDashboard"
+        aria-live="polite"
+        aria-atomic="false">
+
+    </div>
+
+
+    <!-- RODAPÉ -->
+
+    <footer class="footer">
+
+        <div class="footer-conteudo">
+
+            <a href="dashboard.html"
+                class="footer-logo">
+
+                <i class="fa-solid fa-plane"
+                    aria-hidden="true"></i>
+
+                TripInsight
+
+            </a>
+
+            <p>
+
+                © 2026 TripInsight. Planeje melhor, viaje mais.
+
+            </p>
+
+        </div>
+
+    </footer>
+
+
     <!-- JAVASCRIPT -->
 
     <script src="../JS/header.js"></script>
+
     <script src="../JS/dashboard.js"></script>
 
 </body>

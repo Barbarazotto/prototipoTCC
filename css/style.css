@@ -1,4 +1,9 @@
 
+/* =========================================================
+   TRIPINSIGHT - PÁGINA INICIAL
+========================================================= */
+
+
 /* CONFIGURAÇÕES GERAIS */
 
 * {
@@ -13,118 +18,33 @@ html {
 }
 
 body {
-    background: #ffffff;
-    color: #253047;
+    background: var(--pref-superficie, #ffffff);
+    color: var(--pref-texto, #253047);
+    min-height: 100vh;
 }
 
 a {
     text-decoration: none;
 }
 
-
-/* CABEÇALHO */
-
-.header {
-    width: 100%;
-    min-height: 82px;
-    padding: 0 8%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #ffffff;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-    position: relative;
-    z-index: 10;
+[hidden] {
+    display: none !important;
 }
 
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 9px;
+:focus-visible {
+    outline: 3px solid var(--pref-azul, #2563eb);
+    outline-offset: 4px;
 }
 
-.logo-icon {
-    color: #2563eb;
-    font-size: 25px;
-}
-
-.logo h1 {
-    color: #2563eb;
-    font-size: 23px;
-    font-weight: 700;
-}
-
-.nav {
-    display: flex;
-    align-items: center;
-    gap: 35px;
-}
-
-.nav a {
-    color: #536078;
-    font-size: 14px;
-    font-weight: 600;
-    transition: 0.3s;
-}
-
-.nav a:hover,
-.nav a.ativo {
-    color: #2563eb;
-}
-
-.botao-entrar {
-    padding: 11px 25px;
-    border: 1px solid #2563eb;
-    border-radius: 7px;
-    color: #2563eb;
-    font-size: 13px;
-    font-weight: 600;
-    transition: 0.3s;
-}
-
-.botao-entrar:hover {
-    background: #2563eb;
-    color: #ffffff;
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 
-/* ÁREA DO USUÁRIO */
-
-.area-usuario {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.botao-perfil {
-    width: 43px;
-    height: 43px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border: 2px solid #dbeafe;
-    border-radius: 50%;
-    background: #2563eb;
-    color: #ffffff;
-    font-size: 17px;
-    font-weight: 700;
-    transition: 0.3s;
-}
-
-.botao-perfil:hover {
-    border-color: #2563eb;
-    transform: scale(1.05);
-}
-
-.botao-perfil img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-
-/* BANNER PRINCIPAL */
+/* =========================================================
+   BANNER PRINCIPAL
+========================================================= */
 
 .hero {
     min-height: 490px;
@@ -139,25 +59,27 @@ a {
         ),
         url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=90");
 
+    background-color: #0d254c;
     background-size: cover;
     background-position: center;
 }
 
 .hero-conteudo {
     max-width: 650px;
+    min-width: 0;
 }
 
 .hero-etiqueta,
 .subtitulo {
     display: block;
-    color: #2563eb;
+    color: var(--pref-azul, #2563eb);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.5px;
     margin-bottom: 13px;
 }
 
-.hero-etiqueta {
+.hero .hero-etiqueta {
     color: #dbeafe;
 }
 
@@ -181,34 +103,47 @@ a {
     margin-bottom: 30px;
 }
 
+
+/* =========================================================
+   BOTÃO PRINCIPAL
+========================================================= */
+
 .botao-principal {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 15px;
+    min-height: 44px;
     padding: 14px 23px;
     background: #2563eb;
     color: #ffffff;
+    border: 1px solid #2563eb;
     border-radius: 7px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     transition: 0.3s;
 }
 
 .botao-principal:hover {
     background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
     transform: translateY(-2px);
 }
 
 .botao-principal span {
+    color: inherit;
     font-size: 19px;
 }
 
 
-/* PESQUISA */
+/* =========================================================
+   PESQUISA
+========================================================= */
 
 .pesquisa {
     padding: 55px 8%;
-    background: #f5f8fd;
+    background: var(--pref-superficie-secundaria, #f5f8fd);
 }
 
 .pesquisa-conteudo {
@@ -223,13 +158,13 @@ a {
 
 .pesquisa-texto h2 {
     font-size: 27px;
-    color: #253047;
+    color: var(--pref-titulo, #253047);
     margin-bottom: 10px;
 }
 
 .pesquisa-texto p {
-    color: #778196;
-    font-size: 13px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -241,62 +176,79 @@ a {
     display: flex;
     align-items: center;
     gap: 12px;
-    background: #ffffff;
-    border: 1px solid #e0e7f0;
+    background: var(--pref-superficie, #ffffff);
+    border: 1px solid var(--pref-borda, #e0e7f0);
     border-radius: 9px;
     box-shadow: 0 5px 20px rgba(25, 55, 100, 0.06);
+    transition: border-color 0.3s;
+}
+
+.pesquisa-form:focus-within {
+    border-color: var(--pref-azul, #2563eb);
+    outline: 2px solid var(--pref-azul, #2563eb);
+    outline-offset: 2px;
 }
 
 .icone-pesquisa {
-    color: #8a96aa;
+    color: var(--pref-texto-secundario, #64748b);
     font-size: 27px;
+    flex-shrink: 0;
 }
 
 .pesquisa-form input {
     flex: 1;
     min-width: 0;
-    height: 42px;
+    width: 100%;
+    height: 44px;
     border: none;
     outline: none;
-    color: #253047;
-    font-size: 13px;
+    background: transparent;
+    color: var(--pref-texto, #253047);
+    font-size: 14px;
 }
 
 .pesquisa-form input::placeholder {
-    color: #a1aaba;
+    color: var(--pref-texto-secundario, #64748b);
+    opacity: 1;
 }
 
 .pesquisa-form button {
-    height: 44px;
+    min-height: 44px;
     padding: 0 25px;
-    border: none;
+    border: 1px solid #2563eb;
     border-radius: 6px;
     background: #2563eb;
     color: #ffffff;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: 0.3s;
+    flex-shrink: 0;
 }
 
-.pesquisa-form button:hover {
+.pesquisa-form button:hover:not(:disabled) {
     background: #1d4ed8;
+    border-color: #1d4ed8;
 }
 
 .mensagem-pesquisa {
     min-height: 18px;
     margin-top: 12px;
     text-align: center;
-    color: #2563eb;
-    font-size: 12px;
+    color: var(--pref-azul, #2563eb);
+    font-size: 13px;
+    line-height: 1.6;
 }
 
 
-/* EXPERIÊNCIAS EM DESTAQUE */
+/* =========================================================
+   DESTINOS EM DESTAQUE
+========================================================= */
 
 .experiencias,
 .dicas {
     padding: 75px 8%;
+    background: var(--pref-superficie, #ffffff);
 }
 
 .secao-cabecalho {
@@ -308,14 +260,14 @@ a {
 }
 
 .secao-cabecalho h2 {
-    color: #253047;
+    color: var(--pref-titulo, #253047);
     font-size: 28px;
     margin-bottom: 10px;
 }
 
 .secao-cabecalho p {
-    color: #778196;
-    font-size: 13px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -323,19 +275,26 @@ a {
     display: flex;
     align-items: center;
     gap: 9px;
-    color: #2563eb;
+    color: var(--pref-azul, #2563eb);
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
 }
 
 .link-ver-mais:hover {
-    color: #1d4ed8;
+    color: var(--pref-azul-escuro, #1d4ed8);
+    text-decoration: underline;
 }
 
 .link-ver-mais span {
     font-size: 18px;
+    color: inherit;
 }
+
+
+/* =========================================================
+   CARTÕES DE DESTINOS
+========================================================= */
 
 .cards {
     display: grid;
@@ -344,9 +303,12 @@ a {
 }
 
 .card {
+    min-width: 0;
     overflow: hidden;
-    background: #ffffff;
-    border: 1px solid #e9edf4;
+    display: flex;
+    flex-direction: column;
+    background: var(--pref-superficie, #ffffff);
+    border: 1px solid var(--pref-borda, #e9edf4);
     border-radius: 10px;
     box-shadow: 0 4px 18px rgba(25, 55, 100, 0.05);
     transition: 0.3s;
@@ -354,6 +316,7 @@ a {
 
 .card:hover {
     transform: translateY(-5px);
+    border-color: var(--pref-azul, #2563eb);
     box-shadow: 0 10px 25px rgba(25, 55, 100, 0.10);
 }
 
@@ -362,61 +325,73 @@ a {
     width: 100%;
     height: 205px;
     object-fit: cover;
+    background: var(--pref-superficie-secundaria, #f5f8fd);
 }
 
 .card-conteudo {
     padding: 22px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 .card-local {
-    color: #2563eb;
-    font-size: 10px;
+    color: var(--pref-azul, #2563eb);
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
 }
 
 .card h3 {
-    color: #253047;
+    color: var(--pref-titulo, #253047);
     font-size: 20px;
     margin: 10px 0;
 }
 
 .card p {
     min-height: 60px;
-    color: #778196;
-    font-size: 12px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 13px;
     line-height: 1.7;
     margin-bottom: 18px;
 }
 
 .card-link {
-    color: #2563eb;
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 44px;
+    margin-top: auto;
+    color: var(--pref-azul, #2563eb);
+    font-size: 13px;
     font-weight: 700;
 }
 
 .card-link:hover {
+    color: var(--pref-azul-escuro, #1d4ed8);
     text-decoration: underline;
 }
 
 .sem-resultados {
     display: none;
     margin-top: 25px;
-    color: #778196;
+    color: var(--pref-texto-secundario, #64748b);
     text-align: center;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 
-/* SOBRE O TRIPINSIGHT */
+/* =========================================================
+   SOBRE O TRIPINSIGHT
+========================================================= */
 
 .sobre {
     padding: 75px 10%;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
     gap: 65px;
-    background: #f5f8fd;
+    background: var(--pref-superficie-secundaria, #f5f8fd);
 }
 
 .sobre-imagem img {
@@ -427,16 +402,20 @@ a {
     border-radius: 12px;
 }
 
+.sobre-conteudo {
+    min-width: 0;
+}
+
 .sobre-conteudo h2 {
-    color: #253047;
+    color: var(--pref-titulo, #253047);
     font-size: 30px;
     line-height: 1.35;
     margin-bottom: 20px;
 }
 
 .sobre-conteudo p {
-    color: #778196;
-    font-size: 13px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 14px;
     line-height: 1.9;
     margin-bottom: 15px;
 }
@@ -446,10 +425,12 @@ a {
 }
 
 
-/* DICAS */
+/* =========================================================
+   DICAS
+========================================================= */
 
 .dicas {
-    background: #ffffff;
+    background: var(--pref-superficie, #ffffff);
 }
 
 .dicas-cards {
@@ -459,15 +440,16 @@ a {
 }
 
 .dica-card {
+    min-width: 0;
     padding: 28px;
-    border: 1px solid #e7edf6;
+    border: 1px solid var(--pref-borda, #e7edf6);
     border-radius: 9px;
-    background: #ffffff;
+    background: var(--pref-superficie, #ffffff);
     transition: 0.3s;
 }
 
 .dica-card:hover {
-    border-color: #b8d0ff;
+    border-color: var(--pref-azul, #2563eb);
     box-shadow: 0 7px 20px rgba(25, 55, 100, 0.06);
 }
 
@@ -479,26 +461,28 @@ a {
     height: 40px;
     margin-bottom: 20px;
     border-radius: 8px;
-    background: #eaf1ff;
-    color: #2563eb;
+    background: var(--pref-azul-claro, #eaf1ff);
+    color: var(--pref-azul, #2563eb);
     font-size: 13px;
     font-weight: 700;
 }
 
 .dica-card h3 {
-    color: #253047;
+    color: var(--pref-titulo, #253047);
     font-size: 16px;
     margin-bottom: 12px;
 }
 
 .dica-card p {
-    color: #778196;
-    font-size: 12px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 13px;
     line-height: 1.8;
 }
 
 
-/* CHAMADA FINAL */
+/* =========================================================
+   CHAMADA FINAL
+========================================================= */
 
 .chamada-final {
     padding: 65px 8%;
@@ -518,32 +502,40 @@ a {
     max-width: 550px;
     margin: 0 auto 25px;
     color: #dbeafe;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.7;
 }
 
 .botao-chamada {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     padding: 14px 25px;
+    border: 1px solid #ffffff;
     border-radius: 7px;
     background: #ffffff;
     color: #2563eb;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     transition: 0.3s;
 }
 
 .botao-chamada:hover {
     background: #eaf1ff;
+    color: #1d4ed8;
     transform: translateY(-2px);
 }
 
 
-/* RODAPÉ */
+/* =========================================================
+   RODAPÉ
+========================================================= */
 
 .footer {
     padding: 40px 8% 20px;
-    background: #ffffff;
+    background: var(--pref-superficie, #ffffff);
+    border-top: 1px solid var(--pref-borda, #e2e8f0);
 }
 
 .footer-conteudo {
@@ -555,14 +547,14 @@ a {
 }
 
 .footer-logo h2 {
-    color: #2563eb;
+    color: var(--pref-azul, #2563eb);
     font-size: 21px;
     margin-bottom: 8px;
 }
 
 .footer-logo p {
-    color: #778196;
-    font-size: 12px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 13px;
 }
 
 .footer-links {
@@ -572,34 +564,286 @@ a {
 }
 
 .footer-links a {
-    color: #536078;
-    font-size: 12px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 13px;
     transition: 0.3s;
 }
 
 .footer-links a:hover {
-    color: #2563eb;
+    color: var(--pref-azul, #2563eb);
 }
 
 .footer-final {
     padding-top: 20px;
-    border-top: 1px solid #edf0f5;
+    border-top: 1px solid var(--pref-borda, #edf0f5);
     text-align: center;
 }
 
 .footer-final p {
-    color: #929bad;
-    font-size: 11px;
+    color: var(--pref-texto-secundario, #64748b);
+    font-size: 12px;
+    line-height: 1.6;
 }
 
 
-/* RESPONSIVIDADE */
+/* =========================================================
+   TEMA ESCURO
+========================================================= */
+
+html[data-tema="escuro"] body {
+    background: var(--pref-fundo);
+}
+
+html[data-tema="escuro"] .hero {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(2, 6, 23, 0.90),
+            rgba(15, 23, 42, 0.55)
+        ),
+        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=90");
+
+    background-color: #0f172a;
+    background-size: cover;
+    background-position: center;
+}
+
+html[data-tema="escuro"] main .hero h2 {
+    color: #ffffff;
+}
+
+html[data-tema="escuro"] main .hero h2 span {
+    color: #93c5fd;
+}
+
+html[data-tema="escuro"] main .hero p {
+    color: #e2e8f0;
+}
+
+html[data-tema="escuro"] main .hero-etiqueta {
+    color: #bfdbfe;
+}
+
+html[data-tema="escuro"] .pesquisa,
+html[data-tema="escuro"] .sobre {
+    background: var(--pref-superficie);
+}
+
+html[data-tema="escuro"] .experiencias,
+html[data-tema="escuro"] .dicas {
+    background: var(--pref-fundo);
+}
+
+html[data-tema="escuro"] .pesquisa-form {
+    background: var(--pref-superficie-secundaria);
+    border-color: var(--pref-borda);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+html[data-tema="escuro"] .pesquisa-form input {
+    background: transparent;
+    color: var(--pref-texto);
+}
+
+html[data-tema="escuro"] .card,
+html[data-tema="escuro"] .dica-card {
+    background: var(--pref-superficie);
+    border-color: var(--pref-borda);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+}
+
+html[data-tema="escuro"] .card:hover,
+html[data-tema="escuro"] .dica-card:hover {
+    border-color: var(--pref-azul);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+html[data-tema="escuro"] .dica-numero {
+    background: var(--pref-azul-claro);
+    color: var(--pref-azul);
+}
+
+html[data-tema="escuro"] .chamada-final {
+    background: linear-gradient(
+        135deg,
+        #172554,
+        #1e3a8a
+    );
+}
+
+html[data-tema="escuro"] main .chamada-final h2 {
+    color: #ffffff;
+}
+
+html[data-tema="escuro"] main .chamada-final p {
+    color: #dbeafe;
+}
+
+html[data-tema="escuro"] main .botao-principal,
+html[data-tema="escuro"] main .pesquisa-form button {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+html[data-tema="escuro"] main .botao-principal span {
+    color: #ffffff;
+}
+
+html[data-tema="escuro"] main .botao-principal:hover,
+html[data-tema="escuro"] main .pesquisa-form button:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+html[data-tema="escuro"] main .botao-chamada {
+    background: #ffffff;
+    color: #1d4ed8;
+    border-color: #ffffff;
+}
+
+html[data-tema="escuro"] main .botao-chamada:hover {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+html[data-tema="escuro"] .footer {
+    background: var(--pref-superficie);
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] .footer-final {
+    border-color: var(--pref-borda);
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE - ALTO CONTRASTE
+========================================================= */
+
+html[data-alto-contraste="true"] body,
+html[data-alto-contraste="true"] .hero,
+html[data-alto-contraste="true"] .pesquisa,
+html[data-alto-contraste="true"] .experiencias,
+html[data-alto-contraste="true"] .sobre,
+html[data-alto-contraste="true"] .dicas,
+html[data-alto-contraste="true"] .chamada-final,
+html[data-alto-contraste="true"] .footer {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .hero {
+    background-image: none !important;
+}
+
+html[data-alto-contraste="true"] .card,
+html[data-alto-contraste="true"] .dica-card,
+html[data-alto-contraste="true"] .pesquisa-form {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: none !important;
+}
+
+html[data-alto-contraste="true"] .pesquisa-form input {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"]
+.pesquisa-form input::placeholder {
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .hero h2,
+html[data-alto-contraste="true"] .chamada-final h2,
+html[data-alto-contraste="true"] .hero p,
+html[data-alto-contraste="true"] .chamada-final p {
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .hero h2 span,
+html[data-alto-contraste="true"] .hero-etiqueta,
+html[data-alto-contraste="true"] .subtitulo,
+html[data-alto-contraste="true"] .card-local,
+html[data-alto-contraste="true"] .mensagem-pesquisa,
+html[data-alto-contraste="true"] .icone-pesquisa {
+    color: #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] .dica-numero {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 1px solid #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] .botao-principal,
+html[data-alto-contraste="true"] .botao-chamada,
+html[data-alto-contraste="true"] .pesquisa-form button {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] .botao-principal span {
+    color: inherit !important;
+}
+
+html[data-alto-contraste="true"] .botao-principal:hover,
+html[data-alto-contraste="true"] .botao-chamada:hover,
+html[data-alto-contraste="true"] .pesquisa-form button:hover {
+    background: #ffff00 !important;
+    color: #000000 !important;
+}
+
+html[data-alto-contraste="true"] .card-link,
+html[data-alto-contraste="true"] .link-ver-mais,
+html[data-alto-contraste="true"] .footer-links a {
+    color: #ffff00 !important;
+    text-decoration: underline;
+}
+
+html[data-alto-contraste="true"] .footer,
+html[data-alto-contraste="true"] .footer-final {
+    border-color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] :focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 4px;
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE - REDUÇÃO DE ANIMAÇÕES
+========================================================= */
+
+html[data-reduzir-animacoes="true"] {
+    scroll-behavior: auto !important;
+}
+
+html[data-reduzir-animacoes="true"] *,
+html[data-reduzir-animacoes="true"] *::before,
+html[data-reduzir-animacoes="true"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+html[data-reduzir-animacoes="true"] .card:hover,
+html[data-reduzir-animacoes="true"] .dica-card:hover,
+html[data-reduzir-animacoes="true"] .botao-principal:hover,
+html[data-reduzir-animacoes="true"] .botao-chamada:hover {
+    transform: none !important;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE - TABLETS
+========================================================= */
 
 @media (max-width: 900px) {
-
-    .header {
-        padding: 0 5%;
-    }
 
     .hero {
         padding: 75px 7%;
@@ -627,44 +871,11 @@ a {
 }
 
 
+/* =========================================================
+   RESPONSIVIDADE - CELULARES
+========================================================= */
+
 @media (max-width: 600px) {
-
-    .header {
-        min-height: 75px;
-        padding: 15px 5%;
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    .logo h1 {
-        font-size: 20px;
-    }
-
-    .nav {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-        gap: 23px;
-        padding-top: 8px;
-    }
-
-    .nav a {
-        font-size: 12px;
-    }
-
-    .area-usuario {
-        margin-left: auto;
-    }
-
-    .botao-entrar {
-        padding: 9px 17px;
-        font-size: 12px;
-    }
-
-    .botao-perfil {
-        width: 39px;
-        height: 39px;
-    }
 
     .hero {
         min-height: 440px;
@@ -677,7 +888,7 @@ a {
     }
 
     .hero p {
-        font-size: 13px;
+        font-size: 14px;
     }
 
     .pesquisa {
@@ -694,12 +905,12 @@ a {
     }
 
     .pesquisa-form input {
-        font-size: 11px;
+        font-size: 13px;
     }
 
     .pesquisa-form button {
         padding: 0 12px;
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .experiencias,
@@ -723,6 +934,10 @@ a {
 
     .card-imagem {
         height: 220px;
+    }
+
+    .card p {
+        min-height: 0;
     }
 
     .sobre {
@@ -759,18 +974,88 @@ a {
 }
 
 
-/* ORGANIZAÇÃO DOS LINKS DO MENU */
+/* =========================================================
+   RESPONSIVIDADE - TELAS MENORES
+========================================================= */
 
-#menuUsuario {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 35px;
-}
+@media (max-width: 360px) {
 
-@media (max-width: 900px) {
-    #menuUsuario {
-        gap: 18px;
-        flex-wrap: wrap;
+    .hero {
+        padding: 50px 6%;
     }
+
+    .hero h2 {
+        font-size: 29px;
+    }
+
+    .hero-etiqueta,
+    .subtitulo {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .pesquisa-form {
+        flex-wrap: wrap;
+        padding: 12px;
+    }
+
+    .pesquisa-form input {
+        flex: 1;
+        width: auto;
+        font-size: 13px;
+    }
+
+    .pesquisa-form button {
+        width: 100%;
+    }
+
+    .card-conteudo {
+        padding: 18px;
+    }
+
+    .dica-card {
+        padding: 20px;
+    }
+
+    .botao-principal,
+    .botao-chamada {
+        max-width: 100%;
+        text-align: center;
+        font-size: 13px;
+        padding: 12px 17px;
+    }
+
+    .link-ver-mais {
+        white-space: normal;
+    }
+
 }
+
+
+/* =========================================================
+   PREFERÊNCIA DE MOVIMENTO DO SISTEMA
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    .card:hover,
+    .dica-card:hover,
+    .botao-principal:hover,
+    .botao-chamada:hover {
+        transform: none !important;
+    }
+
+}
+
+
+/* =========================================================
+   FIM DA PÁGINA INICIAL
+========================================================= */

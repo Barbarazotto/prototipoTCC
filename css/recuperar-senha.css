@@ -4,7 +4,9 @@
 ========================================================= */
 
 
-/* CONFIGURAÇÕES GERAIS */
+/* =========================================================
+   CONFIGURAÇÕES GERAIS
+========================================================= */
 
 * {
     margin: 0;
@@ -15,28 +17,44 @@
 
 body {
     min-height: 100vh;
-    padding: 24px;
-    background: #f3f5f9;
+    padding: 25px 15px;
+    background: var(--pref-fundo, #f5f7fb);
+    color: var(--pref-texto, #334155);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
 }
 
+[hidden] {
+    display: none !important;
+}
 
-/* CONTAINER PRINCIPAL */
+:focus-visible {
+    outline: 3px solid var(--pref-azul, #2563eb);
+    outline-offset: 4px;
+}
+
+
+/* =========================================================
+   CONTAINER PRINCIPAL
+========================================================= */
 
 .login-container {
     width: 100%;
     max-width: 460px;
-    background: #ffffff;
+    margin: auto;
+    background: var(--pref-superficie, #ffffff);
     padding: 40px;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
+    border: 1px solid var(--pref-borda, #e5e7eb);
+    border-radius: 12px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
 }
 
 
-/* LOGO */
+/* =========================================================
+   LOGO
+========================================================= */
 
 .logo {
     display: flex;
@@ -44,31 +62,37 @@ body {
     justify-content: center;
     gap: 8px;
     margin-bottom: 28px;
-    color: #2563eb;
+    color: var(--pref-azul, #2563eb);
 }
 
 .logo span {
-    font-size: 25px;
+    color: var(--pref-azul, #2563eb);
+    font-size: 21px;
 }
 
 .logo h1 {
-    font-size: 25px;
+    color: var(--pref-azul, #2563eb);
+    font-size: 23px;
     font-weight: 700;
 }
 
 
-/* TÍTULO */
+/* =========================================================
+   TÍTULO E SUBTÍTULO
+========================================================= */
 
 .login-container h2 {
-    font-size: 27px;
+    font-size: 25px;
     font-weight: 700;
-    color: #111827;
+    line-height: 1.4;
+    color: var(--pref-titulo, #172554);
     text-align: center;
     margin-bottom: 10px;
+    overflow-wrap: anywhere;
 }
 
 .subtitulo {
-    color: #6b7280;
+    color: var(--pref-texto-secundario, #64748b);
     font-size: 14px;
     line-height: 1.7;
     text-align: center;
@@ -76,7 +100,9 @@ body {
 }
 
 
-/* FORMULÁRIO */
+/* =========================================================
+   FORMULÁRIO
+========================================================= */
 
 #recuperarForm {
     display: flex;
@@ -86,59 +112,73 @@ body {
 #recuperarForm label {
     font-size: 13px;
     font-weight: 600;
-    color: #253047;
+    color: var(--pref-texto, #334155);
     margin-bottom: 8px;
 }
 
 
-/* CAMPO DE E-MAIL */
+/* =========================================================
+   CAMPO DE E-MAIL
+========================================================= */
 
 #recuperarForm input {
     width: 100%;
-    height: 48px;
-    padding: 0 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 7px;
-    background: #ffffff;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--pref-borda, #d1d5db);
+    border-radius: 8px;
+    background: var(--pref-superficie, #ffffff);
     font-size: 14px;
-    color: #253047;
-    outline: none;
-    transition: 0.3s;
+    color: var(--pref-texto, #334155);
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
 }
 
 #recuperarForm input::placeholder {
-    color: #9ca3af;
+    color: var(--pref-texto-secundario, #64748b);
+    opacity: 1;
 }
 
 #recuperarForm input:hover {
-    border-color: #93b4f5;
+    border-color: var(--pref-azul, #2563eb);
 }
 
 #recuperarForm input:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    border-color: var(--pref-azul, #2563eb);
+    outline: 2px solid var(--pref-azul, #2563eb);
+    outline-offset: 2px;
 }
 
 
-/* BOTÃO DE RECUPERAÇÃO */
+/* =========================================================
+   BOTÃO DE RECUPERAÇÃO
+========================================================= */
 
 .botao-login {
     width: 100%;
     min-height: 48px;
     margin-top: 24px;
-    padding: 12px;
-    border: none;
-    border-radius: 7px;
+    padding: 12px 16px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
     background: #2563eb;
     color: #ffffff;
     font-size: 14px;
     font-weight: 600;
+    line-height: 1.5;
     cursor: pointer;
-    transition: 0.3s;
+    overflow-wrap: anywhere;
+    transition:
+        background 0.2s,
+        transform 0.2s,
+        box-shadow 0.2s;
 }
 
 .botao-login:hover:not(:disabled) {
     background: #1d4ed8;
+    border-color: #1d4ed8;
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
 }
@@ -148,15 +188,20 @@ body {
 }
 
 .botao-login:disabled {
-    background: #93b4f5;
+    opacity: 0.65;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 
-/* MENSAGENS DO FORMULÁRIO */
+/* =========================================================
+   MENSAGENS DO FORMULÁRIO
+========================================================= */
 
 #mensagem {
     margin-top: 18px;
+    color: var(--pref-texto-secundario, #64748b);
     font-size: 13px;
     line-height: 1.6;
     text-align: center;
@@ -164,56 +209,67 @@ body {
 }
 
 #mensagem:empty {
-    display: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-height: 0;
 }
 
-#mensagem.sucesso {
+#mensagem.sucesso:not(:empty) {
     padding: 12px;
     border: 1px solid #bbf7d0;
-    border-radius: 7px;
+    border-radius: 8px;
     background: #f0fdf4;
     color: #15803d;
 }
 
-#mensagem.erro {
+#mensagem.erro:not(:empty) {
     padding: 12px;
     border: 1px solid #fecaca;
-    border-radius: 7px;
+    border-radius: 8px;
     background: #fef2f2;
-    color: #dc2626;
+    color: #b91c1c;
 }
 
-#mensagem.carregando {
-    color: #2563eb;
+#mensagem.carregando:not(:empty),
+#mensagem.info:not(:empty) {
+    padding: 12px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
 }
 
 
-/* INFORMAÇÕES SOBRE A RECUPERAÇÃO */
+/* =========================================================
+   INFORMAÇÕES SOBRE A RECUPERAÇÃO
+========================================================= */
 
 .informacao-recuperacao {
     margin-top: 24px;
     padding: 16px;
-    background: #eff6ff;
-    border: 1px solid #dbeafe;
+    background: var(--pref-azul-claro, #eff6ff);
+    border: 1px solid var(--pref-borda, #dbeafe);
     border-radius: 8px;
 }
 
 .informacao-recuperacao p {
     position: relative;
     padding-left: 14px;
-    color: #536078;
-    font-size: 12px;
+    color: var(--pref-texto, #334155);
+    font-size: 13px;
     line-height: 1.7;
+    overflow-wrap: anywhere;
 }
 
 .informacao-recuperacao p::before {
     content: "";
     position: absolute;
     left: 0;
-    top: 7px;
+    top: 8px;
     width: 5px;
     height: 5px;
-    background: #2563eb;
+    background: var(--pref-azul, #2563eb);
     border-radius: 50%;
 }
 
@@ -222,68 +278,379 @@ body {
 }
 
 
-/* VOLTAR AO LOGIN */
+/* =========================================================
+   VOLTAR AO LOGIN
+========================================================= */
 
 .cadastro-texto {
-    margin-top: 26px;
+    margin-top: 24px;
     text-align: center;
     font-size: 13px;
-    line-height: 1.6;
-    color: #6b7280;
+    line-height: 1.7;
+    color: var(--pref-texto-secundario, #64748b);
 }
 
 .cadastro-texto a {
-    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: 3px;
+    color: var(--pref-azul, #2563eb);
     font-weight: 600;
     text-decoration: none;
-    transition: 0.3s;
+    transition: color 0.2s;
 }
 
 .cadastro-texto a:hover {
-    color: #1d4ed8;
+    color: var(--pref-azul-escuro, #1d4ed8);
     text-decoration: underline;
 }
 
 
-/* ACESSIBILIDADE */
+/* =========================================================
+   TEMA ESCURO
+========================================================= */
 
-button:focus-visible,
-a:focus-visible {
-    outline: 3px solid #93c5fd;
+html[data-tema="escuro"] body {
+    background: var(--pref-fundo);
+    color: var(--pref-texto);
+}
+
+
+/* CONTAINER */
+
+html[data-tema="escuro"] .login-container {
+    background: var(--pref-superficie);
+    border-color: var(--pref-borda);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+
+/* LOGO */
+
+html[data-tema="escuro"] .login-container .logo h1,
+html[data-tema="escuro"] .login-container .logo span {
+    color: var(--pref-azul);
+}
+
+
+/* TÍTULOS E TEXTOS */
+
+html[data-tema="escuro"] .login-container h2 {
+    color: var(--pref-titulo);
+}
+
+html[data-tema="escuro"] .subtitulo,
+html[data-tema="escuro"] .cadastro-texto {
+    color: var(--pref-texto-secundario);
+}
+
+html[data-tema="escuro"] #recuperarForm label {
+    color: var(--pref-texto);
+}
+
+
+/* CAMPO DE E-MAIL */
+
+html[data-tema="escuro"] #recuperarForm input {
+    background: var(--pref-fundo);
+    color: var(--pref-texto);
+    border-color: var(--pref-borda);
+    color-scheme: dark;
+}
+
+html[data-tema="escuro"] #recuperarForm input::placeholder {
+    color: var(--pref-texto-secundario);
+    opacity: 1;
+}
+
+html[data-tema="escuro"] #recuperarForm input:hover,
+html[data-tema="escuro"] #recuperarForm input:focus {
+    border-color: var(--pref-azul);
+}
+
+
+/* BOTÃO DE RECUPERAÇÃO */
+
+html[data-tema="escuro"] .login-container .botao-login {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+html[data-tema="escuro"]
+.login-container .botao-login:hover:not(:disabled) {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+
+/* MENSAGENS */
+
+html[data-tema="escuro"] #mensagem {
+    color: var(--pref-texto-secundario);
+}
+
+html[data-tema="escuro"] #mensagem.sucesso:not(:empty) {
+    background: #14352a;
+    color: #86efac !important;
+    border-color: #166534;
+}
+
+html[data-tema="escuro"] #mensagem.erro:not(:empty) {
+    background: #451a24;
+    color: #fca5a5 !important;
+    border-color: #9f1239;
+}
+
+html[data-tema="escuro"] #mensagem.carregando:not(:empty),
+html[data-tema="escuro"] #mensagem.info:not(:empty) {
+    background: #1e3a5f;
+    color: #bfdbfe !important;
+    border-color: #3b82f6;
+}
+
+
+/* INFORMAÇÕES DE RECUPERAÇÃO */
+
+html[data-tema="escuro"] .informacao-recuperacao {
+    background: var(--pref-azul-claro);
+    border-color: #3b5270;
+}
+
+html[data-tema="escuro"] .informacao-recuperacao p {
+    color: var(--pref-texto);
+}
+
+html[data-tema="escuro"] .informacao-recuperacao p::before {
+    background: var(--pref-azul);
+}
+
+
+/* VOLTAR AO LOGIN */
+
+html[data-tema="escuro"] .cadastro-texto a {
+    color: var(--pref-azul);
+}
+
+html[data-tema="escuro"] .cadastro-texto a:hover {
+    color: var(--pref-azul-escuro);
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE - ALTO CONTRASTE
+========================================================= */
+
+html[data-alto-contraste="true"] body {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+
+/* CONTAINER */
+
+html[data-alto-contraste="true"] .login-container {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: none !important;
+}
+
+
+/* LOGO */
+
+html[data-alto-contraste="true"] .login-container .logo h1,
+html[data-alto-contraste="true"] .login-container .logo span {
+    color: #ffff00 !important;
+}
+
+
+/* TÍTULOS E TEXTOS */
+
+html[data-alto-contraste="true"] .login-container h2,
+html[data-alto-contraste="true"] .login-container .subtitulo,
+html[data-alto-contraste="true"] .login-container .cadastro-texto,
+html[data-alto-contraste="true"] #recuperarForm label {
+    color: #ffffff !important;
+}
+
+
+/* CAMPO DE E-MAIL */
+
+html[data-alto-contraste="true"] #recuperarForm input {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+}
+
+html[data-alto-contraste="true"]
+#recuperarForm input::placeholder {
+    color: #ffffff !important;
+    opacity: 1;
+}
+
+html[data-alto-contraste="true"] #recuperarForm input:focus {
+    border-color: #ffff00 !important;
+    outline: 2px solid #ffff00 !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
+
+
+/* BOTÃO DE RECUPERAÇÃO */
+
+html[data-alto-contraste="true"]
+.login-container .botao-login {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+    box-shadow: none !important;
+}
+
+html[data-alto-contraste="true"]
+.login-container .botao-login:hover:not(:disabled) {
+    background: #ffff00 !important;
+    color: #000000 !important;
+}
+
+html[data-alto-contraste="true"]
+.login-container .botao-login:disabled {
+    opacity: 0.7;
+    border-style: dashed !important;
+}
+
+
+/* MENSAGENS */
+
+html[data-alto-contraste="true"] #mensagem:not(:empty),
+html[data-alto-contraste="true"] #mensagem.sucesso:not(:empty),
+html[data-alto-contraste="true"] #mensagem.erro:not(:empty),
+html[data-alto-contraste="true"] #mensagem.carregando:not(:empty),
+html[data-alto-contraste="true"] #mensagem.info:not(:empty) {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffff00 !important;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+
+/* INFORMAÇÕES DE RECUPERAÇÃO */
+
+html[data-alto-contraste="true"] .informacao-recuperacao {
+    background: #000000 !important;
+    border: 2px solid #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] .informacao-recuperacao p {
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"]
+.informacao-recuperacao p::before {
+    background: #ffff00 !important;
+}
+
+
+/* LINK PARA VOLTAR AO LOGIN */
+
+html[data-alto-contraste="true"] .cadastro-texto a {
+    color: #ffff00 !important;
+    text-decoration: underline;
+}
+
+
+/* FOCO PELO TECLADO */
+
+html[data-alto-contraste="true"] :focus-visible {
+    outline: 3px solid #ffff00 !important;
     outline-offset: 4px;
 }
 
 
-/* RESPONSIVIDADE */
+/* =========================================================
+   ACESSIBILIDADE - REDUÇÃO DE ANIMAÇÕES
+========================================================= */
+
+html[data-reduzir-animacoes="true"] *,
+html[data-reduzir-animacoes="true"] *::before,
+html[data-reduzir-animacoes="true"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+html[data-reduzir-animacoes="true"] .botao-login:hover,
+html[data-reduzir-animacoes="true"] .botao-login:active {
+    transform: none !important;
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE - TEXTOS AMPLIADOS
+========================================================= */
+
+html[data-tamanho-texto="grande"] .login-container {
+    max-width: 490px;
+}
+
+html[data-tamanho-texto="extra-grande"] .login-container {
+    max-width: 520px;
+    padding: 30px;
+}
+
+html[data-tamanho-texto="grande"] .cadastro-texto,
+html[data-tamanho-texto="extra-grande"] .cadastro-texto {
+    overflow-wrap: anywhere;
+}
+
+html[data-tamanho-texto="extra-grande"] .botao-login {
+    white-space: normal;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE - CELULARES
+========================================================= */
 
 @media (max-width: 480px) {
 
     body {
-        padding: 16px;
+        padding: 20px 15px;
     }
 
-    .login-container {
+    .login-container,
+    html[data-tamanho-texto="grande"] .login-container,
+    html[data-tamanho-texto="extra-grande"] .login-container {
+        width: 100%;
         padding: 30px 24px;
         border-radius: 12px;
     }
 
+    .logo {
+        margin-bottom: 23px;
+    }
+
     .logo h1 {
-        font-size: 23px;
+        font-size: 22px;
     }
 
     .login-container h2 {
-        font-size: 24px;
+        font-size: 23px;
     }
 
     .subtitulo {
         font-size: 13px;
+        margin-bottom: 23px;
     }
 
     #recuperarForm input {
-        font-size: 13px;
+        font-size: 16px;
     }
 
     .botao-login {
+        min-height: 48px;
         font-size: 13px;
     }
 
@@ -294,13 +661,80 @@ a:focus-visible {
 }
 
 
-/* REDUZIR ANIMAÇÕES */
+/* =========================================================
+   RESPONSIVIDADE - TELAS MENORES
+========================================================= */
 
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 340px) {
 
-    * {
-        transition: none !important;
-        animation: none !important;
+    body {
+        padding: 15px 10px;
+    }
+
+    .login-container,
+    html[data-tamanho-texto="grande"] .login-container,
+    html[data-tamanho-texto="extra-grande"] .login-container {
+        padding: 24px 16px;
+    }
+
+    .logo h1 {
+        font-size: 20px;
+    }
+
+    .login-container h2 {
+        font-size: 21px;
+    }
+
+    .cadastro-texto a {
+        margin-left: 0;
+    }
+
+    .informacao-recuperacao {
+        padding: 12px;
     }
 
 }
+
+
+/* =========================================================
+   RESPONSIVIDADE - TELAS BAIXAS
+========================================================= */
+
+@media (max-height: 650px) {
+
+    body {
+        justify-content: flex-start;
+    }
+
+    .login-container {
+        margin: 15px auto;
+    }
+
+}
+
+
+/* =========================================================
+   PREFERÊNCIA DE MOVIMENTO DO SISTEMA
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    .botao-login:hover,
+    .botao-login:active {
+        transform: none !important;
+    }
+
+}
+
+
+/* =========================================================
+   FIM DA PÁGINA DE RECUPERAÇÃO DE SENHA
+========================================================= */

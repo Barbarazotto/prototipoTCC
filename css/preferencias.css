@@ -1,0 +1,1230 @@
+/* =====================================================
+   TRIPINSIGHT - PREFERÊNCIAS GLOBAIS
+===================================================== */
+
+:root {
+    color-scheme: light;
+
+    --pref-fundo: #f5f7fb;
+    --pref-superficie: #ffffff;
+    --pref-superficie-secundaria: #f8fafc;
+    --pref-titulo: #172554;
+    --pref-texto: #334155;
+    --pref-texto-secundario: #64748b;
+    --pref-borda: #e2e8f0;
+    --pref-azul: #2563eb;
+    --pref-azul-claro: #eff6ff;
+    --pref-azul-escuro: #1d4ed8;
+    --pref-vermelho: #dc2626;
+    --pref-vermelho-claro: #fef2f2;
+    --pref-verde: #15803d;
+    --pref-verde-claro: #f0fdf4;
+    --pref-amarelo: #b45309;
+    --pref-amarelo-claro: #fffbeb;
+    --pref-sombra: rgba(15, 23, 42, 0.08);
+    --pref-texto-botao: #ffffff;
+}
+
+
+/* =====================================================
+   TEMA ESCURO
+===================================================== */
+
+html[data-tema="escuro"] {
+    color-scheme: dark;
+
+    --pref-fundo: #0f172a;
+    --pref-superficie: #1e293b;
+    --pref-superficie-secundaria: #263449;
+    --pref-titulo: #f1f5f9;
+    --pref-texto: #e2e8f0;
+    --pref-texto-secundario: #b6c5d8;
+    --pref-borda: #3b4b61;
+    --pref-azul: #93c5fd;
+    --pref-azul-claro: #1e3a5f;
+    --pref-azul-escuro: #bfdbfe;
+    --pref-vermelho: #fca5a5;
+    --pref-vermelho-claro: #48252d;
+    --pref-verde: #86efac;
+    --pref-verde-claro: #163c30;
+    --pref-amarelo: #fbbf24;
+    --pref-amarelo-claro: #42351d;
+    --pref-sombra: rgba(0, 0, 0, 0.25);
+
+    --fundo: var(--pref-fundo);
+    --branco: var(--pref-superficie);
+    --titulo: var(--pref-titulo);
+    --texto: var(--pref-texto);
+    --texto-secundario: var(--pref-texto-secundario);
+    --borda: var(--pref-borda);
+    --azul: var(--pref-azul);
+    --azul-claro: var(--pref-azul-claro);
+    --azul-escuro: var(--pref-azul-escuro);
+    --vermelho: var(--pref-vermelho);
+    --verde: var(--pref-verde);
+    --amarelo: var(--pref-amarelo);
+    --dourado: var(--pref-amarelo);
+    --dourado-claro: var(--pref-amarelo-claro);
+}
+
+
+/* =====================================================
+   FUNDO GERAL
+===================================================== */
+
+html[data-tema="escuro"],
+html[data-tema="escuro"] body {
+    background-color: var(--pref-fundo);
+    color: var(--pref-texto);
+}
+
+html[data-tema="escuro"] body {
+    min-height: 100vh;
+}
+
+
+/* =====================================================
+   CABEÇALHO E NAVEGAÇÃO
+===================================================== */
+
+html[data-tema="escuro"] #headerTripInsight,
+html[data-tema="escuro"] header,
+html[data-tema="escuro"] .header,
+html[data-tema="escuro"] .header-tripinsight {
+    background-color: var(--pref-superficie);
+    border-color: var(--pref-borda);
+    box-shadow: 0 4px 15px var(--pref-sombra);
+}
+
+html[data-tema="escuro"] nav a,
+html[data-tema="escuro"] .nav a {
+    color: var(--pref-texto-secundario);
+}
+
+html[data-tema="escuro"] nav a:hover,
+html[data-tema="escuro"] .nav a:hover,
+html[data-tema="escuro"] nav a.ativo,
+html[data-tema="escuro"] .nav a.ativo {
+    color: var(--pref-azul);
+}
+
+html[data-tema="escuro"] .logo h1,
+html[data-tema="escuro"] .logo-icon,
+html[data-tema="escuro"] .logo .aviao {
+    color: var(--pref-azul);
+}
+
+
+/* =====================================================
+   TÍTULOS E TEXTOS
+===================================================== */
+
+html[data-tema="escuro"] main h1,
+html[data-tema="escuro"] main h2,
+html[data-tema="escuro"] main h3,
+html[data-tema="escuro"] main h4,
+html[data-tema="escuro"] main h5,
+html[data-tema="escuro"] .modal h3 {
+    color: var(--pref-titulo);
+}
+
+html[data-tema="escuro"] .caminho,
+html[data-tema="escuro"] .secao-titulo p,
+html[data-tema="escuro"] .dados-principais p,
+html[data-tema="escuro"] .descricao-destino-favorito,
+html[data-tema="escuro"] .relato-experiencia-favorita,
+html[data-tema="escuro"] .experiencia-relato,
+html[data-tema="escuro"] .item-configuracao p,
+html[data-tema="escuro"] .aviso-configuracao {
+    color: var(--pref-texto-secundario);
+}
+
+
+/* =====================================================
+   CARTÕES E SUPERFÍCIES
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .menu-perfil,
+    .perfil-principal,
+    .informacoes-conta,
+    .minhas-experiencias,
+    .painel-perfil,
+    .card-experiencia-perfil,
+    .card-destino-favorito,
+    .card-experiencia-favorita,
+    .card-avaliacao-perfil,
+    .grupo-configuracoes,
+    .card-destino,
+    .destino-card,
+    .card-experiencia,
+    .experiencia-card,
+    .card-dica,
+    .dica-card,
+    .card-estatistica,
+    .card-viagem,
+    .formulario-card,
+    .painel-avaliacao,
+    .card-avaliacao,
+    .card-comentario,
+    .modal-conteudo,
+    .card
+) {
+    background-color: var(--pref-superficie);
+    border-color: var(--pref-borda);
+    color: var(--pref-texto);
+    box-shadow: 0 4px 15px var(--pref-sombra);
+}
+
+
+/* =====================================================
+   SUPERFÍCIES SECUNDÁRIAS
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .estatistica,
+    .informacao,
+    .estado-perfil,
+    .experiencia-vazia,
+    .filtro-favorito,
+    .fechar-modal,
+    .area-comentarios,
+    .estado-avaliacoes-vazias
+) {
+    background: var(--pref-superficie-secundaria);
+    border-color: var(--pref-borda);
+    color: var(--pref-texto);
+}
+
+html[data-tema="escuro"] .resumo-favorito {
+    background: linear-gradient(
+        135deg,
+        #1e293b,
+        #1e3a5f
+    );
+
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] .estatistica:hover {
+    background: var(--pref-azul-claro);
+    border-color: var(--pref-azul);
+}
+
+
+/* =====================================================
+   MENU LATERAL DO PERFIL
+===================================================== */
+
+html[data-tema="escuro"] .menu-perfil a,
+html[data-tema="escuro"] .menu-perfil button {
+    color: var(--pref-texto-secundario);
+}
+
+html[data-tema="escuro"] .menu-perfil a:hover,
+html[data-tema="escuro"] .menu-perfil button:hover {
+    background: var(--pref-azul-claro);
+    color: var(--pref-azul);
+}
+
+html[data-tema="escuro"] .menu-perfil .ativo,
+html[data-tema="escuro"] .menu-perfil [aria-current="true"] {
+    background: var(--pref-azul-claro);
+    color: var(--pref-azul);
+    box-shadow: inset 3px 0 0 var(--pref-azul);
+}
+
+html[data-tema="escuro"] .menu-perfil #sair {
+    color: var(--pref-vermelho);
+}
+
+html[data-tema="escuro"] .menu-perfil #sair:hover {
+    background: var(--pref-vermelho-claro);
+}
+
+
+/* =====================================================
+   AVATARES E ÍCONES
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .avatar,
+    .avatar-edicao,
+    .avatar-experiencia-favorita,
+    .icone-resumo-favorito,
+    .icone-secao-perfil,
+    .icone-estado-vazio,
+    .icone-vazio
+) {
+    background: var(--pref-azul-claro);
+    color: var(--pref-azul);
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] .avatar,
+html[data-tema="escuro"] .avatar-edicao {
+    box-shadow: 0 0 0 2px var(--pref-borda);
+}
+
+html[data-tema="escuro"] #abaFavoritos .icone-secao-perfil {
+    background: var(--pref-vermelho-claro);
+    color: var(--pref-vermelho);
+}
+
+html[data-tema="escuro"] .icone-avaliacoes {
+    background: var(--pref-amarelo-claro);
+    color: var(--pref-amarelo);
+}
+
+
+/* =====================================================
+   BOTÕES PRINCIPAIS
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .botao-primario-perfil,
+    .botao-principal,
+    .salvar-btn,
+    .btn-primary,
+    .btn-primario,
+    .filtro-favorito.ativo,
+    .filtro-favorito[aria-pressed="true"],
+    .experiencia-vazia button
+) {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+html[data-tema="escuro"] :is(
+    .botao-primario-perfil,
+    .botao-principal,
+    .salvar-btn,
+    .btn-primary,
+    .btn-primario,
+    .experiencia-vazia button
+):hover:not(:disabled) {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #1d4ed8;
+}
+
+
+/* =====================================================
+   BOTÕES SECUNDÁRIOS
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .editar-btn,
+    .botao-secundario-perfil,
+    .botao-ver-todas,
+    .ver-experiencia-perfil,
+    .editar-avaliacao-perfil,
+    .link-destino-favorito,
+    .link-experiencia-favorita,
+    .foto-btn,
+    .botao-comentarios,
+    .botao-favoritar-experiencia,
+    .experiencia-destino
+) {
+    background: var(--pref-azul-claro);
+    color: var(--pref-azul);
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] :is(
+    .editar-btn,
+    .botao-secundario-perfil,
+    .botao-ver-todas,
+    .ver-experiencia-perfil,
+    .editar-avaliacao-perfil,
+    .link-destino-favorito,
+    .link-experiencia-favorita,
+    .foto-btn
+):hover:not(:disabled) {
+    background: #294d78;
+    color: #ffffff;
+    border-color: var(--pref-azul);
+}
+
+html[data-tema="escuro"] .cancelar-btn {
+    background: var(--pref-superficie-secundaria);
+    color: var(--pref-texto);
+    border-color: var(--pref-borda);
+}
+
+
+/* =====================================================
+   BOTÕES DE EXCLUSÃO E FAVORITOS
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .botao-perigo-perfil,
+    .excluir-experiencia-perfil,
+    .excluir-avaliacao-perfil,
+    .remover-destino-favorito,
+    .remover-experiencia-favorita,
+    .botao-favoritar-experiencia.favoritado,
+    .botao-favoritar-experiencia[aria-pressed="true"]
+) {
+    background: var(--pref-vermelho-claro);
+    color: var(--pref-vermelho);
+    border-color: #75404a;
+}
+
+html[data-tema="escuro"] :is(
+    .botao-perigo-perfil,
+    .excluir-experiencia-perfil,
+    .excluir-avaliacao-perfil,
+    .remover-destino-favorito,
+    .remover-experiencia-favorita
+):hover:not(:disabled) {
+    background: #7f1d1d;
+    color: #ffffff;
+}
+
+html[data-tema="escuro"] #confirmarExcluirConta {
+    background: #b91c1c;
+    color: #ffffff;
+    border-color: #b91c1c;
+}
+
+
+/* =====================================================
+   FORMULÁRIOS
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+    textarea,
+    select
+) {
+    background-color: var(--pref-superficie-secundaria);
+    color: var(--pref-texto);
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] input::placeholder,
+html[data-tema="escuro"] textarea::placeholder {
+    color: var(--pref-texto-secundario);
+}
+
+html[data-tema="escuro"] input:focus,
+html[data-tema="escuro"] textarea:focus,
+html[data-tema="escuro"] select:focus {
+    border-color: var(--pref-azul);
+}
+
+html[data-tema="escuro"] label {
+    color: var(--pref-texto);
+}
+
+html[data-tema="escuro"] select option {
+    background: var(--pref-superficie);
+    color: var(--pref-texto);
+}
+
+
+/* =====================================================
+   CONFIGURAÇÕES DE APARÊNCIA
+===================================================== */
+
+.item-configuracao select {
+    min-width: 155px;
+    min-height: 44px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.item-configuracao select:hover:not(:disabled) {
+    border-color: var(--pref-azul);
+}
+
+.item-configuracao select:disabled {
+    cursor: not-allowed;
+}
+
+html[data-tema="escuro"] .grupo-configuracoes {
+    background: var(--pref-superficie);
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] .item-configuracao + .item-configuracao {
+    border-color: var(--pref-borda);
+}
+
+
+/* =====================================================
+   INTERRUPTORES
+===================================================== */
+
+html[data-tema="escuro"] .interruptor-visual {
+    background: #475569;
+}
+
+html[data-tema="escuro"] .interruptor-visual::before {
+    background: #ffffff;
+}
+
+html[data-tema="escuro"] .interruptor input:checked + .interruptor-visual {
+    background: #2563eb;
+}
+
+html[data-tema="escuro"] .interruptor input:focus-visible + .interruptor-visual {
+    outline: 3px solid var(--pref-azul);
+    outline-offset: 4px;
+}
+
+
+/* =====================================================
+   MENSAGENS DE SUCESSO
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .mensagem-perfil,
+    .mensagem-edicao,
+    .mensagem-formulario,
+    .mensagem-favorito-experiencia,
+    .mensagem-comentario,
+    .mensagem
+).sucesso {
+    background: var(--pref-verde-claro);
+    color: var(--pref-verde);
+    border-color: #28634a;
+}
+
+
+/* =====================================================
+   MENSAGENS DE ERRO
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .mensagem-perfil,
+    .mensagem-edicao,
+    .mensagem-formulario,
+    .mensagem-favorito-experiencia,
+    .mensagem-comentario,
+    .mensagem,
+    .estado-perfil
+).erro {
+    background: var(--pref-vermelho-claro);
+    color: var(--pref-vermelho);
+    border-color: #75404a;
+}
+
+
+/* =====================================================
+   MENSAGENS INFORMATIVAS
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .mensagem-perfil,
+    .mensagem-edicao,
+    .mensagem-formulario,
+    .mensagem-favorito-experiencia,
+    .mensagem-comentario,
+    .mensagem
+).info {
+    background: var(--pref-azul-claro);
+    color: var(--pref-azul);
+    border-color: #365a85;
+}
+
+
+/* =====================================================
+   ZONA DE PERIGO
+===================================================== */
+
+html[data-tema="escuro"] .zona-perigo {
+    background: #35232c;
+    border-color: #75404a;
+}
+
+html[data-tema="escuro"] .zona-perigo > h4,
+html[data-tema="escuro"] .zona-perigo > h4 i {
+    color: var(--pref-vermelho);
+}
+
+html[data-tema="escuro"] .aviso-exclusao {
+    background: var(--pref-vermelho-claro);
+    color: var(--pref-vermelho);
+    border-color: #75404a;
+}
+
+
+/* =====================================================
+   AVALIAÇÕES E ESTRELAS
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .estrelas,
+    .experiencia-estrelas,
+    .estrelas-experiencia-favorita,
+    .estrelas-avaliacao-perfil,
+    .estrelas-media,
+    .estrelas-card-avaliacao,
+    .estrelas-card,
+    #estrelasMinhaAvaliacao
+) {
+    color: var(--pref-amarelo);
+}
+
+html[data-tema="escuro"] .seletor-estrelas button {
+    background: var(--pref-superficie-secundaria);
+    border-color: var(--pref-borda);
+    color: var(--pref-texto-secundario);
+}
+
+html[data-tema="escuro"] .seletor-estrelas button.selecionada,
+html[data-tema="escuro"] .seletor-estrelas button[aria-pressed="true"] {
+    background: var(--pref-amarelo-claro);
+    border-color: var(--pref-amarelo);
+    color: var(--pref-amarelo);
+}
+
+html[data-tema="escuro"] .barra-distribuicao {
+    background: var(--pref-superficie-secundaria);
+}
+
+html[data-tema="escuro"] .minha-avaliacao {
+    background: var(--pref-azul-claro);
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] .comentario-avaliacao-perfil,
+html[data-tema="escuro"] .texto-avaliacao,
+html[data-tema="escuro"] .texto-comentario {
+    color: var(--pref-texto);
+}
+
+
+/* =====================================================
+   VALORES FINANCEIROS
+===================================================== */
+
+html[data-tema="escuro"] :is(
+    .experiencia-gasto,
+    .gasto-experiencia-favorita,
+    .gasto-card,
+    .valor-gasto
+) {
+    color: var(--pref-verde);
+}
+
+
+/* =====================================================
+   TABELAS
+===================================================== */
+
+html[data-tema="escuro"] table {
+    background: var(--pref-superficie);
+    color: var(--pref-texto);
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] th {
+    background: var(--pref-superficie-secundaria);
+    color: var(--pref-titulo);
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] td {
+    background: var(--pref-superficie);
+    color: var(--pref-texto);
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] tbody tr:nth-child(even) td {
+    background: var(--pref-superficie-secundaria);
+}
+
+
+/* =====================================================
+   MODAIS
+===================================================== */
+
+html[data-tema="escuro"] .modal {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+html[data-tema="escuro"] .modal-conteudo {
+    background: var(--pref-superficie);
+    color: var(--pref-texto);
+    border: 1px solid var(--pref-borda);
+}
+
+html[data-tema="escuro"] .modal-cabecalho p {
+    color: var(--pref-texto-secundario);
+}
+
+html[data-tema="escuro"] .fechar-modal:hover:not(:disabled) {
+    background: var(--pref-vermelho-claro);
+    color: var(--pref-vermelho);
+}
+
+
+/* =====================================================
+   RODAPÉ
+===================================================== */
+
+html[data-tema="escuro"] footer,
+html[data-tema="escuro"] .footer {
+    background-color: #111827;
+    color: var(--pref-texto-secundario);
+    border-color: var(--pref-borda);
+}
+
+html[data-tema="escuro"] footer a {
+    color: var(--pref-azul);
+}
+
+html[data-tema="escuro"] footer h2,
+html[data-tema="escuro"] footer h3,
+html[data-tema="escuro"] footer h4 {
+    color: var(--pref-titulo);
+}
+
+
+/* =====================================================
+   BARRA DE ROLAGEM
+===================================================== */
+
+html[data-tema="escuro"] {
+    scrollbar-color: #475569 #0f172a;
+}
+
+html[data-tema="escuro"] ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+html[data-tema="escuro"] ::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+html[data-tema="escuro"] ::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 10px;
+}
+
+html[data-tema="escuro"] ::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+
+/* =====================================================
+   ACESSIBILIDADE - TAMANHO DO TEXTO
+===================================================== */
+
+html[data-tamanho-texto="normal"] {
+    zoom: 1;
+}
+
+html[data-tamanho-texto="grande"] {
+    zoom: 1.15;
+}
+
+html[data-tamanho-texto="extra-grande"] {
+    zoom: 1.30;
+}
+
+
+/* =====================================================
+   ACESSIBILIDADE - ALTO CONTRASTE
+===================================================== */
+
+html[data-alto-contraste="true"] {
+    color-scheme: dark;
+
+    --pref-fundo: #000000;
+    --pref-superficie: #000000;
+    --pref-superficie-secundaria: #111111;
+    --pref-titulo: #ffffff;
+    --pref-texto: #ffffff;
+    --pref-texto-secundario: #ffffff;
+    --pref-borda: #ffffff;
+    --pref-azul: #ffff00;
+    --pref-azul-claro: #000000;
+    --pref-azul-escuro: #ffff00;
+    --pref-vermelho: #ff9999;
+    --pref-vermelho-claro: #000000;
+    --pref-verde: #66ff99;
+    --pref-verde-claro: #000000;
+    --pref-amarelo: #ffff00;
+    --pref-amarelo-claro: #000000;
+
+    --fundo: #000000;
+    --branco: #000000;
+    --titulo: #ffffff;
+    --texto: #ffffff;
+    --texto-secundario: #ffffff;
+    --borda: #ffffff;
+    --azul: #ffff00;
+    --azul-claro: #000000;
+    --azul-escuro: #ffff00;
+    --vermelho: #ff9999;
+    --verde: #66ff99;
+    --amarelo: #ffff00;
+    --dourado: #ffff00;
+}
+
+html[data-alto-contraste="true"],
+html[data-alto-contraste="true"] body {
+    background: #000000 !important;
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] :is(
+    header,
+    footer,
+    main,
+    section,
+    article,
+    nav,
+    .menu-perfil,
+    .painel-perfil,
+    .perfil-principal,
+    .grupo-configuracoes,
+    .modal-conteudo,
+    .estatistica,
+    .informacao,
+    .resumo-favorito,
+    .estado-perfil,
+    .card,
+    .card-destino,
+    .card-experiencia,
+    .card-dica
+) {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+html[data-alto-contraste="true"] :is(
+    h1, h2, h3, h4, h5, h6,
+    p, span, label, strong, small, li, i
+) {
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] a,
+html[data-alto-contraste="true"] a span,
+html[data-alto-contraste="true"] a i {
+    color: #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] a {
+    text-decoration: underline;
+}
+
+html[data-alto-contraste="true"] :is(
+    button,
+    input,
+    select,
+    textarea
+) {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] button:not(:disabled):hover,
+html[data-alto-contraste="true"] button.ativo,
+html[data-alto-contraste="true"] button[aria-pressed="true"],
+html[data-alto-contraste="true"] button[aria-current="true"] {
+    background: #ffff00 !important;
+    color: #000000 !important;
+    border-color: #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] button:not(:disabled):hover :is(span, i),
+html[data-alto-contraste="true"] button.ativo :is(span, i),
+html[data-alto-contraste="true"] button[aria-pressed="true"] :is(span, i),
+html[data-alto-contraste="true"] button[aria-current="true"] :is(span, i) {
+    color: #000000 !important;
+}
+
+html[data-alto-contraste="true"] input::placeholder,
+html[data-alto-contraste="true"] textarea::placeholder {
+    color: #dddddd !important;
+}
+
+html[data-alto-contraste="true"] :is(
+    .estrelas,
+    .experiencia-estrelas,
+    .estrelas-media,
+    .estrelas-card-avaliacao,
+    .estrelas-avaliacao-perfil,
+    .estrelas-experiencia-favorita
+) {
+    color: #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] .interruptor-visual {
+    background: #000000 !important;
+    outline: 2px solid #ffffff;
+}
+
+html[data-alto-contraste="true"] .interruptor input:checked + .interruptor-visual {
+    background: #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] .interruptor input:checked + .interruptor-visual::before {
+    background: #000000 !important;
+}
+
+
+/* =====================================================
+   ACESSIBILIDADE - NAVEGAÇÃO PELO TECLADO
+===================================================== */
+
+html[data-tema="escuro"] :focus-visible {
+    outline: 3px solid #93c5fd !important;
+    outline-offset: 4px;
+}
+
+html[data-alto-contraste="true"] :focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 4px;
+}
+
+
+/* =====================================================
+   ACESSIBILIDADE - REDUÇÃO DE ANIMAÇÕES
+===================================================== */
+
+html[data-reduzir-animacoes="true"],
+html[data-reduzir-animacoes="true"] *,
+html[data-reduzir-animacoes="true"] *::before,
+html[data-reduzir-animacoes="true"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+html[data-reduzir-animacoes="true"] :is(
+    .estatistica,
+    .card,
+    .card-destino,
+    .card-destino-favorito,
+    .card-experiencia,
+    .card-experiencia-perfil,
+    .card-experiencia-favorita,
+    .card-dica,
+    .remover-destino-favorito,
+    .remover-experiencia-favorita,
+    .foto-destino-favorito
+):hover {
+    transform: none !important;
+}
+
+
+/* =====================================================
+   PREFERÊNCIA DE MOVIMENTO DO SISTEMA
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+}
+
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .item-configuracao select {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        font-size: 16px;
+    }
+
+    html[data-tamanho-texto="grande"] {
+        zoom: 1.10;
+    }
+
+    html[data-tamanho-texto="extra-grande"] {
+        zoom: 1.20;
+    }
+
+}
+
+
+/* =====================================================
+   TAMANHO DE TEXTO PEQUENO
+===================================================== */
+
+html[data-tamanho-texto="pequeno"] {
+    zoom: 0.95;
+}
+
+
+/* =====================================================
+   SELETOR DE TEMAS
+===================================================== */
+
+.seletor-temas {
+    border: none;
+    padding: 0;
+    margin: 20px 0;
+    min-width: 0;
+}
+
+.seletor-temas legend {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pref-titulo);
+    margin-bottom: 15px;
+}
+
+.opcoes-temas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.opcao-tema {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 2px solid var(--pref-borda);
+    border-radius: 14px;
+    background: var(--pref-superficie);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.opcao-tema:hover {
+    border-color: var(--pref-azul);
+}
+
+.opcao-tema:has(input:checked) {
+    border-color: var(--pref-azul);
+    background: var(--pref-azul-claro);
+}
+
+.opcao-tema:has(input:focus-visible) {
+    outline: 3px solid var(--pref-azul);
+    outline-offset: 4px;
+}
+
+.opcao-tema input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.seletor-temas:disabled .opcao-tema {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+   PRÉVIAS DOS TEMAS
+===================================================== */
+
+.preview-tema {
+    height: 115px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #172554;
+}
+
+.preview-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 28px;
+    padding: 5px 9px;
+    background: #ffffff;
+    color: #2563eb;
+    font-size: 9px;
+    font-weight: 700;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.preview-conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px;
+}
+
+.preview-tema-escuro {
+    background: #0f172a;
+    color: #f1f5f9;
+    border-color: #475569;
+}
+
+.preview-tema-escuro .preview-cabecalho {
+    background: #1e293b;
+    color: #93c5fd;
+    border-color: #334155;
+}
+
+.preview-tema-sistema {
+    background: linear-gradient(
+        90deg,
+        #f1f5f9 50%,
+        #0f172a 50%
+    );
+}
+
+.preview-tema-sistema .preview-cabecalho {
+    background: linear-gradient(
+        90deg,
+        #ffffff 50%,
+        #1e293b 50%
+    );
+}
+
+
+/* =====================================================
+   IDENTIFICAÇÃO DOS TEMAS
+===================================================== */
+
+.nome-opcao-tema {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pref-titulo);
+}
+
+.nome-opcao-tema i {
+    color: var(--pref-azul);
+}
+
+.descricao-opcao-tema {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--pref-texto-secundario);
+}
+
+.indicador-tema {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 11px;
+}
+
+.opcao-tema:has(input:checked) .indicador-tema {
+    display: flex;
+}
+
+.informacao-tema {
+    color: var(--pref-texto-secundario);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* =====================================================
+   PRÉVIA DE ACESSIBILIDADE
+===================================================== */
+
+.preview-acessibilidade {
+    padding: 20px;
+    margin: 20px 0;
+    border: 1px solid var(--pref-borda);
+    border-radius: 12px;
+    background: var(--pref-superficie-secundaria);
+    color: var(--pref-texto);
+}
+
+.preview-acessibilidade h4 {
+    margin-bottom: 8px;
+    color: var(--pref-titulo);
+}
+
+.preview-acessibilidade p {
+    line-height: 1.7;
+    color: var(--pref-texto-secundario);
+}
+
+.acoes-preferencias {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+
+/* =====================================================
+   ALTO CONTRASTE NOS SELETORES
+===================================================== */
+
+html[data-alto-contraste="true"] .opcao-tema {
+    background: #000000;
+    border-color: #ffffff;
+}
+
+html[data-alto-contraste="true"]
+.opcao-tema:has(input:checked) {
+    border-color: #ffff00;
+    outline: 2px solid #ffff00;
+}
+
+html[data-alto-contraste="true"] .preview-acessibilidade {
+    background: #000000;
+    border-color: #ffffff;
+}
+
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .opcoes-temas {
+        grid-template-columns: 1fr;
+    }
+
+    .preview-tema {
+        height: 135px;
+    }
+
+    .acoes-preferencias {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acoes-preferencias button {
+        width: 100%;
+    }
+
+}
+
+
+/* =====================================================
+   FIM DAS PREFERÊNCIAS GLOBAIS
+===================================================== */

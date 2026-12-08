@@ -6,19 +6,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta
+        name="description"
+        content="Entre na sua conta TripInsight e organize suas próximas viagens."
+    >
+
     <title>Login | TripInsight</title>
 
+
+    <!-- PREFERÊNCIAS GLOBAIS -->
+
+    <script src="../JS/preferencias.js"></script>
+
+
+    <!-- ESTILIZAÇÃO -->
+
     <link rel="stylesheet" href="../CSS/login.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
+
 </head>
 
 <body>
 
-    <div class="login-container">
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <main class="login-container">
+
+        <!-- LOGO -->
 
         <div class="logo">
-            <span>✈</span>
+
+            <span aria-hidden="true">✈</span>
+
             <h1>TripInsight</h1>
+
         </div>
+
+
+        <!-- APRESENTAÇÃO -->
 
         <h2>Bem-vindo de volta!</h2>
 
@@ -26,7 +51,12 @@
             Faça login para continuar
         </p>
 
+
+        <!-- FORMULÁRIO DE LOGIN -->
+
         <form id="loginForm">
+
+            <!-- E-MAIL -->
 
             <label for="email">
                 E-mail
@@ -39,6 +69,9 @@
                 autocomplete="email"
                 required
             >
+
+
+            <!-- SENHA -->
 
             <label for="senha">
                 Senha
@@ -54,20 +87,30 @@
                     required
                 >
 
+
+                <!-- MOSTRAR OU OCULTAR SENHA -->
+
                 <button
                     type="button"
                     id="mostrarSenha"
                     class="olho"
-                    aria-label="Mostrar senha">
+                    aria-label="Mostrar senha"
+                    aria-controls="senha"
+                    title="Mostrar ou ocultar senha"
+                >
 
                     <img
                         src="https://img.icons8.com/?size=100&id=986&format=png&color=000000"
-                        alt="Mostrar senha"
+                        alt=""
+                        aria-hidden="true"
                     >
 
                 </button>
 
             </div>
+
+
+            <!-- RECUPERAÇÃO DE SENHA -->
 
             <div class="recuperar-senha">
 
@@ -77,9 +120,13 @@
 
             </div>
 
+
+            <!-- BOTÃO ENTRAR -->
+
             <button
                 type="submit"
-                class="botao-login">
+                class="botao-login"
+            >
 
                 Entrar
 
@@ -87,7 +134,18 @@
 
         </form>
 
-        <p id="mensagem"></p>
+
+        <!-- MENSAGENS DO SISTEMA -->
+
+        <p
+            id="mensagem"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+        ></p>
+
+
+        <!-- CRIAR CONTA -->
 
         <p class="cadastro-texto">
 
@@ -99,11 +157,13 @@
 
         </p>
 
-    </div>
+    </main>
+
+
+    <!-- FUNCIONALIDADES DO LOGIN -->
 
     <script src="../JS/login.js"></script>
 
 </body>
 
 </html>
-

@@ -8,8 +8,18 @@
 
     <title>Experiências | TripInsight</title>
 
+    <!-- PREFERÊNCIAS DO USUÁRIO -->
+
+    <script src="../JS/preferencias.js"></script>
+
+    <!-- ESTILOS -->
+
     <link rel="stylesheet" href="../CSS/experiencia.css">
     <link rel="stylesheet" href="../CSS/header.css">
+    <link rel="stylesheet" href="../CSS/preferencias.css">
+
+    <!-- ÍCONES -->
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 </head>
@@ -47,7 +57,7 @@
                 class="botao-publicar"
                 id="abrirFormulario"
             >
-                <i class="fa-solid fa-plus"></i>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 Compartilhar experiência
             </button>
 
@@ -83,7 +93,7 @@
                         id="fecharFormulario"
                         aria-label="Fechar formulário"
                     >
-                        <i class="fa-solid fa-xmark"></i>
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
 
                 </div>
@@ -188,6 +198,7 @@
                     <p
                         id="mensagemFormulario"
                         class="mensagem"
+                        role="status"
                         aria-live="polite"
                     ></p>
 
@@ -235,7 +246,11 @@
 
                 </div>
 
-                <span id="contadorExperiencias" class="contador">
+                <span
+                    id="contadorExperiencias"
+                    class="contador"
+                    aria-live="polite"
+                >
                     0 experiências
                 </span>
 
@@ -249,7 +264,10 @@
 
                 <div class="carregando">
 
-                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <i
+                        class="fa-solid fa-spinner fa-spin"
+                        aria-hidden="true"
+                    ></i>
 
                     Carregando experiências...
 
@@ -262,7 +280,7 @@
     </main>
 
 
-    <!-- MODELO DA ÁREA DE COMENTÁRIOS -->
+    <!-- MODELO DAS INTERAÇÕES DA EXPERIÊNCIA -->
 
     <template id="templateComentarios">
 
@@ -270,13 +288,41 @@
 
             <div class="botoes-interacao">
 
+                <!-- BOTÃO DE FAVORITAR -->
+
+                <button
+                    type="button"
+                    class="botao-favoritar-experiencia"
+                    aria-label="Favoritar experiência"
+                    aria-pressed="false"
+                    title="Adicionar aos favoritos"
+                    disabled
+                >
+
+                    <i
+                        class="fa-regular fa-heart icone-favorito-experiencia"
+                        aria-hidden="true"
+                    ></i>
+
+                    <span class="texto-favorito-experiencia">
+                        Favoritar
+                    </span>
+
+                </button>
+
+
+                <!-- BOTÃO DE COMENTÁRIOS -->
+
                 <button
                     type="button"
                     class="botao-comentarios"
                     aria-expanded="false"
                 >
 
-                    <i class="fa-regular fa-comment"></i>
+                    <i
+                        class="fa-regular fa-comment"
+                        aria-hidden="true"
+                    ></i>
 
                     <span class="contador-comentarios">
                         Comentários
@@ -287,7 +333,17 @@
             </div>
 
 
-            <!-- ÁREA EXPANSÍVEL -->
+            <!-- MENSAGEM DOS FAVORITOS -->
+
+            <p
+                class="mensagem-favorito-experiencia"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+            ></p>
+
+
+            <!-- ÁREA EXPANSÍVEL DE COMENTÁRIOS -->
 
             <section class="area-comentarios" hidden>
 
@@ -310,7 +366,10 @@
                         aria-label="Fechar comentários"
                     >
 
-                        <i class="fa-solid fa-xmark"></i>
+                        <i
+                            class="fa-solid fa-xmark"
+                            aria-hidden="true"
+                        ></i>
 
                     </button>
 
@@ -325,7 +384,10 @@
 
                         <div class="avatar-comentario-atual">
 
-                            <i class="fa-solid fa-user"></i>
+                            <i
+                                class="fa-solid fa-user"
+                                aria-hidden="true"
+                            ></i>
 
                         </div>
 
@@ -351,7 +413,10 @@
                                     class="botao-enviar-comentario"
                                 >
 
-                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <i
+                                        class="fa-solid fa-paper-plane"
+                                        aria-hidden="true"
+                                    ></i>
 
                                     Comentar
 
@@ -365,6 +430,7 @@
 
                     <p
                         class="mensagem-comentario"
+                        role="status"
                         aria-live="polite"
                     ></p>
 
@@ -377,7 +443,10 @@
 
                     <div class="carregando-comentarios">
 
-                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <i
+                            class="fa-solid fa-spinner fa-spin"
+                            aria-hidden="true"
+                        ></i>
 
                         Carregando comentários...
 
@@ -400,7 +469,10 @@
 
             <div class="avatar-comentario">
 
-                <i class="fa-solid fa-user"></i>
+                <i
+                    class="fa-solid fa-user"
+                    aria-hidden="true"
+                ></i>
 
             </div>
 
@@ -430,7 +502,10 @@
                             hidden
                         >
 
-                            <i class="fa-solid fa-trash"></i>
+                            <i
+                                class="fa-solid fa-trash"
+                                aria-hidden="true"
+                            ></i>
 
                         </button>
 

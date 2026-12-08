@@ -3,600 +3,4956 @@
    TRIPINSIGHT | DASHBOARD
 ========================================================= */
 
+(() => {
 
-/* -------------------- CONFIGURAÇÕES -------------------- */
-
-const API_URL = "http://127.0.0.1:8000";
-
-const CHAVE_USUARIO = "usuario";
-const CHAVE_PLANO = "planoViagem";
+    "use strict";
 
 
-/* -------------------- USUÁRIO LOGADO -------------------- */
+    /* CONFIGURAÇÕES */
 
-let usuario = null;
+    const API_URL = "http://127.0.0.1:8000";
 
-try {
-    usuario = JSON.parse(localStorage.getItem(CHAVE_USUARIO));
-} catch (erro) {
-    console.error("Erro ao recuperar usuário:", erro);
-}
+    const CHAVE_USUARIO = "usuario";
+    const CHAVE_PLANO = "planoViagem";
 
-
-/* -------------------- ELEMENTOS -------------------- */
-
-const elementoNome = document.getElementById("nomeUsuario");
-
-const elementoViagens = document.getElementById("totalViagens");
-const elementoOrcamento = document.getElementById("orcamentoTotal");
-const elementoFavoritos = document.getElementById("totalFavoritos");
-const elementoExperiencias = document.getElementById("totalExperiencias");
-
-const secaoViagens = document.getElementById("minhasViagens");
-
-const planejarViagem = document.getElementById("planejarViagem");
-const planejarViagemVazio = document.getElementById("planejarViagemVazio");
+    const $ = (id) => document.getElementById(id);
 
 
-/* -------------------- VERIFICAR LOGIN -------------------- */
+    /* DESTINOS E IMAGENS */
 
-if (!usuario || !usuario.id) {
-
-    window.location.href = "login.html";
-
-} else {
-
-    inicializarDashboard();
-
-}
-
-
-/* -------------------- INICIALIZAÇÃO -------------------- */
-
-function inicializarDashboard() {
-
-    mostrarUsuario();
-    carregarDashboard();
-
-    if (planejarViagem) {
-        planejarViagem.addEventListener("click", abrirPlanejamento);
-    }
-
-    if (planejarViagemVazio) {
-        planejarViagemVazio.addEventListener("click", abrirPlanejamento);
-    }
-
-}
+    const DESTINOS = {
+        "gramado": "Gramado",
+        "porto-de-galinhas": "Porto de Galinhas",
+        "salvador": "Salvador",
+        "rio-de-janeiro": "Rio de Janeiro",
+        "foz-do-iguacu": "Foz do Iguaçu",
+        "maragogi": "Maragogi",
+        "lencois-maranhenses": "Lençóis Maranhenses",
+        "bonito": "Bonito",
+        "campos-do-jordao": "Campos do Jordão"
+    };
 
 
-/* -------------------- MOSTRAR USUÁRIO -------------------- */
+    /* STATUS DAS VIAGENS */
 
-function mostrarUsuario() {
+    const STATUS = {
+        planejada: {
+            nome: "Planejada",
+            icone: "fa-calendar-check"
+        },
+        em_andamento: {
+            nome: "Em andamento",
+            icone: "fa-plane"
+        },
+        concluida: {
+            nome: "Concluída",
+            icone: "fa-circle-check"
+        },
+        cancelada: {
+            nome: "Cancelada",
+            icone: "fa-circle-xmark"
+        }
+    };
 
-    if (elementoNome) {
-        elementoNome.textContent = usuario.nome || "Viajante";
-    }
 
-    // A foto de perfil e a inicial do usuário
-    // são gerenciadas pelo arquivo header.js.
+    /* CATEGORIAS FINANCEIRAS */
 
-}
+    const CATEGORIAS = {
+        hospedagem: {
+            nome: "Hospedagem",
+            cor: "#2563eb",
+            icone: "fa-bed"
+        },
+        alimentacao: {
+            nome: "Alimentação",
+            cor: "#f59e0b",
+            icone: "fa-utensils"
+        },
+        transporte: {
+            nome: "Transporte",
+            cor: "#8b5cf6",
+            icone: "fa-car"
+        },
+        passeios: {
+            nome: "Passeios",
+            cor: "#14b8a6",
+            icone: "fa-map-location-dot"
+        },
+        compras: {
+            nome: "Compras",
+            cor: "#ec4899",
+            icone: "fa-bag-shopping"
+        },
+        documentacao: {
+            nome: "Documentação",
+            cor: "#64748b",
+            icone: "fa-passport"
+        },
+        saude: {
+            nome: "Saúde",
+            cor: "#ef4444",
+            icone: "fa-kit-medical"
+        },
+        outros: {
+            nome: "Outros",
+            cor: "#06b6d4",
+            icone: "fa-wallet"
+        }
+    };
 
 
-/* -------------------- RECUPERAR PLANEJAMENTOS -------------------- */
+    /* ESTADO DA APLICAÇÃO */
 
-function obterPlanoViagem() {
+    let usuario = recuperarUsuario();
 
-    try {
+    let viagens = [];
+    let viagemSelecionada = null;
 
-        const dados = JSON.parse(
-            localStorage.getItem(CHAVE_PLANO)
-        );
+    let filtroAtual = "todos";
+    let pesquisaAtual = "";
+    let ordenacaoAtual = "recentes";
 
-        if (!Array.isArray(dados)) {
-            return [];
+    let despesaEditando = null;
+
+    let carregandoDashboard = false;
+    let processandoDespesa = false;
+    let processandoExclusao = false;
+
+    let acaoExclusao = null;
+
+    let modalGerenciamento = null;
+    let modalExclusao = null;
+
+    let numeroRequisicaoGerenciamento = 0;
+
+
+    /* =====================================================
+       FUNÇÕES AUXILIARES
+    ===================================================== */
+
+    function recuperarUsuario() {
+
+        try {
+            return JSON.parse(
+                localStorage.getItem(CHAVE_USUARIO)
+            );
+        } catch {
+            return null;
         }
 
-        // Mostra somente as viagens do usuário logado.
-        // Registros antigos sem usuarioId são mantidos
-        // para compatibilidade com os planejamentos anteriores.
+    }
 
-        return dados.filter((viagem) => {
 
-            if (!viagem || typeof viagem !== "object") {
-                return false;
-            }
+    function verificarSessao() {
+
+        const atual = recuperarUsuario();
+
+        if (
+            !atual ||
+            !atual.id ||
+            !usuario ||
+            String(atual.id) !== String(usuario.id)
+        ) {
+            window.location.replace("login.html");
+            return false;
+        }
+
+        usuario = atual;
+
+        return true;
+
+    }
+
+
+    function normalizarTexto(valor) {
+
+        return String(valor ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+
+    }
+
+
+    function obterSlug(valor) {
+
+        const slug = normalizarTexto(valor)
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+
+        return Object.hasOwn(DESTINOS, slug)
+            ? slug
+            : null;
+
+    }
+
+
+    function numero(valor) {
+
+        const convertido = Number(valor);
+
+        return Number.isFinite(convertido)
+            ? convertido
+            : 0;
+
+    }
+
+
+    function formatarMoeda(valor) {
+
+        if (
+            valor === null ||
+            valor === undefined ||
+            valor === ""
+        ) {
+            return "Não definido";
+        }
+
+        return numero(valor).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+    }
+
+
+    function formatarPercentual(valor) {
+
+        if (valor === null || valor === undefined) {
+            return "—";
+        }
+
+        return `${numero(valor).toLocaleString("pt-BR", {
+            maximumFractionDigits: 1
+        })}%`;
+
+    }
+
+
+    function formatarData(data) {
+
+        if (!data) return "Não informada";
+
+        const resultado = String(data).match(
+            /^(\d{4})-(\d{2})-(\d{2})/
+        );
+
+        if (!resultado) return String(data);
+
+        return `${resultado[3]}/${resultado[2]}/${resultado[1]}`;
+
+    }
+
+
+    function dataLocalAtual() {
+
+        const hoje = new Date();
+
+        const ano = hoje.getFullYear();
+
+        const mes = String(
+            hoje.getMonth() + 1
+        ).padStart(2, "0");
+
+        const dia = String(
+            hoje.getDate()
+        ).padStart(2, "0");
+
+        return `${ano}-${mes}-${dia}`;
+
+    }
+
+
+    function diferencaDias(inicio, fim) {
+
+        if (!inicio || !fim) return null;
+
+        const primeiro = Date.parse(`${inicio}T00:00:00Z`);
+        const segundo = Date.parse(`${fim}T00:00:00Z`);
+
+        if (
+            !Number.isFinite(primeiro) ||
+            !Number.isFinite(segundo)
+        ) {
+            return null;
+        }
+
+        return Math.round(
+            (segundo - primeiro) / 86400000
+        );
+
+    }
+
+
+    function formatarPeriodo(viagem) {
+
+        if (!viagem.data_ida && !viagem.data_volta) {
+            return "Datas não informadas";
+        }
+
+        if (!viagem.data_volta) {
+            return `Ida: ${formatarData(viagem.data_ida)}`;
+        }
+
+        if (!viagem.data_ida) {
+            return `Volta: ${formatarData(viagem.data_volta)}`;
+        }
+
+        return `${formatarData(viagem.data_ida)} até ${formatarData(viagem.data_volta)}`;
+
+    }
+
+
+    function formatarDuracao(viagem) {
+
+        const dias = viagem.duracao_dias;
+        const noites = viagem.duracao_noites;
+
+        if (dias === null || dias === undefined) {
+            return "Duração não definida";
+        }
+
+        return `${dias} ${dias === 1 ? "dia" : "dias"} e ${noites ?? 0} ${noites === 1 ? "noite" : "noites"}`;
+
+    }
+
+
+    function formatarPerfil(valor) {
+
+        const perfis = {
+            sozinho: "Sozinho",
+            casal: "Casal",
+            familia: "Família",
+            amigos: "Amigos",
+            grupo: "Grupo"
+        };
+
+        return perfis[normalizarTexto(valor)]
+            || valor
+            || "Não informado";
+
+    }
+
+
+    function formatarEstilo(valor) {
+
+        const estilos = {
+            economico: "Econômico",
+            intermediario: "Intermediário",
+            confortavel: "Confortável"
+        };
+
+        return estilos[normalizarTexto(valor)]
+            || valor
+            || "Não informado";
+
+    }
+
+
+    function definirTexto(id, valor) {
+
+        const elemento = $(id);
+
+        if (elemento) {
+            elemento.textContent = valor ?? "—";
+        }
+
+    }
+
+
+    function definirTextos(ids, valor) {
+
+        ids.forEach((id) => {
+            definirTexto(id, valor);
+        });
+
+    }
+
+
+    function definirOculto(elemento, oculto) {
+
+        if (!elemento) return;
+
+        elemento.hidden = oculto;
+
+        if (!oculto) {
+            elemento.style.removeProperty("display");
+        }
+
+    }
+
+
+    function criarElemento(tag, classe, texto) {
+
+        const elemento = document.createElement(tag);
+
+        if (classe) {
+            elemento.className = classe;
+        }
+
+        if (texto !== undefined && texto !== null) {
+            elemento.textContent = texto;
+        }
+
+        return elemento;
+
+    }
+
+
+    function criarIcone(classe) {
+
+        const icone = criarElemento(
+            "i",
+            `fa-solid ${classe}`
+        );
+
+        icone.setAttribute("aria-hidden", "true");
+
+        return icone;
+
+    }
+
+
+    function criarBotao(classe, texto, icone, acao) {
+
+        const botao = criarElemento("button", classe);
+
+        botao.type = "button";
+
+        if (icone) {
+            botao.appendChild(criarIcone(icone));
+        }
+
+        if (texto) {
+            botao.appendChild(
+                criarElemento("span", "", texto)
+            );
+        }
+
+        if (acao) {
+            botao.addEventListener("click", acao);
+        }
+
+        return botao;
+
+    }
+
+
+    function mensagemErro(erro) {
+
+        return erro instanceof Error
+            ? erro.message
+            : "Ocorreu um erro inesperado.";
+
+    }
+
+
+    /* =====================================================
+       COMUNICAÇÃO COM A API
+    ===================================================== */
+
+    function rotaUsuario() {
+
+        return `/usuarios/${encodeURIComponent(usuario.id)}`;
+
+    }
+
+
+    function rotaPlanejamentos() {
+
+        return `${rotaUsuario()}/planejamentos`;
+
+    }
+
+
+    function rotaViagem(id) {
+
+        return `${rotaPlanejamentos()}/${encodeURIComponent(id)}`;
+
+    }
+
+
+    async function requisitar(rota, opcoes = {}) {
+
+        if (!verificarSessao()) {
+            throw new Error("Sua sessão foi encerrada.");
+        }
+
+        const contaRequisicao = String(usuario.id);
+
+        const controlador = new AbortController();
+
+        const limite = setTimeout(() => {
+            controlador.abort();
+        }, 20000);
+
+        try {
+
+            const resposta = await fetch(
+                `${API_URL}${rota}`,
+                {
+                    ...opcoes,
+                    signal: controlador.signal,
+                    headers: {
+                        "Accept": "application/json",
+                        ...(opcoes.body
+                            ? {
+                                "Content-Type": "application/json"
+                            }
+                            : {}),
+                        ...opcoes.headers
+                    }
+                }
+            );
+
+            const dados = await resposta.json()
+                .catch(() => null);
+
+            const atual = recuperarUsuario();
 
             if (
-                viagem.usuarioId === undefined ||
-                viagem.usuarioId === null
+                !atual ||
+                String(atual.id) !== contaRequisicao
             ) {
-                return true;
+                throw new Error("A conta ativa foi alterada.");
             }
 
-            return String(viagem.usuarioId) === String(usuario.id);
+            if (!resposta.ok) {
+
+                let mensagem = dados?.detail
+                    || dados?.mensagem
+                    || "Não foi possível concluir a operação.";
+
+                if (Array.isArray(mensagem)) {
+
+                    mensagem = mensagem.map((item) => {
+
+                        const campo = item.loc
+                            ?.filter((parte) => parte !== "body")
+                            .join(".");
+
+                        return `${campo || "Campo"}: ${item.msg}`;
+
+                    }).join(" | ");
+
+                }
+
+                if (typeof mensagem !== "string") {
+                    mensagem = "Dados inválidos ou operação não permitida.";
+                }
+
+                throw new Error(mensagem);
+
+            }
+
+            return dados;
+
+        } catch (erro) {
+
+            if (erro.name === "AbortError") {
+                throw new Error(
+                    "O servidor demorou para responder. Atualize os dados antes de tentar novamente."
+                );
+            }
+
+            if (erro instanceof TypeError) {
+                throw new Error(
+                    "Não foi possível conectar ao servidor. Verifique se o FastAPI está funcionando."
+                );
+            }
+
+            throw erro;
+
+        } finally {
+
+            clearTimeout(limite);
+
+        }
+
+    }
+
+
+    /* =====================================================
+       NOTIFICAÇÕES
+    ===================================================== */
+
+    function mostrarMensagem(elemento, texto, tipo = "info") {
+
+        if (!elemento) return;
+
+        elemento.textContent = texto || "";
+
+        elemento.classList.remove(
+            "sucesso",
+            "erro",
+            "alerta",
+            "info"
+        );
+
+        elemento.classList.add(tipo);
+
+        definirOculto(elemento, !texto);
+
+    }
+
+
+    function notificar(texto, tipo = "sucesso") {
+
+        let container = $("notificacoesDashboard")
+            || document.querySelector(".notificacoes-dashboard");
+
+        if (!container) {
+
+            container = criarElemento(
+                "div",
+                "notificacoes-dashboard"
+            );
+
+            container.id = "notificacoesDashboard";
+
+            container.setAttribute("aria-live", "polite");
+
+            document.body.appendChild(container);
+
+        }
+
+        const notificacao = criarElemento(
+            "div",
+            `notificacao-dashboard ${tipo}`
+        );
+
+        notificacao.setAttribute(
+            "role",
+            tipo === "erro" ? "alert" : "status"
+        );
+
+        const icones = {
+            sucesso: "fa-circle-check",
+            erro: "fa-circle-exclamation",
+            alerta: "fa-triangle-exclamation",
+            info: "fa-circle-info"
+        };
+
+        notificacao.appendChild(
+            criarIcone(icones[tipo] || icones.info)
+        );
+
+        notificacao.appendChild(
+            criarElemento("p", "", texto)
+        );
+
+        const fechar = criarBotao(
+            "",
+            "",
+            "fa-xmark",
+            () => notificacao.remove()
+        );
+
+        fechar.setAttribute(
+            "aria-label",
+            "Fechar notificação"
+        );
+
+        notificacao.appendChild(fechar);
+
+        container.appendChild(notificacao);
+
+        setTimeout(() => {
+            notificacao.remove();
+        }, tipo === "erro" ? 10000 : 5500);
+
+    }
+
+
+    /* =====================================================
+       IMPORTAR PLANEJAMENTOS ANTIGOS
+    ===================================================== */
+
+    function recuperarPlanoLegado() {
+
+        try {
+
+            const dados = JSON.parse(
+                localStorage.getItem(CHAVE_PLANO)
+            );
+
+            return Array.isArray(dados) ? dados : [];
+
+        } catch {
+
+            return [];
+
+        }
+
+    }
+
+
+    function obterOrcamentoLegado(viagem) {
+
+        const valores = [
+            viagem.orcamentoMaximo,
+            viagem.orcamento,
+            viagem.orcamentoTotal,
+            viagem.valor,
+            viagem.valor_estimado
+        ];
+
+        for (const valor of valores) {
+
+            if (
+                valor === null ||
+                valor === undefined ||
+                String(valor).trim() === ""
+            ) {
+                continue;
+            }
+
+            let texto = String(valor)
+                .replace(/[R$\s]/g, "");
+
+            if (texto.includes(",")) {
+
+                texto = texto
+                    .replace(/\./g, "")
+                    .replace(",", ".");
+
+            }
+
+            const convertido = Number(texto);
+
+            if (
+                Number.isFinite(convertido) &&
+                convertido >= 0 &&
+                convertido <= 9999999999.99
+            ) {
+                return convertido.toFixed(2);
+            }
+
+        }
+
+        return null;
+
+    }
+
+
+    function gerarIdentificadorLegado() {
+
+        return window.crypto?.randomUUID?.()
+            || `legado-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+    }
+
+
+    function validarDataLegada(valor) {
+
+        if (
+            typeof valor !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(valor)
+        ) {
+            return null;
+        }
+
+        const data = new Date(`${valor}T00:00:00Z`);
+
+        if (!Number.isFinite(data.getTime())) {
+            return null;
+        }
+
+        return data.toISOString().slice(0, 10) === valor
+            ? valor
+            : null;
+
+    }
+
+
+    function prepararViagemLegada(viagem) {
+
+        const slug = obterSlug(
+            viagem.slug || viagem.destino || viagem.nome
+        );
+
+        const destino = slug
+            ? DESTINOS[slug]
+            : String(
+                viagem.outroDestino ||
+                viagem.destino ||
+                viagem.nome ||
+                "Destino personalizado"
+            ).trim().slice(0, 100);
+
+        const ida = validarDataLegada(viagem.dataIda);
+        const volta = validarDataLegada(viagem.dataVolta);
+
+        const quantidade = Number(
+            viagem.quantidadeViajantes || 1
+        );
+
+        return {
+            identificador_legado: String(viagem.id).slice(0, 150),
+
+            nome_viagem: String(
+                viagem.nome || destino
+            ).trim().slice(0, 150) || destino,
+
+            destino: destino || "Destino personalizado",
+
+            destino_slug: slug,
+
+            cidade_origem: String(
+                viagem.cidadeOrigem || ""
+            ).trim().slice(0, 100) || null,
+
+            data_ida: ida,
+
+            data_volta: ida && volta && volta < ida
+                ? null
+                : volta,
+
+            quantidade_viajantes:
+                Number.isInteger(quantidade) &&
+                quantidade >= 1 &&
+                quantidade <= 100
+                    ? quantidade
+                    : 1,
+
+            perfil_viagem: String(
+                viagem.perfilViagem || ""
+            ).slice(0, 50) || null,
+
+            estilo_viagem: String(
+                viagem.estiloViagem || ""
+            ).slice(0, 50) || null,
+
+            orcamento_planejado: obterOrcamentoLegado(viagem),
+
+            observacoes: String(
+                viagem.observacoes || ""
+            ).slice(0, 3000) || null,
+
+            status: Object.hasOwn(STATUS, viagem.status)
+                ? viagem.status
+                : "planejada"
+        };
+
+    }
+
+
+    async function importarPlanejamentosAntigos() {
+
+        const registros = recuperarPlanoLegado();
+
+        let alterado = false;
+
+        const registrosUsuario = registros.filter((viagem) => {
+
+            return viagem &&
+                typeof viagem === "object" &&
+                viagem.usuarioId !== null &&
+                viagem.usuarioId !== undefined &&
+                String(viagem.usuarioId) === String(usuario.id);
 
         });
 
-    } catch (erro) {
+        if (!registrosUsuario.length) return;
 
-        console.error("Erro ao recuperar planejamentos:", erro);
+        registrosUsuario.forEach((viagem) => {
 
-        return [];
+            if (!viagem.id) {
+
+                viagem.id = gerarIdentificadorLegado();
+
+                alterado = true;
+
+            }
+
+        });
+
+        if (alterado) {
+
+            try {
+
+                localStorage.setItem(
+                    CHAVE_PLANO,
+                    JSON.stringify(registros)
+                );
+
+            } catch {
+
+                notificar(
+                    "Não foi possível preparar os planejamentos antigos para importação.",
+                    "alerta"
+                );
+
+                return;
+
+            }
+
+        }
+
+        let importados = 0;
+        let falhas = 0;
+
+        for (const viagem of registrosUsuario) {
+
+            try {
+
+                const dados = prepararViagemLegada(viagem);
+
+                await requisitar(
+                    `${rotaPlanejamentos()}/importar`,
+                    {
+                        method: "POST",
+                        body: JSON.stringify(dados)
+                    }
+                );
+
+                const atuais = recuperarPlanoLegado();
+
+                const restantes = atuais.filter((item) => {
+
+                    if (!item || typeof item !== "object") {
+                        return true;
+                    }
+
+                    return !(
+                        String(item.id) === String(viagem.id) &&
+                        String(item.usuarioId) === String(usuario.id)
+                    );
+
+                });
+
+                localStorage.setItem(
+                    CHAVE_PLANO,
+                    JSON.stringify(restantes)
+                );
+
+                importados++;
+
+            } catch (erro) {
+
+                falhas++;
+
+                console.error(
+                    "Erro ao importar planejamento:",
+                    erro
+                );
+
+            }
+
+        }
+
+        if (importados) {
+
+            notificar(
+                `${importados} ${importados === 1 ? "planejamento recuperado" : "planejamentos recuperados"} com sucesso.`
+            );
+
+        }
+
+        if (falhas) {
+
+            notificar(
+                "Alguns planejamentos antigos não foram importados. Eles foram mantidos no navegador.",
+                "alerta"
+            );
+
+        }
 
     }
 
-}
+
+    /* =====================================================
+       CARREGAR DASHBOARD
+    ===================================================== */
+
+    function mostrarUsuario() {
+
+        definirTexto(
+            "nomeUsuario",
+            usuario.nome || "Viajante"
+        );
+
+    }
 
 
-/* -------------------- FORMATAR MOEDA -------------------- */
+    function obterContainerViagens() {
 
-function formatarMoeda(valor) {
+        let container = $("listaViagensDashboard");
 
-    return Number(valor || 0).toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
+        if (!container) {
 
-}
-
-
-/* -------------------- OBTER ORÇAMENTO -------------------- */
-
-function obterValorOrcamento(viagem) {
-
-    const possiveisValores = [
-        viagem.orcamento,
-        viagem.orcamentoTotal,
-        viagem.valor,
-        viagem.valor_estimado,
-        viagem.orcamentoMaximo
-    ];
-
-    for (const valor of possiveisValores) {
-
-        if (
-            typeof valor === "number" &&
-            Number.isFinite(valor)
-        ) {
-            return valor;
-        }
-
-        if (
-            typeof valor === "string" &&
-            valor.trim() !== ""
-        ) {
-
-            const convertido = Number(
-                valor
-                    .replace(/[R$\s]/g, "")
-                    .replace(/\./g, "")
-                    .replace(",", ".")
+            container = criarElemento(
+                "div",
+                "viagens-grid"
             );
 
-            if (Number.isFinite(convertido)) {
-                return convertido;
+            container.id = "listaViagensDashboard";
+
+            $("minhasViagens")?.appendChild(container);
+
+        }
+
+        return container;
+
+    }
+
+
+    function mostrarEstadoViagens(estado) {
+
+        const secao = $("minhasViagens");
+
+        if (!secao) return;
+
+        const estados = {
+            vazio: secao.querySelector(".estado-vazio"),
+            carregando: secao.querySelector(".estado-carregando"),
+            semResultados: secao.querySelector(".estado-sem-resultados"),
+            erro: secao.querySelector(".estado-erro"),
+            lista: obterContainerViagens()
+        };
+
+        Object.entries(estados).forEach(([nome, elemento]) => {
+
+            definirOculto(elemento, nome !== estado);
+
+        });
+
+        if (
+            estado !== "lista" &&
+            !estados[estado]
+        ) {
+
+            const container = obterContainerViagens();
+
+            container.replaceChildren();
+
+            definirOculto(container, false);
+
+            const bloco = criarElemento(
+                "div",
+                estado === "erro"
+                    ? "estado-erro"
+                    : "estado-sem-resultados"
+            );
+
+            bloco.style.gridColumn = "1 / -1";
+
+            const mensagens = {
+                carregando: "Carregando seus planejamentos...",
+                vazio: "Você ainda não possui viagens planejadas.",
+                semResultados: "Nenhuma viagem corresponde aos filtros.",
+                erro: "Não foi possível carregar suas viagens."
+            };
+
+            bloco.appendChild(
+                criarIcone(
+                    estado === "erro"
+                        ? "fa-circle-exclamation"
+                        : "fa-suitcase-rolling"
+                )
+            );
+
+            bloco.appendChild(
+                criarElemento("p", "", mensagens[estado])
+            );
+
+            if (estado === "erro") {
+
+                bloco.appendChild(
+                    criarBotao(
+                        "btn-secundario",
+                        "Tentar novamente",
+                        "fa-rotate-right",
+                        carregarDashboard
+                    )
+                );
+
+            }
+
+            if (estado === "vazio") {
+
+                bloco.appendChild(
+                    criarBotao(
+                        "btn-principal",
+                        "Planejar uma viagem",
+                        "fa-plus",
+                        abrirPlanejamento
+                    )
+                );
+
+            }
+
+            container.appendChild(bloco);
+
+        }
+
+    }
+
+
+    async function carregarDashboard() {
+
+        if (
+            carregandoDashboard ||
+            !verificarSessao()
+        ) {
+            return;
+        }
+
+        carregandoDashboard = true;
+
+        const atualizar = $("atualizarDashboard")
+            || $("btnAtualizarDashboard")
+            || document.querySelector(".btn-atualizar");
+
+        if (atualizar) {
+
+            atualizar.disabled = true;
+
+            atualizar.classList.add("carregando");
+
+        }
+
+        mostrarEstadoViagens("carregando");
+
+        mostrarMensagem(
+            $("mensagemDashboard"),
+            ""
+        );
+
+        try {
+
+            await importarPlanejamentosAntigos();
+
+            const resultados = await Promise.allSettled([
+
+                requisitar(
+                    `${rotaUsuario()}/dashboard`
+                ),
+
+                requisitar(
+                    rotaPlanejamentos()
+                ),
+
+                requisitar(
+                    `${rotaPlanejamentos()}/resumo`
+                )
+
+            ]);
+
+            if (resultados[1].status !== "fulfilled") {
+                throw resultados[1].reason;
+            }
+
+            if (!Array.isArray(resultados[1].value)) {
+                throw new Error(
+                    "O servidor retornou uma lista de viagens inválida."
+                );
+            }
+
+            viagens = resultados[1].value;
+
+            const dashboard =
+                resultados[0].status === "fulfilled"
+                    ? resultados[0].value
+                    : null;
+
+            const resumo =
+                resultados[2].status === "fulfilled"
+                    ? resultados[2].value
+                    : dashboard?.resumo_financeiro
+                        || calcularResumoLocal();
+
+            atualizarIndicadores(dashboard, resumo);
+
+            atualizarFinanceiro(resumo);
+
+            atualizarContadoresFiltros();
+
+            renderizarViagens();
+
+            if (!dashboard) {
+
+                mostrarMensagem(
+                    $("mensagemDashboard"),
+                    "As viagens foram carregadas, mas os indicadores de favoritos e experiências estão temporariamente indisponíveis.",
+                    "alerta"
+                );
+
+            }
+
+        } catch (erro) {
+
+            console.error(
+                "Erro ao carregar Dashboard:",
+                erro
+            );
+
+            mostrarEstadoViagens("erro");
+
+            mostrarMensagem(
+                $("mensagemDashboard"),
+                mensagemErro(erro),
+                "erro"
+            );
+
+            notificar(
+                mensagemErro(erro),
+                "erro"
+            );
+
+        } finally {
+
+            carregandoDashboard = false;
+
+            if (atualizar) {
+
+                atualizar.disabled = false;
+
+                atualizar.classList.remove("carregando");
+
             }
 
         }
 
     }
 
-    return 0;
 
-}
+    /* =====================================================
+       RESUMO FINANCEIRO ALTERNATIVO
+    ===================================================== */
 
+    function calcularResumoLocal() {
 
-/* -------------------- FORMATAR DATA -------------------- */
+        const resumo = {
+            total_viagens: viagens.length,
+            viagens_planejadas: 0,
+            viagens_em_andamento: 0,
+            viagens_concluidas: 0,
+            viagens_canceladas: 0,
+            viagens_sem_orcamento: 0,
+            orcamento_total: 0,
+            gasto_total: 0,
+            gasto_viagens_com_orcamento: 0,
+            gasto_viagens_sem_orcamento: 0,
+            saldo_total: null,
+            percentual_utilizado: null,
+            total_despesas: 0,
+            despesas_por_categoria: {}
+        };
 
-function formatarData(data) {
+        let viagensComOrcamento = 0;
 
-    if (!data) {
-        return "";
-    }
+        Object.keys(CATEGORIAS).forEach((categoria) => {
 
-    const partes = data.split("-");
+            resumo.despesas_por_categoria[categoria] = 0;
 
-    if (partes.length !== 3) {
-        return data;
-    }
+        });
 
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        viagens.forEach((viagem) => {
 
-}
+            const financeiro = viagem.resumo_financeiro || {};
 
+            const gasto = numero(financeiro.gasto_total);
 
-/* -------------------- CARREGAR DASHBOARD -------------------- */
+            resumo.gasto_total += gasto;
 
-async function carregarDashboard() {
-
-    const plano = obterPlanoViagem();
-
-    atualizarIndicadoresPlano(plano);
-
-    mostrarViagensPlanejadas(plano);
-
-    await carregarEstatisticasAPI();
-
-}
-
-
-/* -------------------- INDICADORES -------------------- */
-
-function atualizarIndicadoresPlano(plano) {
-
-    const total = plano.length;
-
-    const orcamentoTotal = plano.reduce(
-        (soma, viagem) => soma + obterValorOrcamento(viagem),
-        0
-    );
-
-    if (elementoViagens) {
-        elementoViagens.textContent = total;
-    }
-
-    if (elementoOrcamento) {
-        elementoOrcamento.textContent =
-            formatarMoeda(orcamentoTotal);
-    }
-
-}
-
-
-/* -------------------- ESTATÍSTICAS DA API -------------------- */
-
-async function carregarEstatisticasAPI() {
-
-    try {
-
-        const resposta = await fetch(
-            `${API_URL}/usuarios/${usuario.id}/dashboard`
-        );
-
-        if (!resposta.ok) {
-            throw new Error(
-                "Não foi possível carregar as estatísticas."
-            );
-        }
-
-        const dados = await resposta.json();
-
-        if (elementoFavoritos) {
-
-            elementoFavoritos.textContent =
-                dados.favoritos ?? 0;
-
-        }
-
-        if (elementoExperiencias) {
-
-            elementoExperiencias.textContent =
-                dados.experiencias ?? 0;
-
-        }
-
-    } catch (erro) {
-
-        console.error(
-            "Erro ao carregar estatísticas:",
-            erro
-        );
-
-        if (elementoFavoritos) {
-            elementoFavoritos.textContent = "0";
-        }
-
-        if (elementoExperiencias) {
-            elementoExperiencias.textContent = "0";
-        }
-
-    }
-
-}
-
-
-/* -------------------- MOSTRAR ESTADO VAZIO -------------------- */
-
-function mostrarEstadoVazio(container) {
-
-    const estadoVazio =
-        secaoViagens.querySelector(".estado-vazio");
-
-    if (container) {
-        container.remove();
-    }
-
-    if (estadoVazio) {
-        estadoVazio.style.display = "flex";
-    }
-
-}
-
-
-/* -------------------- MOSTRAR VIAGENS -------------------- */
-
-function mostrarViagensPlanejadas(plano) {
-
-    if (!secaoViagens) return;
-
-    let container = document.getElementById(
-        "listaViagensDashboard"
-    );
-
-    if (plano.length === 0) {
-
-        mostrarEstadoVazio(container);
-
-        return;
-
-    }
-
-    const estadoVazio =
-        secaoViagens.querySelector(".estado-vazio");
-
-    if (estadoVazio) {
-        estadoVazio.style.display = "none";
-    }
-
-    if (!container) {
-
-        container = document.createElement("div");
-
-        container.id = "listaViagensDashboard";
-        container.className = "viagens-grid";
-
-        const cabecalho = secaoViagens.querySelector(
-            ".secao-cabecalho"
-        );
-
-        if (cabecalho) {
-
-            cabecalho.insertAdjacentElement(
-                "afterend",
-                container
+            resumo.total_despesas += numero(
+                financeiro.total_despesas
             );
 
-        } else {
+            const chavesStatus = {
+                planejada: "viagens_planejadas",
+                em_andamento: "viagens_em_andamento",
+                concluida: "viagens_concluidas",
+                cancelada: "viagens_canceladas"
+            };
 
-            secaoViagens.appendChild(container);
+            const chave = chavesStatus[viagem.status];
+
+            if (chave) {
+                resumo[chave]++;
+            }
+
+            if (viagem.orcamento_planejado == null) {
+
+                resumo.viagens_sem_orcamento++;
+
+                resumo.gasto_viagens_sem_orcamento += gasto;
+
+            } else {
+
+                viagensComOrcamento++;
+
+                resumo.orcamento_total += numero(
+                    viagem.orcamento_planejado
+                );
+
+                resumo.gasto_viagens_com_orcamento += gasto;
+
+            }
+
+            Object.keys(CATEGORIAS).forEach((categoria) => {
+
+                resumo.despesas_por_categoria[categoria] += numero(
+                    financeiro.despesas_por_categoria?.[categoria]
+                );
+
+            });
+
+        });
+
+        if (viagensComOrcamento > 0) {
+
+            resumo.saldo_total =
+                resumo.orcamento_total -
+                resumo.gasto_viagens_com_orcamento;
+
+        }
+
+        if (resumo.orcamento_total > 0) {
+
+            resumo.percentual_utilizado =
+                resumo.gasto_viagens_com_orcamento /
+                resumo.orcamento_total * 100;
+
+        }
+
+        return resumo;
+
+    }
+
+
+    /* =====================================================
+       INDICADORES
+    ===================================================== */
+
+    function atualizarIndicadores(dashboard, resumo) {
+
+        definirTexto(
+            "totalViagens",
+            viagens.length
+        );
+
+        definirTexto(
+            "orcamentoTotal",
+            formatarMoeda(resumo.orcamento_total)
+        );
+
+        definirTexto(
+            "totalFavoritos",
+            dashboard?.favoritos ?? "—"
+        );
+
+        definirTexto(
+            "totalExperiencias",
+            dashboard?.experiencias ?? "—"
+        );
+
+        definirTextos(
+            ["totalPlanejadas", "viagensPlanejadas"],
+            resumo.viagens_planejadas ?? 0
+        );
+
+        definirTextos(
+            ["totalEmAndamento", "viagensEmAndamento"],
+            resumo.viagens_em_andamento ?? 0
+        );
+
+        definirTextos(
+            ["totalConcluidas", "viagensConcluidas"],
+            resumo.viagens_concluidas ?? 0
+        );
+
+        definirTextos(
+            ["totalCanceladas", "viagensCanceladas"],
+            resumo.viagens_canceladas ?? 0
+        );
+
+    }
+
+
+    /* =====================================================
+       PROGRESSO FINANCEIRO
+    ===================================================== */
+
+    function atualizarBarra(elemento, percentual, situacao) {
+
+        if (!elemento) return;
+
+        const valor = Math.max(
+            0,
+            Math.min(100, numero(percentual))
+        );
+
+        elemento.style.width = `${valor}%`;
+
+        elemento.classList.remove(
+            "alerta",
+            "perigo",
+            "proximo_do_limite",
+            "limite_atingido",
+            "orcamento_ultrapassado"
+        );
+
+        if (
+            situacao === "orcamento_ultrapassado" ||
+            situacao === "limite_atingido" ||
+            numero(percentual) >= 100
+        ) {
+
+            elemento.classList.add("perigo");
+
+        } else if (
+            situacao === "proximo_do_limite" ||
+            numero(percentual) >= 80
+        ) {
+
+            elemento.classList.add("alerta");
+
+        }
+
+        const barra = elemento.parentElement;
+
+        if (barra?.getAttribute("role") === "progressbar") {
+
+            barra.setAttribute(
+                "aria-valuenow",
+                String(valor)
+            );
+
+            barra.setAttribute(
+                "aria-valuetext",
+                percentual == null
+                    ? "Orçamento não definido"
+                    : `${formatarPercentual(percentual)} utilizado`
+            );
 
         }
 
     }
 
-    container.innerHTML = "";
 
-    plano.forEach((viagem) => {
+    function atualizarSaldo(elemento, valor) {
 
-        const card = document.createElement("article");
+        if (!elemento) return;
 
-        card.className = "viagem-card";
+        elemento.textContent = formatarMoeda(valor);
+
+        elemento.classList.remove(
+            "valor-negativo",
+            "valor-positivo"
+        );
+
+        if (valor == null) return;
+
+        elemento.classList.add(
+            numero(valor) < 0
+                ? "valor-negativo"
+                : "valor-positivo"
+        );
+
+    }
+
+
+    function obterMensagemOrcamento(financeiro) {
+
+        switch (financeiro.situacao_orcamento) {
+
+            case "sem_orcamento":
+                return "Defina um orçamento para acompanhar seu limite de gastos.";
+
+            case "proximo_do_limite":
+                return "Atenção! Você está se aproximando do limite planejado.";
+
+            case "limite_atingido":
+                return "Você atingiu o orçamento planejado.";
+
+            case "orcamento_ultrapassado":
+                return "Seus gastos ultrapassaram o orçamento planejado.";
+
+            default:
+                return "Seus gastos estão dentro do orçamento.";
+
+        }
+
+    }
+
+
+    function atualizarFinanceiro(resumo) {
+
+        definirTextos(
+            [
+                "financeiroOrcamento",
+                "orcamentoFinanceiro",
+                "orcamentoPlanejadoTotal"
+            ],
+            formatarMoeda(resumo.orcamento_total)
+        );
+
+        definirTextos(
+            [
+                "financeiroGasto",
+                "financeiroGastos",
+                "gastoTotal",
+                "gastosTotais"
+            ],
+            formatarMoeda(resumo.gasto_total)
+        );
+
+        [
+            "financeiroSaldo",
+            "saldoTotal",
+            "saldoDisponivel"
+        ].forEach((id) => {
+
+            atualizarSaldo($(id), resumo.saldo_total);
+
+        });
+
+        definirTextos(
+            [
+                "percentualFinanceiro",
+                "financeiroPercentual",
+                "percentualUtilizado"
+            ],
+            formatarPercentual(resumo.percentual_utilizado)
+        );
+
+        definirTextos(
+            ["totalDespesas", "financeiroTotalDespesas"],
+            resumo.total_despesas ?? 0
+        );
+
+        definirTextos(
+            ["totalSemOrcamento", "viagensSemOrcamento"],
+            resumo.viagens_sem_orcamento ?? 0
+        );
+
+        const barra = $("barraFinanceiraPreenchimento")
+            || $("preenchimentoFinanceiro")
+            || document.querySelector(
+                ".card-financeiro .barra-financeira-preenchimento"
+            );
+
+        atualizarBarra(
+            barra,
+            resumo.percentual_utilizado,
+            numero(resumo.saldo_total) < 0
+                ? "orcamento_ultrapassado"
+                : null
+        );
+
+        const aviso = $("avisoSemOrcamento")
+            || document.querySelector(".aviso-sem-orcamento");
+
+        definirOculto(
+            aviso,
+            !numero(resumo.viagens_sem_orcamento)
+        );
+
+        if (
+            aviso &&
+            numero(resumo.viagens_sem_orcamento) > 0
+        ) {
+
+            aviso.replaceChildren(
+                criarIcone("fa-circle-info"),
+                criarElemento(
+                    "span",
+                    "",
+                    `${resumo.viagens_sem_orcamento} viagem(ns) sem orçamento definido. Os gastos dessas viagens não são descontados do saldo dos planejamentos com orçamento.`
+                )
+            );
+
+        }
+
+        const mensagemProgresso =
+            $("mensagemFinanceira")
+            || document.querySelector(".financeiro-progresso > p");
+
+        if (mensagemProgresso) {
+
+            if (resumo.saldo_total == null) {
+
+                mensagemProgresso.textContent =
+                    "Defina um orçamento em suas viagens para acompanhar o progresso financeiro.";
+
+            } else if (numero(resumo.saldo_total) < 0) {
+
+                mensagemProgresso.textContent =
+                    "Atenção! Os gastos ultrapassaram o orçamento total das viagens com limite definido.";
+
+            } else if (
+                numero(resumo.percentual_utilizado) >= 80
+            ) {
+
+                mensagemProgresso.textContent =
+                    "Você está se aproximando do orçamento planejado.";
+
+            } else {
+
+                mensagemProgresso.textContent =
+                    "Acompanhe seus gastos e mantenha o planejamento financeiro atualizado.";
+
+            }
+
+        }
+
+        atualizarGraficoCategorias(
+            resumo.despesas_por_categoria || {}
+        );
+
+    }
+
+
+    /* =====================================================
+       GRÁFICO DE GASTOS POR CATEGORIA
+    ===================================================== */
+
+    function atualizarGraficoCategorias(distribuicao) {
+
+        const grafico = $("graficoCategorias")
+            || document.querySelector(".grafico-categorias");
+
+        const legenda = $("legendaCategorias")
+            || document.querySelector(".legenda-categorias");
+
+        const vazio = $("categoriasVazio")
+            || document.querySelector(".categorias-vazio");
+
+        const categorias = Object.entries(CATEGORIAS)
+            .map(([chave, categoria]) => ({
+                ...categoria,
+                valor: numero(distribuicao[chave])
+            }))
+            .filter((categoria) => categoria.valor > 0)
+            .sort((a, b) => b.valor - a.valor);
+
+        const total = categorias.reduce(
+            (soma, categoria) => soma + categoria.valor,
+            0
+        );
+
+        definirTextos(
+            ["graficoTotal", "totalGraficoCategorias"],
+            formatarMoeda(total)
+        );
+
+        if (grafico) {
+
+            let acumulado = 0;
+
+            const segmentos = categorias.map((categoria) => {
+
+                const inicio = acumulado;
+
+                acumulado += categoria.valor / total * 100;
+
+                return `${categoria.cor} ${inicio}% ${acumulado}%`;
+
+            });
+
+            grafico.style.background = total > 0
+                ? `conic-gradient(${segmentos.join(", ")})`
+                : "var(--borda)";
+
+            grafico.setAttribute("role", "img");
+
+            grafico.setAttribute(
+                "aria-label",
+                total > 0
+                    ? `Distribuição de gastos: ${categorias.map((categoria) => `${categoria.nome}, ${formatarMoeda(categoria.valor)}`).join("; ")}`
+                    : "Nenhuma despesa registrada"
+            );
+
+            const valorCentral = grafico.querySelector(
+                ".grafico-centro strong"
+            );
+
+            if (valorCentral) {
+
+                valorCentral.textContent = formatarMoeda(total);
+
+            }
+
+        }
+
+        if (legenda) {
+
+            legenda.replaceChildren();
+
+            categorias.forEach((categoria) => {
+
+                const item = criarElemento(
+                    "div",
+                    "legenda-item"
+                );
+
+                const identificacao = criarElemento("div");
+
+                const cor = criarElemento(
+                    "span",
+                    "legenda-cor"
+                );
+
+                cor.style.background = categoria.cor;
+
+                identificacao.append(
+                    cor,
+                    criarElemento(
+                        "span",
+                        "",
+                        categoria.nome
+                    )
+                );
+
+                item.append(
+                    identificacao,
+                    criarElemento(
+                        "strong",
+                        "",
+                        formatarMoeda(categoria.valor)
+                    )
+                );
+
+                legenda.appendChild(item);
+
+            });
+
+        }
+
+        definirOculto(vazio, total > 0);
+
+    }
+
+
+    /* =====================================================
+       IMAGENS DOS DESTINOS
+    ===================================================== */
+
+    function obterImagemViagem(viagem) {
+
+        const slug = obterSlug(
+            viagem.destino_slug || viagem.destino
+        );
+
+        if (!slug) return null;
+
+        return `../image/destinos/${slug}.jpg`;
+
+    }
+
+
+    function configurarImagem(imagem, vazio, viagem) {
+
+        const caminho = obterImagemViagem(viagem);
+
+        imagem.onload = null;
+        imagem.onerror = null;
+
+        imagem.alt = `Paisagem de ${viagem.destino}`;
+
+        definirOculto(imagem, true);
+
+        definirOculto(vazio, false);
+
+        if (!caminho) {
+
+            imagem.removeAttribute("src");
+
+            return;
+
+        }
+
+        imagem.onload = () => {
+
+            definirOculto(imagem, false);
+
+            definirOculto(vazio, true);
+
+        };
+
+        imagem.onerror = () => {
+
+            definirOculto(imagem, true);
+
+            definirOculto(vazio, false);
+
+        };
+
+        imagem.src = caminho;
+
+        if (
+            imagem.complete &&
+            imagem.naturalWidth > 0
+        ) {
+
+            definirOculto(imagem, false);
+
+            definirOculto(vazio, true);
+
+        }
+
+    }
+
+
+    /* =====================================================
+       FILTROS E PESQUISA
+    ===================================================== */
+
+    function obterFiltroBotao(botao) {
+
+        return botao.dataset.filtro
+            || botao.dataset.status
+            || botao.dataset.filter
+            || "todos";
+
+    }
+
+
+    function normalizarFiltro(valor) {
+
+        const mapa = {
+            todas: "todos",
+            todos: "todos",
+            planejadas: "planejada",
+            andamento: "em_andamento",
+            "em-andamento": "em_andamento",
+            concluidas: "concluida",
+            canceladas: "cancelada"
+        };
+
+        return mapa[valor] || valor;
+
+    }
+
+
+    function atualizarContadoresFiltros() {
+
+        const contadores = {
+            todos: viagens.length,
+            planejada: 0,
+            em_andamento: 0,
+            concluida: 0,
+            cancelada: 0
+        };
+
+        viagens.forEach((viagem) => {
+
+            if (Object.hasOwn(contadores, viagem.status)) {
+
+                contadores[viagem.status]++;
+
+            }
+
+        });
+
+        document.querySelectorAll(".filtro-viagem")
+            .forEach((botao) => {
+
+                const filtro = normalizarFiltro(
+                    obterFiltroBotao(botao)
+                );
+
+                const contador = botao.querySelector(
+                    ".contador-filtro, [data-contador], span:not(.ponto-status):last-child"
+                );
+
+                if (
+                    contador &&
+                    /^\d*$/.test(contador.textContent.trim())
+                ) {
+
+                    contador.textContent =
+                        contadores[filtro] ?? 0;
+
+                }
+
+                const ativo = filtro === filtroAtual;
+
+                botao.classList.toggle("ativo", ativo);
+
+                botao.setAttribute(
+                    "aria-pressed",
+                    String(ativo)
+                );
+
+            });
+
+    }
+
+
+    function obterPesquisa() {
+
+        return $("pesquisaViagens")
+            || $("buscarViagem")
+            || document.querySelector(".pesquisa-viagens input");
+
+    }
+
+
+    function obterOrdenacao() {
+
+        return $("ordenarViagens")
+            || $("ordenacaoViagens")
+            || document.querySelector(".ordenacao-viagens select");
+
+    }
+
+
+    function limparFiltros() {
+
+        filtroAtual = "todos";
+
+        pesquisaAtual = "";
+
+        ordenacaoAtual = "recentes";
+
+        const pesquisa = obterPesquisa();
+        const ordenacao = obterOrdenacao();
+
+        if (pesquisa) pesquisa.value = "";
+
+        if (ordenacao) {
+
+            ordenacao.selectedIndex = 0;
+
+            ordenacaoAtual = ordenacao.value;
+
+        }
+
+        atualizarContadoresFiltros();
+
+        renderizarViagens();
+
+    }
+
+
+    function configurarFiltros() {
+
+        document.querySelectorAll(".filtro-viagem")
+            .forEach((botao) => {
+
+                botao.addEventListener("click", () => {
+
+                    filtroAtual = normalizarFiltro(
+                        obterFiltroBotao(botao)
+                    );
+
+                    atualizarContadoresFiltros();
+
+                    renderizarViagens();
+
+                });
+
+            });
+
+        obterPesquisa()?.addEventListener("input", (evento) => {
+
+            pesquisaAtual = evento.target.value;
+
+            renderizarViagens();
+
+        });
+
+        obterOrdenacao()?.addEventListener("change", (evento) => {
+
+            ordenacaoAtual = evento.target.value;
+
+            renderizarViagens();
+
+        });
+
+        document.querySelectorAll(
+            ".btn-limpar-filtros, #limparFiltrosViagens"
+        ).forEach((botao) => {
+
+            botao.addEventListener(
+                "click",
+                limparFiltros
+            );
+
+        });
+
+    }
+
+
+    function filtrarViagens() {
+
+        const termos = normalizarTexto(pesquisaAtual)
+            .split(/\s+/)
+            .filter(Boolean);
+
+        const resultado = viagens.filter((viagem) => {
+
+            if (
+                filtroAtual !== "todos" &&
+                viagem.status !== filtroAtual
+            ) {
+                return false;
+            }
+
+            const texto = normalizarTexto([
+                viagem.nome_viagem,
+                viagem.destino,
+                viagem.cidade_origem,
+                viagem.perfil_viagem,
+                viagem.estilo_viagem,
+                viagem.observacoes
+            ].join(" "));
+
+            return termos.every((termo) => {
+
+                return texto.includes(termo);
+
+            });
+
+        });
+
+        resultado.sort((a, b) => {
+
+            switch (ordenacaoAtual) {
+
+                case "antigas":
+                case "mais-antigas":
+                    return numero(a.id) - numero(b.id);
+
+                case "destino":
+                case "nome":
+                case "alfabetica":
+                    return String(a.destino).localeCompare(
+                        String(b.destino),
+                        "pt-BR"
+                    );
+
+                case "data":
+                case "proximas":
+                case "data-ida":
+                    return String(
+                        a.data_ida || "9999-12-31"
+                    ).localeCompare(
+                        String(b.data_ida || "9999-12-31")
+                    );
+
+                case "maior-orcamento":
+                case "orcamento-maior":
+                case "maior_orcamento":
+                    return numero(b.orcamento_planejado)
+                        - numero(a.orcamento_planejado);
+
+                case "menor-orcamento":
+                case "orcamento-menor":
+                case "menor_orcamento":
+                    return (a.orcamento_planejado == null
+                        ? Infinity
+                        : numero(a.orcamento_planejado))
+                        - (b.orcamento_planejado == null
+                            ? Infinity
+                            : numero(b.orcamento_planejado));
+
+                case "maior-gasto":
+                case "maior_gasto":
+                    return numero(b.resumo_financeiro?.gasto_total)
+                        - numero(a.resumo_financeiro?.gasto_total);
+
+                default:
+                    return numero(b.id) - numero(a.id);
+
+            }
+
+        });
+
+        return resultado;
+
+    }
+
+
+    /* =====================================================
+       CONTAGEM REGRESSIVA
+    ===================================================== */
+
+    function obterContagemRegressiva(viagem) {
+
+        if (viagem.status !== "planejada") {
+            return null;
+        }
+
+        const dias = diferencaDias(
+            dataLocalAtual(),
+            viagem.data_ida
+        );
+
+        if (dias === null || dias < 0) {
+            return null;
+        }
+
+        if (dias === 0) {
+            return "A viagem começa hoje!";
+        }
+
+        if (dias === 1) {
+            return "Falta 1 dia";
+        }
+
+        return `Faltam ${dias} dias`;
+
+    }
+
+
+    /* =====================================================
+       CRIAR CARDS DAS VIAGENS
+    ===================================================== */
+
+    function criarStatus(viagem) {
+
+        const chave = Object.hasOwn(STATUS, viagem.status)
+            ? viagem.status
+            : "planejada";
+
+        const status = STATUS[chave];
+
+        const elemento = criarElemento(
+            "span",
+            `viagem-status ${chave}`
+        );
+
+        elemento.dataset.status = chave;
+
+        elemento.append(
+            criarIcone(status.icone),
+            criarElemento("span", "", status.nome)
+        );
+
+        return elemento;
+
+    }
+
+
+    function criarInformacao(icone, texto) {
+
+        const elemento = criarElemento(
+            "div",
+            "viagem-informacao"
+        );
+
+        elemento.append(
+            criarIcone(icone),
+            criarElemento("span", "", texto)
+        );
+
+        return elemento;
+
+    }
+
+
+    function criarValorFinanceiro(rotulo, valor) {
+
+        const elemento = criarElemento("div");
+
+        elemento.append(
+            criarElemento("span", "", rotulo),
+            criarElemento("strong", "", formatarMoeda(valor))
+        );
+
+        return elemento;
+
+    }
+
+
+    function criarCardFinanceiro(viagem) {
+
+        const financeiro = viagem.resumo_financeiro || {};
+
+        const card = criarElemento(
+            "div",
+            "viagem-financeiro"
+        );
+
+        const valores = criarElemento(
+            "div",
+            "viagem-valores"
+        );
+
+        valores.append(
+
+            criarValorFinanceiro(
+                "Orçamento planejado",
+                viagem.orcamento_planejado
+            ),
+
+            criarValorFinanceiro(
+                "Gastos registrados",
+                financeiro.gasto_total ?? 0
+            )
+
+        );
+
+        const barra = criarElemento(
+            "div",
+            "viagem-barra"
+        );
+
+        barra.setAttribute("role", "progressbar");
+        barra.setAttribute("aria-label", "Orçamento utilizado");
+        barra.setAttribute("aria-valuemin", "0");
+        barra.setAttribute("aria-valuemax", "100");
+
+        const preenchimento = criarElemento(
+            "div",
+            "viagem-barra-preenchimento"
+        );
+
+        barra.appendChild(preenchimento);
+
+        atualizarBarra(
+            preenchimento,
+            financeiro.percentual_utilizado,
+            financeiro.situacao_orcamento
+        );
+
+        const saldo = criarElemento(
+            "div",
+            "viagem-saldo-linha"
+        );
+
+        const valorSaldo = criarElemento("strong");
+
+        atualizarSaldo(
+            valorSaldo,
+            financeiro.saldo_disponivel
+        );
+
+        saldo.append(
+            criarElemento("span", "", "Saldo disponível"),
+            valorSaldo
+        );
+
+        const aviso = criarElemento(
+            "p",
+            "viagem-aviso-financeiro",
+            obterMensagemOrcamento(financeiro)
+        );
+
+        if (
+            financeiro.situacao_orcamento ===
+            "proximo_do_limite"
+        ) {
+
+            aviso.classList.add("alerta");
+
+        }
+
+        if (
+            [
+                "orcamento_ultrapassado",
+                "limite_atingido"
+            ].includes(financeiro.situacao_orcamento)
+        ) {
+
+            aviso.classList.add("perigo");
+
+        }
+
+        card.append(
+            valores,
+            barra,
+            saldo,
+            aviso
+        );
+
+        return card;
+
+    }
+
+
+    function editarViagem(id) {
+
+        window.location.href =
+            `planejamento.html?id=${encodeURIComponent(id)}`;
+
+    }
+
+
+    function criarCardViagem(viagem) {
+
+        const card = criarElemento(
+            "article",
+            "viagem-card"
+        );
+
+        card.dataset.viagemId = viagem.id;
 
 
         /* IMAGEM */
 
-        const imagem = document.createElement("img");
+        const imagemContainer = criarElemento(
+            "div",
+            "viagem-imagem-container"
+        );
 
-        imagem.className = "viagem-imagem";
+        const imagem = criarElemento(
+            "img",
+            "viagem-imagem"
+        );
 
-        imagem.alt =
-            viagem.nome ||
-            viagem.destino ||
-            "Destino planejado";
+        imagem.loading = "lazy";
 
-        imagem.src =
-            viagem.imagem ||
-            "../image/destinos/gramado.jpg";
+        const imagemVazia = criarElemento(
+            "div",
+            "viagem-imagem-vazia"
+        );
 
-        imagem.onerror = function () {
+        imagemVazia.appendChild(
+            criarIcone("fa-earth-americas")
+        );
 
-            imagem.onerror = null;
+        imagemVazia.setAttribute("aria-hidden", "true");
 
-            imagem.src =
-                "../image/destinos/gramado.jpg";
+        const overlay = criarElemento(
+            "div",
+            "viagem-imagem-overlay"
+        );
 
-        };
+        imagemContainer.append(
+            imagemVazia,
+            imagem,
+            overlay,
+            criarStatus(viagem)
+        );
 
+        configurarImagem(
+            imagem,
+            imagemVazia,
+            viagem
+        );
 
-        /* CONTEÚDO */
+        const contagem = obterContagemRegressiva(viagem);
 
-        const conteudo = document.createElement("div");
+        if (contagem) {
 
-        conteudo.className = "viagem-conteudo";
-
-
-        /* DESTINO */
-
-        const titulo = document.createElement("h3");
-
-        titulo.textContent =
-            viagem.nome ||
-            viagem.destino ||
-            "Destino sem nome";
-
-
-        /* ORIGEM */
-
-        const origem = document.createElement("p");
-
-        if (viagem.cidadeOrigem) {
-
-            origem.textContent =
-                `Saindo de ${viagem.cidadeOrigem}`;
-
-        } else {
-
-            origem.textContent = "Viagem planejada";
-
-        }
-
-
-        /* DATAS */
-
-        const datas = document.createElement("p");
-
-        if (viagem.dataIda && viagem.dataVolta) {
-
-            datas.textContent =
-                `${formatarData(viagem.dataIda)} até ${formatarData(viagem.dataVolta)}`;
-
-        } else {
-
-            datas.textContent = "Datas não informadas";
+            imagemContainer.appendChild(
+                criarElemento(
+                    "span",
+                    "viagem-contagem-regressiva",
+                    contagem
+                )
+            );
 
         }
 
 
-        /* VIAJANTES */
+        /* INFORMAÇÕES */
 
-        const viajantes = document.createElement("p");
+        const conteudo = criarElemento(
+            "div",
+            "viagem-conteudo"
+        );
 
-        if (viagem.quantidadeViajantes) {
+        conteudo.append(
 
-            const quantidade =
-                viagem.quantidadeViajantes;
+            criarElemento(
+                "span",
+                "viagem-destino",
+                viagem.destino
+            ),
 
-            viajantes.textContent =
-                `${quantidade} ${quantidade === 1 ? "viajante" : "viajantes"}`;
+            criarElemento(
+                "h3",
+                "viagem-nome",
+                viagem.nome_viagem || viagem.destino
+            )
 
-        } else {
+        );
 
-            viajantes.textContent = "";
+        const informacoes = criarElemento(
+            "div",
+            "viagem-informacoes"
+        );
+
+        const quantidade = viagem.quantidade_viajantes || 1;
+
+        informacoes.append(
+
+            criarInformacao(
+                "fa-location-dot",
+                viagem.cidade_origem
+                    ? `Saindo de ${viagem.cidade_origem}`
+                    : "Origem não informada"
+            ),
+
+            criarInformacao(
+                "fa-calendar-days",
+                formatarPeriodo(viagem)
+            ),
+
+            criarInformacao(
+                "fa-clock",
+                formatarDuracao(viagem)
+            ),
+
+            criarInformacao(
+                "fa-users",
+                `${quantidade} ${quantidade === 1 ? "viajante" : "viajantes"}`
+            )
+
+        );
+
+        const etiquetas = criarElemento(
+            "div",
+            "viagem-etiquetas"
+        );
+
+        if (viagem.perfil_viagem) {
+
+            etiquetas.appendChild(
+                criarElemento(
+                    "span",
+                    "",
+                    formatarPerfil(viagem.perfil_viagem)
+                )
+            );
+
+        }
+
+        if (viagem.estilo_viagem) {
+
+            etiquetas.appendChild(
+                criarElemento(
+                    "span",
+                    "",
+                    formatarEstilo(viagem.estilo_viagem)
+                )
+            );
 
         }
 
 
-        /* ORÇAMENTO */
+        /* AÇÕES */
 
-        const orcamento = document.createElement("span");
+        const acoes = criarElemento(
+            "div",
+            "viagem-acoes"
+        );
 
-        orcamento.className = "viagem-orcamento";
+        const gerenciar = criarBotao(
+            "btn-gerenciar-viagem",
+            "Gerenciar viagem",
+            "fa-wallet",
+            () => abrirGerenciamento(viagem.id)
+        );
 
-        const valor = obterValorOrcamento(viagem);
+        gerenciar.appendChild(
+            criarIcone("fa-arrow-right")
+        );
 
-        if (valor > 0) {
+        const secundarias = criarElemento(
+            "div",
+            "viagem-acoes-secundarias"
+        );
 
-            orcamento.textContent =
-                `Orçamento: ${formatarMoeda(valor)}`;
+        const editar = criarBotao(
+            "btn-editar-viagem",
+            "Editar",
+            "fa-pen",
+            () => editarViagem(viagem.id)
+        );
 
-        } else {
+        const slug = obterSlug(
+            viagem.destino_slug || viagem.destino
+        );
 
-            orcamento.textContent =
-                "Orçamento ainda não definido";
+        const verDestino = criarElemento(
+            "a",
+            "btn-ver-destino"
+        );
+
+        verDestino.href = slug
+            ? `destino-detalhe.html?destino=${encodeURIComponent(slug)}`
+            : "destinos.html";
+
+        verDestino.append(
+            criarIcone("fa-map-location-dot"),
+            criarElemento(
+                "span",
+                "",
+                slug ? "Destino" : "Explorar"
+            )
+        );
+
+        const excluir = criarBotao(
+            "btn-excluir-viagem",
+            "Excluir",
+            "fa-trash",
+            () => solicitarExclusaoViagem(viagem)
+        );
+
+        secundarias.append(
+            editar,
+            verDestino,
+            excluir
+        );
+
+        acoes.append(
+            gerenciar,
+            secundarias
+        );
+
+        conteudo.append(
+            informacoes,
+            etiquetas,
+            criarCardFinanceiro(viagem),
+            acoes
+        );
+
+        card.append(
+            imagemContainer,
+            conteudo
+        );
+
+        return card;
+
+    }
+
+
+    /* =====================================================
+       RENDERIZAR VIAGENS
+    ===================================================== */
+
+    function renderizarViagens() {
+
+        const container = obterContainerViagens();
+
+        const filtradas = filtrarViagens();
+
+        definirTextos(
+            ["contadorViagens", "resultadoViagens"],
+            `Exibindo ${filtradas.length} de ${viagens.length} viagens`
+        );
+
+        const resultadoTexto = document.querySelector(
+            ".resultado-viagens p"
+        );
+
+        if (resultadoTexto) {
+
+            resultadoTexto.textContent =
+                `Exibindo ${filtradas.length} de ${viagens.length} viagens`;
 
         }
 
+        container.replaceChildren();
 
-        /* ESTILO */
+        if (!viagens.length) {
 
-        const estilo = document.createElement("p");
+            mostrarEstadoViagens("vazio");
 
-        estilo.textContent = viagem.estiloViagem
-            ? `Estilo: ${viagem.estiloViagem}`
-            : "";
+            return;
+
+        }
+
+        if (!filtradas.length) {
+
+            mostrarEstadoViagens("semResultados");
+
+            return;
+
+        }
+
+        mostrarEstadoViagens("lista");
+
+        const fragmento = document.createDocumentFragment();
+
+        filtradas.forEach((viagem) => {
+
+            fragmento.appendChild(
+                criarCardViagem(viagem)
+            );
+
+        });
+
+        container.appendChild(fragmento);
+
+    }
 
 
-        /* LINK DO DESTINO */
+    /* =====================================================
+       MODAL DE GERENCIAMENTO
+    ===================================================== */
 
-        const botao = document.createElement("a");
+    function prepararModalGerenciamento() {
 
-        botao.className = "viagem-link";
+        const existente = $("modalGerenciamento")
+            || $("modalGerenciarViagem")
+            || document.querySelector(
+                ".modal-dashboard:not(.modal-exclusao)"
+            );
 
-        botao.textContent = "Ver destino";
-
-        const identificador =
-            viagem.slug ||
-            viagem.destino ||
-            viagem.nome ||
-            "";
-
-        if (identificador && viagem.slug) {
-
-            botao.href =
-                `destino-detalhe.html?destino=${encodeURIComponent(identificador)}`;
-
-        } else if (
-            identificador &&
-            viagem.destino !== "Outro"
+        if (
+            existente &&
+            existente.tagName === "DIALOG"
         ) {
 
-            botao.href =
-                `destino-detalhe.html?destino=${encodeURIComponent(identificador)}`;
+            modalGerenciamento = existente;
 
         } else {
 
-            botao.href = "destinos.html";
+            modalGerenciamento = criarElemento(
+                "dialog",
+                "modal-dashboard"
+            );
 
-            botao.textContent = "Explorar destinos";
+            modalGerenciamento.id = "modalGerenciamento";
+
+            document.body.appendChild(modalGerenciamento);
 
         }
 
+        modalGerenciamento.classList.add("modal-dashboard");
 
-        /* MONTAR CARTÃO */
+        modalGerenciamento.setAttribute(
+            "aria-labelledby",
+            "tituloGerenciamento"
+        );
 
-        conteudo.appendChild(titulo);
+        modalGerenciamento.innerHTML = `
 
-        conteudo.appendChild(origem);
+            <div class="modal-cabecalho">
 
-        conteudo.appendChild(datas);
+                <div>
 
-        if (viajantes.textContent) {
-            conteudo.appendChild(viajantes);
+                    <span class="tag">
+                        SEU PLANEJAMENTO
+                    </span>
+
+                    <h2 id="tituloGerenciamento">
+                        Gerenciar viagem
+                    </h2>
+
+                    <p id="subtituloGerenciamento">
+                        Acompanhe todos os detalhes da sua viagem.
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-fechar-modal"
+                    id="fecharGerenciamento"
+                    aria-label="Fechar gerenciamento"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+
+            <div class="modal-corpo">
+
+                <div
+                    class="modal-carregando"
+                    id="carregandoGerenciamento"
+                >
+
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+
+                    <p>Carregando sua viagem...</p>
+
+                </div>
+
+                <div
+                    id="mensagemGerenciamento"
+                    class="mensagem-gerenciamento"
+                    role="status"
+                    hidden
+                ></div>
+
+                <div id="conteudoGerenciamento" hidden>
+
+                    <div class="gerenciamento-resumo">
+
+                        <div class="gerenciamento-imagem-container">
+
+                            <div id="gerenciamentoImagemVazia">
+                                <i class="fa-solid fa-earth-americas"></i>
+                            </div>
+
+                            <img
+                                id="gerenciamentoImagem"
+                                alt=""
+                                hidden
+                            >
+
+                        </div>
+
+                        <div class="gerenciamento-dados">
+
+                            <div id="gerenciamentoStatus"></div>
+
+                            <h3 id="gerenciamentoNome"></h3>
+
+                            <p id="gerenciamentoDestino"></p>
+
+                            <p id="gerenciamentoOrigem"></p>
+
+                            <p id="gerenciamentoDatas"></p>
+
+                            <p id="gerenciamentoDuracao"></p>
+
+                            <p id="gerenciamentoViajantes"></p>
+
+                            <p id="gerenciamentoPerfil"></p>
+
+                            <p id="gerenciamentoEstilo"></p>
+
+                            <button
+                                type="button"
+                                class="btn-secundario"
+                                id="editarPlanejamentoModal"
+                            >
+                                <i class="fa-solid fa-pen"></i>
+                                Editar planejamento
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="gerenciamento-observacoes"
+                        id="areaObservacoesGerenciamento"
+                        hidden
+                    >
+
+                        <h3>
+                            <i class="fa-solid fa-note-sticky"></i>
+                            Minhas observações
+                        </h3>
+
+                        <p id="gerenciamentoObservacoes"></p>
+
+                    </div>
+
+                    <div class="gerenciamento-financeiro">
+
+                        <div class="gerenciamento-secao-titulo">
+
+                            <span class="tag">
+                                CONTROLE FINANCEIRO
+                            </span>
+
+                            <h3>Como está seu orçamento?</h3>
+
+                        </div>
+
+                        <div class="gerenciamento-valores">
+
+                            <div class="gerenciamento-valor">
+
+                                <span>Orçamento planejado</span>
+
+                                <strong id="gerenciamentoOrcamento">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="gerenciamento-valor">
+
+                                <span>Total gasto</span>
+
+                                <strong id="gerenciamentoGasto">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="gerenciamento-valor">
+
+                                <span>Saldo disponível</span>
+
+                                <strong id="gerenciamentoSaldo">
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="gerenciamento-progresso">
+
+                            <div class="financeiro-progresso-topo">
+
+                                <span>Orçamento utilizado</span>
+
+                                <strong id="gerenciamentoPercentual">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div
+                                class="barra-financeira"
+                                role="progressbar"
+                                aria-label="Orçamento utilizado"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow="0"
+                            >
+
+                                <div
+                                    class="barra-financeira-preenchimento"
+                                    id="barraGerenciamento"
+                                ></div>
+
+                            </div>
+
+                            <p id="gerenciamentoAviso"></p>
+
+                        </div>
+
+                        <div class="gerenciamento-medias">
+
+                            <div>
+
+                                <span>Orçamento por pessoa</span>
+
+                                <strong id="gerenciamentoOrcamentoPessoa">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Orçamento por dia</span>
+
+                                <strong id="gerenciamentoOrcamentoDia">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Gasto por pessoa</span>
+
+                                <strong id="gerenciamentoGastoPessoa">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Gasto por dia</span>
+
+                                <strong id="gerenciamentoGastoDia">
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="gerenciamento-categorias">
+
+                        <span class="tag">
+                            DISTRIBUIÇÃO DOS GASTOS
+                        </span>
+
+                        <h3>Para onde foi seu dinheiro?</h3>
+
+                        <div
+                            class="categorias-gerenciamento"
+                            id="categoriasGerenciamento"
+                        ></div>
+
+                    </div>
+
+                    <section class="gerenciamento-despesas">
+
+                        <div class="despesas-cabecalho">
+
+                            <div>
+
+                                <span class="tag">
+                                    SEUS GASTOS REAIS
+                                </span>
+
+                                <h3>Minhas despesas</h3>
+
+                                <p id="contadorDespesas">
+                                    Nenhuma despesa registrada.
+                                </p>
+
+                            </div>
+
+                            <button
+                                type="button"
+                                class="btn-principal"
+                                id="adicionarDespesa"
+                            >
+
+                                <i class="fa-solid fa-plus"></i>
+
+                                Adicionar despesa
+
+                            </button>
+
+                        </div>
+
+                        <div
+                            class="area-formulario-despesa"
+                            id="areaFormularioDespesa"
+                            hidden
+                        >
+
+                            <div class="formulario-despesa-cabecalho">
+
+                                <h3 id="tituloFormularioDespesa">
+                                    Nova despesa
+                                </h3>
+
+                                <button
+                                    type="button"
+                                    class="btn-fechar-modal"
+                                    id="fecharFormularioDespesa"
+                                    aria-label="Fechar formulário de despesa"
+                                >
+
+                                    <i class="fa-solid fa-xmark"></i>
+
+                                </button>
+
+                            </div>
+
+                            <form id="formDespesa">
+
+                                <div class="campo">
+
+                                    <label for="descricaoDespesa">
+                                        Descrição *
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="descricaoDespesa"
+                                        placeholder="Ex.: Diária do hotel"
+                                        maxlength="150"
+                                        required
+                                    >
+
+                                </div>
+
+                                <div class="grade-campos">
+
+                                    <div class="campo">
+
+                                        <label for="categoriaDespesa">
+                                            Categoria *
+                                        </label>
+
+                                        <select
+                                            id="categoriaDespesa"
+                                            required
+                                        ></select>
+
+                                    </div>
+
+                                    <div class="campo">
+
+                                        <label for="valorDespesa">
+                                            Valor *
+                                        </label>
+
+                                        <div class="campo-moeda">
+
+                                            <span>R$</span>
+
+                                            <input
+                                                type="number"
+                                                id="valorDespesa"
+                                                min="0.01"
+                                                max="9999999999.99"
+                                                step="0.01"
+                                                placeholder="0,00"
+                                                required
+                                            >
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="grade-campos">
+
+                                    <div class="campo">
+
+                                        <label for="dataDespesa">
+                                            Data do pagamento *
+                                        </label>
+
+                                        <input
+                                            type="date"
+                                            id="dataDespesa"
+                                            required
+                                        >
+
+                                    </div>
+
+                                    <div class="campo">
+
+                                        <label for="pagamentoDespesa">
+                                            Forma de pagamento
+                                        </label>
+
+                                        <select id="pagamentoDespesa">
+
+                                            <option value="">
+                                                Selecione
+                                            </option>
+
+                                            <option value="Pix">
+                                                Pix
+                                            </option>
+
+                                            <option value="Dinheiro">
+                                                Dinheiro
+                                            </option>
+
+                                            <option value="Cartão de crédito">
+                                                Cartão de crédito
+                                            </option>
+
+                                            <option value="Cartão de débito">
+                                                Cartão de débito
+                                            </option>
+
+                                            <option value="Transferência">
+                                                Transferência
+                                            </option>
+
+                                            <option value="Outro">
+                                                Outro
+                                            </option>
+
+                                        </select>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="campo">
+
+                                    <label for="observacoesDespesa">
+                                        Observações
+                                    </label>
+
+                                    <textarea
+                                        id="observacoesDespesa"
+                                        maxlength="1000"
+                                        rows="3"
+                                        placeholder="Algum detalhe importante?"
+                                    ></textarea>
+
+                                </div>
+
+                                <div
+                                    class="mensagem-despesa"
+                                    id="mensagemDespesa"
+                                    role="status"
+                                    hidden
+                                ></div>
+
+                                <div class="acoes-formulario-despesa">
+
+                                    <button
+                                        type="button"
+                                        class="btn-secundario"
+                                        id="cancelarDespesa"
+                                    >
+                                        Cancelar
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        class="btn-principal"
+                                        id="salvarDespesa"
+                                    >
+
+                                        <i class="fa-solid fa-check"></i>
+
+                                        <span id="textoSalvarDespesa">
+                                            Salvar despesa
+                                        </span>
+
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                        <div class="filtros-despesas">
+
+                            <div class="pesquisa-despesas">
+
+                                <i class="fa-solid fa-magnifying-glass"></i>
+
+                                <input
+                                    type="search"
+                                    id="pesquisarDespesa"
+                                    aria-label="Pesquisar despesas"
+                                    placeholder="Pesquisar despesa..."
+                                >
+
+                            </div>
+
+                            <select
+                                id="filtrarCategoriaDespesa"
+                                aria-label="Filtrar categoria de despesa"
+                            ></select>
+
+                        </div>
+
+                        <div
+                            class="lista-despesas"
+                            id="listaDespesas"
+                        ></div>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+            <div class="modal-rodape">
+
+                <button
+                    type="button"
+                    class="btn-secundario"
+                    id="fecharGerenciamentoRodape"
+                >
+                    Fechar
+                </button>
+
+            </div>
+
+        `;
+
+        preencherOpcoesCategorias();
+
+        configurarEventosGerenciamento();
+
+    }
+
+
+    /* =====================================================
+       ABRIR E FECHAR GERENCIAMENTO
+    ===================================================== */
+
+    async function abrirGerenciamento(id) {
+
+        if (
+            processandoDespesa ||
+            processandoExclusao ||
+            !verificarSessao()
+        ) {
+            return;
         }
 
-        if (estilo.textContent) {
-            conteudo.appendChild(estilo);
+        const requisicaoAtual =
+            ++numeroRequisicaoGerenciamento;
+
+        viagemSelecionada = null;
+
+        despesaEditando = null;
+
+        $("formDespesa").reset();
+
+        definirOculto(
+            $("areaFormularioDespesa"),
+            true
+        );
+
+        definirOculto(
+            $("conteudoGerenciamento"),
+            true
+        );
+
+        definirOculto(
+            $("carregandoGerenciamento"),
+            false
+        );
+
+        mostrarMensagem(
+            $("mensagemGerenciamento"),
+            ""
+        );
+
+        definirTexto(
+            "tituloGerenciamento",
+            "Gerenciar viagem"
+        );
+
+        definirTexto(
+            "subtituloGerenciamento",
+            "Acompanhe todos os detalhes da sua viagem."
+        );
+
+        if (!modalGerenciamento.open) {
+
+            modalGerenciamento.showModal();
+
         }
 
-        conteudo.appendChild(orcamento);
+        try {
 
-        conteudo.appendChild(botao);
+            const dados = await requisitar(
+                rotaViagem(id)
+            );
 
-        card.appendChild(imagem);
+            if (
+                requisicaoAtual !== numeroRequisicaoGerenciamento ||
+                !modalGerenciamento.open
+            ) {
+                return;
+            }
 
-        card.appendChild(conteudo);
+            viagemSelecionada = dados;
 
-        container.appendChild(card);
+            $("pesquisarDespesa").value = "";
+
+            $("filtrarCategoriaDespesa").value = "todos";
+
+            preencherGerenciamento();
+
+            definirOculto(
+                $("conteudoGerenciamento"),
+                false
+            );
+
+        } catch (erro) {
+
+            if (
+                requisicaoAtual !== numeroRequisicaoGerenciamento
+            ) {
+                return;
+            }
+
+            mostrarMensagem(
+                $("mensagemGerenciamento"),
+                mensagemErro(erro),
+                "erro"
+            );
+
+        } finally {
+
+            if (
+                requisicaoAtual === numeroRequisicaoGerenciamento
+            ) {
+
+                definirOculto(
+                    $("carregandoGerenciamento"),
+                    true
+                );
+
+            }
+
+        }
+
+    }
+
+
+    function fecharGerenciamento() {
+
+        if (
+            processandoDespesa ||
+            processandoExclusao
+        ) {
+            return;
+        }
+
+        if (modalGerenciamento?.open) {
+
+            modalGerenciamento.close();
+
+        }
+
+    }
+
+
+    function configurarEventosGerenciamento() {
+
+        $("fecharGerenciamento").addEventListener(
+            "click",
+            fecharGerenciamento
+        );
+
+        $("fecharGerenciamentoRodape").addEventListener(
+            "click",
+            fecharGerenciamento
+        );
+
+        modalGerenciamento.addEventListener("cancel", (evento) => {
+
+            if (
+                processandoDespesa ||
+                processandoExclusao
+            ) {
+
+                evento.preventDefault();
+
+            }
+
+        });
+
+        modalGerenciamento.addEventListener("close", () => {
+
+            numeroRequisicaoGerenciamento++;
+
+            viagemSelecionada = null;
+
+            despesaEditando = null;
+
+        });
+
+        modalGerenciamento.addEventListener("click", (evento) => {
+
+            if (evento.target !== modalGerenciamento) {
+                return;
+            }
+
+            const limites =
+                modalGerenciamento.getBoundingClientRect();
+
+            const fora =
+                evento.clientX < limites.left ||
+                evento.clientX > limites.right ||
+                evento.clientY < limites.top ||
+                evento.clientY > limites.bottom;
+
+            if (fora) {
+
+                fecharGerenciamento();
+
+            }
+
+        });
+
+        $("editarPlanejamentoModal").addEventListener(
+            "click",
+            () => {
+
+                if (
+                    viagemSelecionada &&
+                    !processandoDespesa
+                ) {
+
+                    editarViagem(viagemSelecionada.id);
+
+                }
+
+            }
+        );
+
+        $("adicionarDespesa").addEventListener(
+            "click",
+            () => abrirFormularioDespesa()
+        );
+
+        $("fecharFormularioDespesa").addEventListener(
+            "click",
+            fecharFormularioDespesa
+        );
+
+        $("cancelarDespesa").addEventListener(
+            "click",
+            fecharFormularioDespesa
+        );
+
+        $("formDespesa").addEventListener(
+            "submit",
+            salvarDespesa
+        );
+
+        $("pesquisarDespesa").addEventListener(
+            "input",
+            renderizarDespesas
+        );
+
+        $("filtrarCategoriaDespesa").addEventListener(
+            "change",
+            renderizarDespesas
+        );
+
+    }
+
+
+    /* =====================================================
+       PREENCHER GERENCIAMENTO
+    ===================================================== */
+
+    function preencherGerenciamento() {
+
+        if (!viagemSelecionada) return;
+
+        const viagem = viagemSelecionada;
+
+        definirTexto(
+            "tituloGerenciamento",
+            viagem.nome_viagem
+        );
+
+        definirTexto(
+            "subtituloGerenciamento",
+            `Seu planejamento para ${viagem.destino}`
+        );
+
+        definirTexto(
+            "gerenciamentoNome",
+            viagem.nome_viagem
+        );
+
+        definirTexto(
+            "gerenciamentoDestino",
+            `Destino: ${viagem.destino}`
+        );
+
+        definirTexto(
+            "gerenciamentoOrigem",
+            `Origem: ${viagem.cidade_origem || "Não informada"}`
+        );
+
+        definirTexto(
+            "gerenciamentoDatas",
+            formatarPeriodo(viagem)
+        );
+
+        definirTexto(
+            "gerenciamentoDuracao",
+            formatarDuracao(viagem)
+        );
+
+        definirTexto(
+            "gerenciamentoViajantes",
+            `${viagem.quantidade_viajantes} viajante(s)`
+        );
+
+        definirTexto(
+            "gerenciamentoPerfil",
+            `Perfil: ${formatarPerfil(viagem.perfil_viagem)}`
+        );
+
+        definirTexto(
+            "gerenciamentoEstilo",
+            `Estilo: ${formatarEstilo(viagem.estilo_viagem)}`
+        );
+
+        $("gerenciamentoStatus").replaceChildren(
+            criarStatus(viagem)
+        );
+
+        configurarImagem(
+            $("gerenciamentoImagem"),
+            $("gerenciamentoImagemVazia"),
+            viagem
+        );
+
+        definirTexto(
+            "gerenciamentoObservacoes",
+            viagem.observacoes || ""
+        );
+
+        definirOculto(
+            $("areaObservacoesGerenciamento"),
+            !viagem.observacoes
+        );
+
+        atualizarFinanceiroGerenciamento();
+
+        renderizarDespesas();
+
+    }
+
+
+    function atualizarFinanceiroGerenciamento() {
+
+        if (!viagemSelecionada) return;
+
+        const financeiro =
+            viagemSelecionada.resumo_financeiro || {};
+
+        definirTexto(
+            "gerenciamentoOrcamento",
+            formatarMoeda(
+                viagemSelecionada.orcamento_planejado
+            )
+        );
+
+        definirTexto(
+            "gerenciamentoGasto",
+            formatarMoeda(financeiro.gasto_total ?? 0)
+        );
+
+        atualizarSaldo(
+            $("gerenciamentoSaldo"),
+            financeiro.saldo_disponivel
+        );
+
+        definirTexto(
+            "gerenciamentoPercentual",
+            formatarPercentual(
+                financeiro.percentual_utilizado
+            )
+        );
+
+        definirTexto(
+            "gerenciamentoOrcamentoPessoa",
+            formatarMoeda(
+                financeiro.orcamento_por_pessoa
+            )
+        );
+
+        definirTexto(
+            "gerenciamentoOrcamentoDia",
+            formatarMoeda(
+                financeiro.orcamento_por_dia
+            )
+        );
+
+        definirTexto(
+            "gerenciamentoGastoPessoa",
+            formatarMoeda(
+                financeiro.gasto_por_pessoa
+            )
+        );
+
+        definirTexto(
+            "gerenciamentoGastoDia",
+            formatarMoeda(
+                financeiro.gasto_por_dia
+            )
+        );
+
+        definirTexto(
+            "gerenciamentoAviso",
+            obterMensagemOrcamento(financeiro)
+        );
+
+        atualizarBarra(
+            $("barraGerenciamento"),
+            financeiro.percentual_utilizado,
+            financeiro.situacao_orcamento
+        );
+
+        renderizarCategoriasGerenciamento(
+            financeiro.despesas_por_categoria || {}
+        );
+
+    }
+
+
+    /* =====================================================
+       CATEGORIAS DO PLANEJAMENTO
+    ===================================================== */
+
+    function renderizarCategoriasGerenciamento(distribuicao) {
+
+        const container = $("categoriasGerenciamento");
+
+        container.replaceChildren();
+
+        const categorias = Object.entries(CATEGORIAS)
+            .map(([chave, categoria]) => ({
+                ...categoria,
+                valor: numero(distribuicao[chave])
+            }))
+            .filter((categoria) => categoria.valor > 0)
+            .sort((a, b) => b.valor - a.valor);
+
+        const total = categorias.reduce(
+            (soma, categoria) => soma + categoria.valor,
+            0
+        );
+
+        if (!total) {
+
+            container.appendChild(
+                criarElemento(
+                    "p",
+                    "categorias-vazio",
+                    "Registre suas despesas para visualizar a distribuição dos gastos."
+                )
+            );
+
+            return;
+
+        }
+
+        categorias.forEach((categoria) => {
+
+            const item = criarElemento(
+                "div",
+                "categoria-gerenciamento"
+            );
+
+            const topo = criarElemento(
+                "div",
+                "categoria-gerenciamento-topo"
+            );
+
+            const nome = criarElemento(
+                "span",
+                "",
+                categoria.nome
+            );
+
+            const percentual = categoria.valor / total * 100;
+
+            const valor = criarElemento(
+                "strong",
+                "",
+                `${formatarMoeda(categoria.valor)} (${formatarPercentual(percentual)})`
+            );
+
+            topo.append(nome, valor);
+
+            const barra = criarElemento(
+                "div",
+                "categoria-barra"
+            );
+
+            const preenchimento = criarElemento(
+                "div",
+                "categoria-barra-preenchimento"
+            );
+
+            preenchimento.style.width = `${percentual}%`;
+
+            preenchimento.style.background = categoria.cor;
+
+            barra.appendChild(preenchimento);
+
+            item.append(
+                topo,
+                barra
+            );
+
+            container.appendChild(item);
+
+        });
+
+    }
+
+
+    /* =====================================================
+       FORMULÁRIO DE DESPESAS
+    ===================================================== */
+
+    function preencherOpcoesCategorias() {
+
+        const select = $("categoriaDespesa");
+
+        const filtro = $("filtrarCategoriaDespesa");
+
+        select.replaceChildren();
+
+        filtro.replaceChildren();
+
+        const selecionar = criarElemento(
+            "option",
+            "",
+            "Selecione uma categoria"
+        );
+
+        selecionar.value = "";
+
+        select.appendChild(selecionar);
+
+        const todas = criarElemento(
+            "option",
+            "",
+            "Todas as categorias"
+        );
+
+        todas.value = "todos";
+
+        filtro.appendChild(todas);
+
+        Object.entries(CATEGORIAS)
+            .forEach(([chave, categoria]) => {
+
+                const opcao = criarElemento(
+                    "option",
+                    "",
+                    categoria.nome
+                );
+
+                opcao.value = chave;
+
+                select.appendChild(opcao);
+
+                filtro.appendChild(
+                    opcao.cloneNode(true)
+                );
+
+            });
+
+    }
+
+
+    function abrirFormularioDespesa(despesa = null) {
+
+        if (
+            !viagemSelecionada ||
+            processandoDespesa ||
+            processandoExclusao
+        ) {
+            return;
+        }
+
+        despesaEditando = despesa?.id ?? null;
+
+        $("formDespesa").reset();
+
+        mostrarMensagem(
+            $("mensagemDespesa"),
+            ""
+        );
+
+        $("dataDespesa").max = dataLocalAtual();
+
+        $("dataDespesa").value =
+            despesa?.data_despesa || dataLocalAtual();
+
+        $("descricaoDespesa").value =
+            despesa?.descricao || "";
+
+        $("categoriaDespesa").value =
+            despesa?.categoria || "";
+
+        $("valorDespesa").value =
+            despesa?.valor ?? "";
+
+        $("observacoesDespesa").value =
+            despesa?.observacoes || "";
+
+        const pagamento = $("pagamentoDespesa");
+
+        if (
+            despesa?.forma_pagamento &&
+            !Array.from(pagamento.options).some(
+                (opcao) => opcao.value === despesa.forma_pagamento
+            )
+        ) {
+
+            const opcao = criarElemento(
+                "option",
+                "",
+                despesa.forma_pagamento
+            );
+
+            opcao.value = despesa.forma_pagamento;
+
+            pagamento.appendChild(opcao);
+
+        }
+
+        pagamento.value =
+            despesa?.forma_pagamento || "";
+
+        definirTexto(
+            "tituloFormularioDespesa",
+            despesa ? "Editar despesa" : "Nova despesa"
+        );
+
+        definirTexto(
+            "textoSalvarDespesa",
+            despesa ? "Salvar alterações" : "Salvar despesa"
+        );
+
+        definirOculto(
+            $("areaFormularioDespesa"),
+            false
+        );
+
+        $("descricaoDespesa").focus({
+            preventScroll: true
+        });
+
+        $("areaFormularioDespesa").scrollIntoView({
+            behavior: movimentoReduzido() ? "auto" : "smooth",
+            block: "nearest"
+        });
+
+    }
+
+
+    function movimentoReduzido() {
+
+        return document.documentElement.dataset.reduzirAnimacoes
+            === "true"
+            || window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches;
+
+    }
+
+
+    function fecharFormularioDespesa() {
+
+        if (processandoDespesa) return;
+
+        despesaEditando = null;
+
+        $("formDespesa").reset();
+
+        definirOculto(
+            $("areaFormularioDespesa"),
+            true
+        );
+
+        mostrarMensagem(
+            $("mensagemDespesa"),
+            ""
+        );
+
+        $("adicionarDespesa").focus({
+            preventScroll: true
+        });
+
+    }
+
+
+    function obterDadosDespesa() {
+
+        const descricao = $("descricaoDespesa").value.trim();
+
+        const categoria = $("categoriaDespesa").value;
+
+        const valor = Number($("valorDespesa").value);
+
+        const data = $("dataDespesa").value;
+
+        if (!descricao || descricao.length > 150) {
+
+            throw new Error(
+                "Informe uma descrição válida para a despesa."
+            );
+
+        }
+
+        if (!Object.hasOwn(CATEGORIAS, categoria)) {
+
+            throw new Error(
+                "Selecione uma categoria válida."
+            );
+
+        }
+
+        if (
+            !Number.isFinite(valor) ||
+            valor <= 0 ||
+            valor > 9999999999.99
+        ) {
+
+            throw new Error(
+                "Informe um valor maior que zero."
+            );
+
+        }
+
+        if (!data || data > dataLocalAtual()) {
+
+            throw new Error(
+                "A data da despesa não pode estar no futuro."
+            );
+
+        }
+
+        return {
+            descricao: descricao,
+            categoria: categoria,
+            valor: valor.toFixed(2),
+            data_despesa: data,
+            forma_pagamento:
+                $("pagamentoDespesa").value || null,
+            observacoes:
+                $("observacoesDespesa").value.trim() || null
+        };
+
+    }
+
+
+    function bloquearFormularioDespesa(bloquear) {
+
+        $("formDespesa").querySelectorAll(
+            "input, select, textarea, button"
+        ).forEach((elemento) => {
+
+            elemento.disabled = bloquear;
+
+        });
+
+        $("fecharFormularioDespesa").disabled = bloquear;
+
+        $("adicionarDespesa").disabled = bloquear;
+
+        $("editarPlanejamentoModal").disabled = bloquear;
+
+    }
+
+
+    async function salvarDespesa(evento) {
+
+        evento.preventDefault();
+
+        if (
+            !viagemSelecionada ||
+            processandoDespesa ||
+            processandoExclusao
+        ) {
+            return;
+        }
+
+        if (!$("formDespesa").reportValidity()) {
+            return;
+        }
+
+        let dados;
+
+        try {
+
+            dados = obterDadosDespesa();
+
+        } catch (erro) {
+
+            mostrarMensagem(
+                $("mensagemDespesa"),
+                mensagemErro(erro),
+                "erro"
+            );
+
+            return;
+
+        }
+
+        const viagemId = viagemSelecionada.id;
+
+        const despesaId = despesaEditando;
+
+        const editando = despesaId !== null;
+
+        const rota = editando
+            ? `${rotaViagem(viagemId)}/despesas/${encodeURIComponent(despesaId)}`
+            : `${rotaViagem(viagemId)}/despesas`;
+
+        processandoDespesa = true;
+
+        bloquearFormularioDespesa(true);
+
+        definirTexto(
+            "textoSalvarDespesa",
+            "Salvando..."
+        );
+
+        mostrarMensagem(
+            $("mensagemDespesa"),
+            ""
+        );
+
+        let sucesso = false;
+
+        try {
+
+            const resposta = await requisitar(
+                rota,
+                {
+                    method: editando ? "PUT" : "POST",
+                    body: JSON.stringify(dados)
+                }
+            );
+
+            sucesso = true;
+
+            aplicarRespostaDespesa(
+                resposta,
+                editando
+            );
+
+            notificar(
+                editando
+                    ? "Despesa atualizada com sucesso!"
+                    : "Despesa registrada com sucesso!"
+            );
+
+        } catch (erro) {
+
+            mostrarMensagem(
+                $("mensagemDespesa"),
+                mensagemErro(erro),
+                "erro"
+            );
+
+        } finally {
+
+            processandoDespesa = false;
+
+            bloquearFormularioDespesa(false);
+
+            definirTexto(
+                "textoSalvarDespesa",
+                editando
+                    ? "Salvar alterações"
+                    : "Salvar despesa"
+            );
+
+        }
+
+        if (sucesso) {
+
+            fecharFormularioDespesa();
+
+            await sincronizarGerenciamento(viagemId);
+
+        }
+
+    }
+
+
+    /* =====================================================
+       ATUALIZAR DESPESAS APÓS ALTERAÇÕES
+    ===================================================== */
+
+    function aplicarRespostaDespesa(resposta, editando) {
+
+        if (
+            !viagemSelecionada ||
+            !resposta
+        ) {
+            return;
+        }
+
+        const despesas = Array.isArray(
+            viagemSelecionada.despesas
+        )
+            ? [...viagemSelecionada.despesas]
+            : [];
+
+        if (resposta.despesa) {
+
+            if (editando) {
+
+                const indice = despesas.findIndex(
+                    (item) => String(item.id) === String(
+                        resposta.despesa.id
+                    )
+                );
+
+                if (indice >= 0) {
+
+                    despesas[indice] = resposta.despesa;
+
+                } else {
+
+                    despesas.unshift(resposta.despesa);
+
+                }
+
+            } else {
+
+                despesas.unshift(resposta.despesa);
+
+            }
+
+        }
+
+        viagemSelecionada.despesas = despesas;
+
+        if (resposta.resumo_financeiro) {
+
+            viagemSelecionada.resumo_financeiro =
+                resposta.resumo_financeiro;
+
+        }
+
+        atualizarFinanceiroGerenciamento();
+
+        renderizarDespesas();
+
+        atualizarViagemNaLista();
+
+    }
+
+
+    function atualizarViagemNaLista() {
+
+        if (!viagemSelecionada) return;
+
+        const indice = viagens.findIndex(
+            (viagem) => String(viagem.id) === String(
+                viagemSelecionada.id
+            )
+        );
+
+        if (indice >= 0) {
+
+            viagens[indice] = {
+                ...viagens[indice],
+                ...viagemSelecionada
+            };
+
+        }
+
+        const resumo = calcularResumoLocal();
+
+        atualizarFinanceiro(resumo);
+
+        atualizarContadoresFiltros();
+
+        renderizarViagens();
+
+    }
+
+
+    async function sincronizarGerenciamento(id) {
+
+        try {
+
+            const dados = await requisitar(
+                rotaViagem(id)
+            );
+
+            if (
+                modalGerenciamento.open &&
+                viagemSelecionada &&
+                String(viagemSelecionada.id) === String(id)
+            ) {
+
+                viagemSelecionada = dados;
+
+                atualizarFinanceiroGerenciamento();
+
+                renderizarDespesas();
+
+                atualizarViagemNaLista();
+
+            }
+
+        } catch (erro) {
+
+            notificar(
+                "A alteração foi salva, mas não foi possível atualizar todos os dados do gerenciamento.",
+                "alerta"
+            );
+
+        }
+
+        await carregarDashboard();
+
+    }
+
+
+    /* =====================================================
+       LISTA DE DESPESAS
+    ===================================================== */
+
+    function criarCardDespesa(despesa) {
+
+        const categoria = CATEGORIAS[despesa.categoria]
+            || CATEGORIAS.outros;
+
+        const card = criarElemento(
+            "article",
+            "despesa-card"
+        );
+
+        const icone = criarElemento(
+            "div",
+            "despesa-icone"
+        );
+
+        icone.appendChild(
+            criarIcone(categoria.icone)
+        );
+
+        icone.style.color = categoria.cor;
+
+        const informacoes = criarElemento(
+            "div",
+            "despesa-informacoes"
+        );
+
+        informacoes.appendChild(
+            criarElemento(
+                "h4",
+                "despesa-descricao",
+                despesa.descricao
+            )
+        );
+
+        const metadados = criarElemento(
+            "div",
+            "despesa-metadados"
+        );
+
+        metadados.append(
+
+            criarElemento(
+                "span",
+                "despesa-categoria",
+                categoria.nome
+            ),
+
+            criarElemento(
+                "span",
+                "",
+                formatarData(despesa.data_despesa)
+            )
+
+        );
+
+        if (despesa.forma_pagamento) {
+
+            metadados.appendChild(
+                criarElemento(
+                    "span",
+                    "",
+                    despesa.forma_pagamento
+                )
+            );
+
+        }
+
+        informacoes.appendChild(metadados);
+
+        if (despesa.observacoes) {
+
+            informacoes.appendChild(
+                criarElemento(
+                    "p",
+                    "despesa-observacoes",
+                    despesa.observacoes
+                )
+            );
+
+        }
+
+        const valorAcoes = criarElemento(
+            "div",
+            "despesa-valor-acoes"
+        );
+
+        const valor = criarElemento(
+            "strong",
+            "despesa-valor",
+            formatarMoeda(despesa.valor)
+        );
+
+        const acoes = criarElemento(
+            "div",
+            "despesa-acoes"
+        );
+
+        const editar = criarBotao(
+            "btn-editar-despesa",
+            "",
+            "fa-pen",
+            () => abrirFormularioDespesa(despesa)
+        );
+
+        editar.setAttribute(
+            "aria-label",
+            `Editar despesa: ${despesa.descricao}`
+        );
+
+        editar.title = "Editar despesa";
+
+        const excluir = criarBotao(
+            "btn-excluir-despesa",
+            "",
+            "fa-trash",
+            () => solicitarExclusaoDespesa(despesa)
+        );
+
+        excluir.setAttribute(
+            "aria-label",
+            `Excluir despesa: ${despesa.descricao}`
+        );
+
+        excluir.title = "Excluir despesa";
+
+        acoes.append(
+            editar,
+            excluir
+        );
+
+        valorAcoes.append(
+            valor,
+            acoes
+        );
+
+        card.append(
+            icone,
+            informacoes,
+            valorAcoes
+        );
+
+        return card;
+
+    }
+
+
+    function renderizarDespesas() {
+
+        if (!viagemSelecionada) return;
+
+        const container = $("listaDespesas");
+
+        const despesas = Array.isArray(
+            viagemSelecionada.despesas
+        )
+            ? viagemSelecionada.despesas
+            : [];
+
+        const pesquisa = normalizarTexto(
+            $("pesquisarDespesa").value
+        );
+
+        const filtro = $("filtrarCategoriaDespesa").value;
+
+        const filtradas = despesas.filter((despesa) => {
+
+            if (
+                filtro !== "todos" &&
+                despesa.categoria !== filtro
+            ) {
+                return false;
+            }
+
+            const texto = normalizarTexto([
+                despesa.descricao,
+                despesa.forma_pagamento,
+                despesa.observacoes,
+                CATEGORIAS[despesa.categoria]?.nome
+            ].join(" "));
+
+            return texto.includes(pesquisa);
+
+        });
+
+        filtradas.sort((a, b) => {
+
+            return String(b.data_despesa).localeCompare(
+                String(a.data_despesa)
+            ) || numero(b.id) - numero(a.id);
+
+        });
+
+        definirTexto(
+            "contadorDespesas",
+            `${filtradas.length} de ${despesas.length} despesas registradas`
+        );
+
+        container.replaceChildren();
+
+        if (!despesas.length) {
+
+            const vazio = criarElemento(
+                "div",
+                "despesas-vazio"
+            );
+
+            vazio.append(
+
+                criarIcone("fa-receipt"),
+
+                criarElemento(
+                    "h3",
+                    "",
+                    "Nenhuma despesa registrada"
+                ),
+
+                criarElemento(
+                    "p",
+                    "",
+                    "Adicione seus gastos com hospedagem, alimentação, transporte e muito mais."
+                )
+
+            );
+
+            container.appendChild(vazio);
+
+            return;
+
+        }
+
+        if (!filtradas.length) {
+
+            const vazio = criarElemento(
+                "div",
+                "despesas-sem-resultados"
+            );
+
+            vazio.appendChild(
+                criarElemento(
+                    "p",
+                    "",
+                    "Nenhuma despesa corresponde à sua pesquisa."
+                )
+            );
+
+            container.appendChild(vazio);
+
+            return;
+
+        }
+
+        filtradas.forEach((despesa) => {
+
+            container.appendChild(
+                criarCardDespesa(despesa)
+            );
+
+        });
+
+    }
+
+
+    /* =====================================================
+       MODAL DE CONFIRMAÇÃO DE EXCLUSÃO
+    ===================================================== */
+
+    function prepararModalExclusao() {
+
+        const existente = $("modalExclusao")
+            || $("modalConfirmarExclusao")
+            || document.querySelector(".modal-exclusao");
+
+        if (
+            existente &&
+            existente.tagName === "DIALOG"
+        ) {
+
+            modalExclusao = existente;
+
+        } else {
+
+            modalExclusao = criarElemento(
+                "dialog",
+                "modal-dashboard modal-exclusao"
+            );
+
+            modalExclusao.id = "modalExclusao";
+
+            document.body.appendChild(modalExclusao);
+
+        }
+
+        modalExclusao.classList.add(
+            "modal-dashboard",
+            "modal-exclusao"
+        );
+
+        modalExclusao.setAttribute(
+            "aria-labelledby",
+            "tituloExclusao"
+        );
+
+        modalExclusao.setAttribute(
+            "aria-describedby",
+            "descricaoExclusao"
+        );
+
+        modalExclusao.innerHTML = `
+
+            <div class="exclusao-conteudo">
+
+                <div class="exclusao-icone">
+
+                    <i class="fa-solid fa-trash"></i>
+
+                </div>
+
+                <h2 id="tituloExclusao">
+                    Confirmar exclusão
+                </h2>
+
+                <p id="descricaoExclusao"></p>
+
+                <div
+                    id="mensagemExclusao"
+                    class="mensagem-exclusao"
+                    role="alert"
+                    hidden
+                ></div>
+
+                <div class="exclusao-acoes">
+
+                    <button
+                        type="button"
+                        class="btn-secundario"
+                        id="cancelarExclusao"
+                        autofocus
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-perigo"
+                        id="confirmarExclusao"
+                    >
+
+                        <i class="fa-solid fa-trash"></i>
+
+                        <span id="textoConfirmarExclusao">
+                            Excluir
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+        $("cancelarExclusao").addEventListener("click", () => {
+
+            if (!processandoExclusao) {
+
+                modalExclusao.close();
+
+            }
+
+        });
+
+        $("confirmarExclusao").addEventListener(
+            "click",
+            confirmarExclusao
+        );
+
+        modalExclusao.addEventListener("cancel", (evento) => {
+
+            if (processandoExclusao) {
+
+                evento.preventDefault();
+
+            }
+
+        });
+
+        modalExclusao.addEventListener("close", () => {
+
+            acaoExclusao = null;
+
+        });
+
+    }
+
+
+    function abrirConfirmacaoExclusao(titulo, descricao, acao) {
+
+        if (
+            processandoExclusao ||
+            processandoDespesa
+        ) {
+            return;
+        }
+
+        acaoExclusao = acao;
+
+        definirTexto(
+            "tituloExclusao",
+            titulo
+        );
+
+        definirTexto(
+            "descricaoExclusao",
+            descricao
+        );
+
+        mostrarMensagem(
+            $("mensagemExclusao"),
+            ""
+        );
+
+        if (!modalExclusao.open) {
+
+            modalExclusao.showModal();
+
+        }
+
+        $("cancelarExclusao").focus();
+
+    }
+
+
+    function solicitarExclusaoViagem(viagem) {
+
+        abrirConfirmacaoExclusao(
+
+            "Excluir planejamento?",
+
+            `Tem certeza de que deseja excluir "${viagem.nome_viagem}"? Todas as despesas vinculadas a essa viagem também serão excluídas. Essa ação não pode ser desfeita.`,
+
+            async () => {
+
+                await requisitar(
+                    rotaViagem(viagem.id),
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                viagens = viagens.filter(
+                    (item) => String(item.id) !== String(viagem.id)
+                );
+
+                notificar(
+                    "Planejamento excluído com sucesso!"
+                );
+
+                atualizarContadoresFiltros();
+
+                renderizarViagens();
+
+                return {
+                    tipo: "viagem"
+                };
+
+            }
+
+        );
+
+    }
+
+
+    function solicitarExclusaoDespesa(despesa) {
+
+        if (!viagemSelecionada) return;
+
+        const viagemId = viagemSelecionada.id;
+
+        abrirConfirmacaoExclusao(
+
+            "Excluir despesa?",
+
+            `Deseja excluir a despesa "${despesa.descricao}", no valor de ${formatarMoeda(despesa.valor)}? O saldo da viagem será recalculado.`,
+
+            async () => {
+
+                const resposta = await requisitar(
+                    `${rotaViagem(viagemId)}/despesas/${encodeURIComponent(despesa.id)}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                if (
+                    viagemSelecionada &&
+                    String(viagemSelecionada.id) === String(viagemId)
+                ) {
+
+                    viagemSelecionada.despesas =
+                        (viagemSelecionada.despesas || [])
+                            .filter((item) => {
+
+                                return String(item.id) !==
+                                    String(despesa.id);
+
+                            });
+
+                    if (resposta?.resumo_financeiro) {
+
+                        viagemSelecionada.resumo_financeiro =
+                            resposta.resumo_financeiro;
+
+                    }
+
+                    atualizarFinanceiroGerenciamento();
+
+                    renderizarDespesas();
+
+                    atualizarViagemNaLista();
+
+                }
+
+                notificar(
+                    "Despesa excluída com sucesso!"
+                );
+
+                return {
+                    tipo: "despesa",
+                    viagemId: viagemId
+                };
+
+            }
+
+        );
+
+    }
+
+
+    async function confirmarExclusao() {
+
+        if (
+            processandoExclusao ||
+            !acaoExclusao
+        ) {
+            return;
+        }
+
+        processandoExclusao = true;
+
+        $("confirmarExclusao").disabled = true;
+
+        $("cancelarExclusao").disabled = true;
+
+        definirTexto(
+            "textoConfirmarExclusao",
+            "Excluindo..."
+        );
+
+        let resultado = null;
+
+        try {
+
+            resultado = await acaoExclusao();
+
+        } catch (erro) {
+
+            mostrarMensagem(
+                $("mensagemExclusao"),
+                mensagemErro(erro),
+                "erro"
+            );
+
+        } finally {
+
+            processandoExclusao = false;
+
+            $("confirmarExclusao").disabled = false;
+
+            $("cancelarExclusao").disabled = false;
+
+            definirTexto(
+                "textoConfirmarExclusao",
+                "Excluir"
+            );
+
+        }
+
+        if (resultado) {
+
+            modalExclusao.close();
+
+            if (resultado.tipo === "despesa") {
+
+                if (despesaEditando !== null) {
+
+                    fecharFormularioDespesa();
+
+                }
+
+                await sincronizarGerenciamento(
+                    resultado.viagemId
+                );
+
+            } else {
+
+                await carregarDashboard();
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       NAVEGAÇÃO
+    ===================================================== */
+
+    function abrirPlanejamento(evento) {
+
+        evento?.preventDefault();
+
+        window.location.href = "planejamento.html";
+
+    }
+
+
+    function configurarNavegacao() {
+
+        [
+            $("planejarViagem"),
+            $("planejarViagemVazio"),
+            $("novaViagem"),
+            $("btnNovaViagem")
+        ].filter(Boolean).forEach((botao) => {
+
+            botao.addEventListener(
+                "click",
+                abrirPlanejamento
+            );
+
+        });
+
+        const atualizar = $("atualizarDashboard")
+            || $("btnAtualizarDashboard")
+            || document.querySelector(".btn-atualizar");
+
+        atualizar?.addEventListener(
+            "click",
+            carregarDashboard
+        );
+
+        const tentarNovamente = $("tentarNovamenteViagens")
+            || document.querySelector(".estado-erro button");
+
+        tentarNovamente?.addEventListener(
+            "click",
+            carregarDashboard
+        );
+
+        document.querySelectorAll(".destino-card")
+            .forEach((card) => {
+
+                const titulo = card.querySelector("h3");
+
+                const link = card.querySelector(".destino-link");
+
+                const slug = obterSlug(
+                    card.dataset.destino ||
+                    titulo?.textContent
+                );
+
+                if (slug && link) {
+
+                    link.href =
+                        `destino-detalhe.html?destino=${encodeURIComponent(slug)}`;
+
+                }
+
+            });
+
+    }
+
+
+    /* =====================================================
+       ATUALIZAR AO RETORNAR À PÁGINA
+    ===================================================== */
+
+    window.addEventListener("pageshow", (evento) => {
+
+        if (!verificarSessao()) return;
+
+        mostrarUsuario();
+
+        if (
+            evento.persisted &&
+            !processandoDespesa &&
+            !processandoExclusao
+        ) {
+
+            carregarDashboard();
+
+        }
 
     });
 
-}
+
+    window.addEventListener("storage", (evento) => {
+
+        if (
+            evento.key === CHAVE_USUARIO ||
+            evento.key === null
+        ) {
+
+            if (!verificarSessao()) return;
+
+            mostrarUsuario();
+
+            if (
+                typeof window.atualizarHeaderTripInsight
+                === "function"
+            ) {
+
+                window.atualizarHeaderTripInsight();
+
+            }
+
+        }
+
+    });
 
 
-/* -------------------- ABRIR PLANEJAMENTO -------------------- */
+    /* =====================================================
+       SAIR DA CONTA
+    ===================================================== */
 
-function abrirPlanejamento() {
+    window.sair = function () {
 
-    window.location.href = "planejamento.html";
+        localStorage.removeItem(CHAVE_USUARIO);
 
-}
+        window.location.replace("login.html");
 
-
-/* -------------------- ATUALIZAR AO VOLTAR À PÁGINA -------------------- */
-
-window.addEventListener("pageshow", function () {
-
-    if (!usuario || !usuario.id) return;
-
-    const plano = obterPlanoViagem();
-
-    atualizarIndicadoresPlano(plano);
-
-    mostrarViagensPlanejadas(plano);
-
-});
+    };
 
 
-/* -------------------- SAIR DA CONTA -------------------- */
+    /* =====================================================
+       INICIALIZAÇÃO
+    ===================================================== */
 
-function sair() {
+    function inicializarDashboard() {
 
-    localStorage.removeItem(CHAVE_USUARIO);
+        if (!usuario || !usuario.id) {
 
-    window.location.href = "login.html";
+            window.location.replace("login.html");
 
-}
+            return;
 
+        }
+
+        mostrarUsuario();
+
+        prepararModalGerenciamento();
+
+        prepararModalExclusao();
+
+        configurarFiltros();
+
+        configurarNavegacao();
+
+        carregarDashboard();
+
+    }
+
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            inicializarDashboard,
+            { once: true }
+        );
+
+    } else {
+
+        inicializarDashboard();
+
+    }
+
+})();
+
+
+/* =========================================================
+   FIM DO DASHBOARD | TRIPINSIGHT
+========================================================= */
