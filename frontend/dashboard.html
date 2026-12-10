@@ -690,6 +690,336 @@
 
         </section>
 
+                <!-- COMPARAÇÃO FINANCEIRA GERAL -->
+
+        <section class="secao secao-comparacao-financeira"
+            id="secaoComparacaoFinanceira"
+            aria-labelledby="tituloComparacaoFinanceira">
+
+            <div class="secao-cabecalho">
+
+                <div>
+
+                    <span class="tag">
+                        INTELIGÊNCIA FINANCEIRA
+                    </span>
+
+                    <h2 id="tituloComparacaoFinanceira">
+                        Estimativa x realidade
+                    </h2>
+
+                    <p>
+                        Compare os valores previstos com os gastos
+                        registrados durante suas viagens.
+                    </p>
+
+                </div>
+
+                <div class="etiqueta-financeira">
+
+                    <i class="fa-solid fa-scale-balanced"
+                        aria-hidden="true"></i>
+
+                    Comparação de gastos
+
+                </div>
+
+            </div>
+
+            <article class="card-comparacao-financeira">
+
+                <!-- INDICADORES -->
+
+                <div class="comparacao-indicadores">
+
+                    <div class="comparacao-indicador">
+
+                        <i class="fa-solid fa-calculator"
+                            aria-hidden="true"></i>
+
+                        <span>Viagens com estimativa</span>
+
+                        <strong id="totalViagensComEstimativa">
+                            --
+                        </strong>
+
+                    </div>
+
+                    <div class="comparacao-indicador">
+
+                        <i class="fa-solid fa-chart-column"
+                            aria-hidden="true"></i>
+
+                        <span>Viagens comparáveis</span>
+
+                        <strong id="totalViagensComparaveis">
+                            --
+                        </strong>
+
+                    </div>
+
+                    <div class="comparacao-indicador">
+
+                        <i class="fa-solid fa-circle-info"
+                            aria-hidden="true"></i>
+
+                        <span>Estimativas parciais</span>
+
+                        <strong id="totalEstimativasParciais">
+                            --
+                        </strong>
+
+                    </div>
+
+                    <div class="comparacao-indicador">
+
+                        <i class="fa-regular fa-calendar"
+                            aria-hidden="true"></i>
+
+                        <span>Viagens sem estimativa</span>
+
+                        <strong id="totalViagensSemEstimativa">
+                            --
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <!-- ESTADO VAZIO -->
+
+                <div class="comparacao-vazia"
+                    id="comparacaoFinanceiraVazia"
+                    hidden>
+
+                    <div class="comparacao-vazia-icone">
+
+                        <i class="fa-solid fa-chart-simple"
+                            aria-hidden="true"></i>
+
+                    </div>
+
+                    <h3>Ainda não há estimativas comparáveis</h3>
+
+                    <p id="textoComparacaoVazia">
+
+                        Faça uma simulação de gastos e adicione
+                        o resultado ao seu planejamento para
+                        acompanhar a diferença entre o previsto
+                        e o realizado.
+
+                    </p>
+
+                    <a href="destinos.html"
+                        class="btn-principal">
+
+                        <i class="fa-solid fa-calculator"
+                            aria-hidden="true"></i>
+
+                        Simular gastos
+
+                    </a>
+
+                </div>
+
+                <!-- RESULTADO DA COMPARAÇÃO -->
+
+                <div id="conteudoComparacaoFinanceira"
+                    hidden>
+
+                    <div class="comparacao-valores">
+
+                        <div class="comparacao-valor valor-original">
+
+                            <div class="comparacao-icone">
+
+                                <i class="fa-regular fa-file-lines"
+                                    aria-hidden="true"></i>
+
+                            </div>
+
+                            <span>Estimativa original</span>
+
+                            <strong id="comparacaoEstimativaOriginal">
+                                --
+                            </strong>
+
+                            <small>Primeiras simulações salvas</small>
+
+                        </div>
+
+                        <div class="comparacao-valor valor-atual">
+
+                            <div class="comparacao-icone">
+
+                                <i class="fa-solid fa-arrows-rotate"
+                                    aria-hidden="true"></i>
+
+                            </div>
+
+                            <span>Estimativa atualizada</span>
+
+                            <strong id="comparacaoEstimativaAtual">
+                                --
+                            </strong>
+
+                            <small>Últimas simulações salvas</small>
+
+                        </div>
+
+                        <div class="comparacao-valor valor-real">
+
+                            <div class="comparacao-icone">
+
+                                <i class="fa-solid fa-wallet"
+                                    aria-hidden="true"></i>
+
+                            </div>
+
+                            <span>Gastos reais</span>
+
+                            <strong id="comparacaoGastoReal">
+                                --
+                            </strong>
+
+                            <small>Despesas das viagens comparáveis</small>
+
+                        </div>
+
+                        <div class="comparacao-valor valor-diferenca"
+                            id="cardDiferencaEstimativa">
+
+                            <div class="comparacao-icone">
+
+                                <i class="fa-solid fa-scale-balanced"
+                                    aria-hidden="true"></i>
+
+                            </div>
+
+                            <span>Diferença da estimativa atual</span>
+
+                            <strong id="comparacaoDiferenca">
+                                --
+                            </strong>
+
+                            <small id="comparacaoPercentual">
+                                --
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <!-- GRÁFICO COMPARATIVO -->
+
+                    <div class="comparacao-grafico">
+
+                        <h3>Comparativo dos valores</h3>
+
+                        <div class="comparacao-grafico-item">
+
+                            <div class="comparacao-grafico-topo">
+
+                                <span>Estimativa original</span>
+
+                                <strong id="graficoEstimativaOriginal">
+                                    --
+                                </strong>
+
+                            </div>
+
+                            <div class="comparacao-barra">
+
+                                <div class="comparacao-barra-original"
+                                    id="barraEstimativaOriginal">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="comparacao-grafico-item">
+
+                            <div class="comparacao-grafico-topo">
+
+                                <span>Estimativa atualizada</span>
+
+                                <strong id="graficoEstimativaAtual">
+                                    --
+                                </strong>
+
+                            </div>
+
+                            <div class="comparacao-barra">
+
+                                <div class="comparacao-barra-atual"
+                                    id="barraEstimativaAtual">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="comparacao-grafico-item">
+
+                            <div class="comparacao-grafico-topo">
+
+                                <span>Gastos reais</span>
+
+                                <strong id="graficoGastoReal">
+                                    --
+                                </strong>
+
+                            </div>
+
+                            <div class="comparacao-barra">
+
+                                <div class="comparacao-barra-real"
+                                    id="barraGastoReal">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RESULTADO FINANCEIRO -->
+
+                    <div class="comparacao-aviso"
+                        id="avisoComparacaoFinanceira"
+                        role="status">
+
+                        <i class="fa-solid fa-circle-info"
+                            aria-hidden="true"></i>
+
+                        <p id="mensagemComparacaoFinanceira"></p>
+
+                    </div>
+
+                </div>
+
+                <!-- TRANSPARÊNCIA DOS DADOS -->
+
+                <div class="comparacao-nota">
+
+                    <i class="fa-solid fa-circle-info"
+                        aria-hidden="true"></i>
+
+                    <p>
+                        A comparação considera apenas viagens com
+                        estimativas originais e atualizadas completas
+                        e compatíveis com o planejamento.
+                        Viagens canceladas não participam do comparativo.
+                        Os gastos registrados podem não representar
+                        o custo final de viagens ainda não concluídas.
+                    </p>
+
+                </div>
+
+            </article>
+
+        </section>
 
         <!-- MINHAS VIAGENS -->
 
@@ -1882,6 +2212,308 @@
 
                 </section>
 
+                <!-- COMPARAÇÃO FINANCEIRA INDIVIDUAL -->
+
+                <section class="gerenciamento-comparacao"
+                    id="gerenciamentoComparacao"
+                    aria-labelledby="tituloComparacaoIndividual">
+
+                    <div class="gerenciamento-secao-titulo">
+
+                        <span class="tag">
+                            ESTIMATIVA X REALIDADE
+                        </span>
+
+                        <h3 id="tituloComparacaoIndividual">
+                            Comparação financeira da viagem
+                        </h3>
+
+                        <p>
+                            Acompanhe a diferença entre os valores
+                            estimados e os gastos registrados.
+                        </p>
+
+                    </div>
+
+                    <!-- SEM ESTIMATIVA -->
+
+                    <div class="comparacao-vazia-individual"
+                        id="comparacaoIndividualVazia"
+                        hidden>
+
+                        <i class="fa-solid fa-calculator"
+                            aria-hidden="true"></i>
+
+                        <h4>Nenhuma estimativa vinculada</h4>
+
+                        <p>
+                            Esta viagem ainda não possui uma simulação
+                            de gastos salva no planejamento.
+                        </p>
+
+                        <a href="destinos.html"
+                            id="linkSimularViagemGerenciamento"
+                            class="btn-secundario">
+
+                            Simular gastos
+
+                            <i class="fa-solid fa-arrow-right"
+                                aria-hidden="true"></i>
+
+                        </a>
+
+                    </div>
+
+                    <!-- COM ESTIMATIVA -->
+
+                    <div id="conteudoComparacaoIndividual"
+                        hidden>
+
+                        <div class="comparacao-individual-status">
+
+                            <span id="statusComparacaoIndividual"
+                                class="status-comparacao">
+
+                                Aguardando informações
+
+                            </span>
+
+                            <small id="quantidadeSimulacoesViagem">
+                                --
+                            </small>
+
+                        </div>
+
+                        <div class="comparacao-individual-valores">
+
+                            <div class="comparacao-individual-valor">
+
+                                <span>Estimativa original</span>
+
+                                <strong id="individualEstimativaOriginal">
+                                    --
+                                </strong>
+
+                                <small id="individualFaixaOriginal">
+                                    --
+                                </small>
+
+                            </div>
+
+                            <div class="comparacao-individual-valor">
+
+                                <span>Estimativa atualizada</span>
+
+                                <strong id="individualEstimativaAtual">
+                                    --
+                                </strong>
+
+                                <small id="individualFaixaAtual">
+                                    --
+                                </small>
+
+                            </div>
+
+                            <div class="comparacao-individual-valor">
+
+                                <span>Meu orçamento</span>
+
+                                <strong id="individualOrcamento">
+                                    --
+                                </strong>
+
+                                <small>Limite definido por você</small>
+
+                            </div>
+
+                            <div class="comparacao-individual-valor">
+
+                                <span>Gastos reais</span>
+
+                                <strong id="individualGastoReal">
+                                    --
+                                </strong>
+
+                                <small>Despesas registradas</small>
+
+                            </div>
+
+                        </div>
+
+                        <!-- DIFERENÇAS FINANCEIRAS -->
+
+                        <div class="comparacao-individual-diferencas">
+
+                            <div class="comparacao-diferenca-item">
+
+                                <span>
+                                    Diferença da estimativa original
+                                </span>
+
+                                <strong id="individualDiferencaOriginal">
+                                    --
+                                </strong>
+
+                            </div>
+
+                            <div class="comparacao-diferenca-item">
+
+                                <span>
+                                    Diferença da estimativa atual
+                                </span>
+
+                                <strong id="individualDiferencaAtual">
+                                    --
+                                </strong>
+
+                            </div>
+
+                            <div class="comparacao-diferenca-item">
+
+                                <span>
+                                    Diferença do meu orçamento
+                                </span>
+
+                                <strong id="individualDiferencaOrcamento">
+                                    --
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <!-- GRÁFICO INDIVIDUAL -->
+
+                        <div class="comparacao-grafico">
+
+                            <h4>Comparativo desta viagem</h4>
+
+                            <div class="comparacao-grafico-item">
+
+                                <div class="comparacao-grafico-topo">
+
+                                    <span>Estimativa original</span>
+
+                                    <strong id="graficoIndividualOriginal">
+                                        --
+                                    </strong>
+
+                                </div>
+
+                                <div class="comparacao-barra">
+
+                                    <div class="comparacao-barra-original"
+                                        id="barraIndividualOriginal">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="comparacao-grafico-item">
+
+                                <div class="comparacao-grafico-topo">
+
+                                    <span>Estimativa atualizada</span>
+
+                                    <strong id="graficoIndividualAtual">
+                                        --
+                                    </strong>
+
+                                </div>
+
+                                <div class="comparacao-barra">
+
+                                    <div class="comparacao-barra-atual"
+                                        id="barraIndividualAtual">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="comparacao-grafico-item">
+
+                                <div class="comparacao-grafico-topo">
+
+                                    <span>Meu orçamento</span>
+
+                                    <strong id="graficoIndividualOrcamento">
+                                        --
+                                    </strong>
+
+                                </div>
+
+                                <div class="comparacao-barra">
+
+                                    <div class="comparacao-barra-orcamento"
+                                        id="barraIndividualOrcamento">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="comparacao-grafico-item">
+
+                                <div class="comparacao-grafico-topo">
+
+                                    <span>Gastos reais</span>
+
+                                    <strong id="graficoIndividualReal">
+                                        --
+                                    </strong>
+
+                                </div>
+
+                                <div class="comparacao-barra">
+
+                                    <div class="comparacao-barra-real"
+                                        id="barraIndividualReal">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ALERTAS -->
+
+                        <div class="comparacao-aviso"
+                            id="avisoComparacaoIndividual"
+                            role="status">
+
+                            <i class="fa-solid fa-circle-info"
+                                aria-hidden="true"></i>
+
+                            <p id="mensagemComparacaoIndividual"></p>
+
+                        </div>
+
+                        <div class="comparacao-avisos-adicionais"
+                            id="avisosAdicionaisComparacao"
+                            hidden>
+
+                            <h4>Informações importantes</h4>
+
+                            <ul id="listaAvisosComparacaoIndividual">
+                            </ul>
+
+                        </div>
+
+                        <p class="comparacao-nota-individual"
+                            id="notaComparacaoIndividual">
+
+                            Os valores reais são atualizados conforme
+                            as despesas são registradas. A comparação
+                            definitiva depende da conclusão da viagem.
+
+                        </p>
+
+                    </div>
+
+                </section>
 
                 <!-- DESPESAS POR CATEGORIA -->
 

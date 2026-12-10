@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -6,16 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="Conheça os detalhes do destino escolhido, compare custos e planeje sua próxima viagem com o TripInsight.">
+    <meta name="description" content="Conheça os detalhes do destino escolhido, simule seus gastos e planeje sua próxima viagem com o TripInsight.">
 
     <title>Detalhes do destino | TripInsight</title>
-    <script src="../JS/preferencias.js"></script>
 
+    <script src="../JS/preferencias.js"></script>
 
     <link rel="stylesheet" href="../CSS/preferencias.css">
     <link rel="stylesheet" href="../CSS/destino-detalhe.css">
     <link rel="stylesheet" href="../CSS/header.css">
-
 </head>
 
 <body>
@@ -24,17 +22,14 @@
 
     <div id="headerTripInsight"></div>
 
-
     <main>
 
         <!-- VOLTAR PARA DESTINOS -->
 
         <div class="voltar-container">
-
             <a href="destinos.html" class="botao-voltar">
                 ← Voltar para destinos
             </a>
-
         </div>
 
 
@@ -54,8 +49,8 @@
 
                 <span
                     id="estadoDestino"
-                    class="estado-destino">
-                </span>
+                    class="estado-destino"
+                ></span>
 
                 <h2 id="nomeDestino">
                     Carregando destino...
@@ -63,12 +58,7 @@
 
                 <p id="resumoDestino"></p>
 
-
-                <!-- AÇÕES DO DESTINO -->
-
                 <div class="hero-acoes">
-
-                    <!-- ADICIONAR AO PLANEJAMENTO -->
 
                     <button
                         type="button"
@@ -78,8 +68,12 @@
                         + Adicionar ao Plano de viagem
                     </button>
 
-
-                    <!-- FAVORITAR DESTINO -->
+                    <a
+                        href="#secaoOrcamento"
+                        class="botao-simular-hero"
+                    >
+                        Simular gastos
+                    </a>
 
                     <button
                         type="button"
@@ -105,16 +99,12 @@
                             aria-hidden="true"
                             focusable="false"
                         >
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                            </path>
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                         </svg>
 
                     </button>
 
                 </div>
-
-
-                <!-- MENSAGEM DOS FAVORITOS -->
 
                 <p
                     id="mensagemFavorito"
@@ -165,8 +155,8 @@
 
                 <div
                     class="lista-informacoes"
-                    id="pontosTuristicos">
-                </div>
+                    id="pontosTuristicos"
+                ></div>
 
             </section>
 
@@ -187,8 +177,8 @@
 
                 <div
                     class="lista-informacoes"
-                    id="atividadesDestino">
-                </div>
+                    id="atividadesDestino"
+                ></div>
 
             </section>
 
@@ -208,9 +198,7 @@
                 </div>
 
                 <div class="bloco-informacao destaque-informacao">
-
                     <p id="melhorEpoca"></p>
-
                 </div>
 
             </section>
@@ -267,11 +255,14 @@
             </section>
 
 
-            <!-- COMPARAÇÃO DE CUSTOS -->
+            <!-- =========================================
+                 CALCULADORA DE VIAGEM
+            ========================================== -->
 
             <section
-                class="secao-detalhes secao-orcamento"
+                class="secao-detalhes secao-orcamento secao-calculadora"
                 id="secaoOrcamento"
+                aria-labelledby="tituloCalculadora"
             >
 
                 <div class="titulo-secao">
@@ -280,170 +271,1499 @@
                         PLANEJE SEUS GASTOS
                     </span>
 
-                    <h2>Quanto custa viajar para este destino?</h2>
+                    <h2 id="tituloCalculadora">
+                        Quanto custa a sua próxima viagem?
+                    </h2>
 
                     <p class="descricao-secao">
-                        Compare estimativas de gastos de acordo com a quantidade
-                        de pessoas e o estilo de viagem.
+                        Personalize sua viagem, simule os custos e descubra
+                        quanto poderá gastar de acordo com suas escolhas.
                     </p>
 
                 </div>
 
 
-                <!-- SELEÇÃO DO PERFIL -->
+                <!-- APRESENTAÇÃO DA CALCULADORA -->
 
-                <div class="seletor-orcamento">
+                <div class="banner-calculadora">
 
-                    <button
-                        type="button"
-                        class="opcao-orcamento ativa"
-                        data-perfil="solo"
-                    >
-                        Viajando sozinho
-                    </button>
+                    <div class="banner-calculadora-conteudo">
 
-                    <button
-                        type="button"
-                        class="opcao-orcamento"
-                        data-perfil="familia"
-                    >
-                        Família (4 pessoas)
-                    </button>
-
-                </div>
-
-
-                <!-- INFORMAÇÕES GERAIS DO ORÇAMENTO -->
-
-                <div class="resumo-orcamento">
-
-                    <div class="resumo-orcamento-texto">
-
-                        <span class="rotulo-orcamento">
-                            ESTIMATIVA DA VIAGEM
+                        <span class="selo-calculadora">
+                            SIMULADOR TRIPINSIGHT
                         </span>
 
-                        <h3 id="tituloPerfilOrcamento">
-                            Viajante solo
+                        <h3>
+                            Sua viagem, suas escolhas, seu orçamento.
                         </h3>
 
-                        <p id="descricaoPerfilOrcamento">
-                            Estimativa para uma pessoa durante uma viagem
-                            de referência.
+                        <p>
+                            Planeje desde um passeio de um dia até uma
+                            viagem completa com toda a família.
                         </p>
 
                     </div>
 
-                    <div class="valor-orcamento">
+                    <div
+                        class="banner-calculadora-icone"
+                        aria-hidden="true"
+                    >
 
-                        <span>Valor estimado</span>
-
-                        <strong id="valorOrcamento">
-                            Consulte os valores
-                        </strong>
-
-                    </div>
-
-                </div>
-
-
-                <!-- TABELA DE CUSTOS -->
-
-                <div class="tabela-container">
-
-                    <table class="tabela-orcamento">
-
-                        <thead>
-
-                            <tr>
-
-                                <th scope="col">
-                                    Categoria
-                                </th>
-
-                                <th scope="col">
-                                    Estimativa de gastos
-                                </th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody id="tabelaCustos">
-
-                            <tr>
-
-                                <td colspan="2">
-                                    Carregando comparação de preços...
-                                </td>
-
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-
-                <!-- INFORMAÇÕES DA PESQUISA -->
-
-                <div class="detalhes-pesquisa">
-
-                    <div>
-
-                        <strong>Duração considerada</strong>
-
-                        <span id="duracaoOrcamento">
-                            A definir
-                        </span>
-
-                    </div>
-
-                    <div>
-
-                        <strong>Passagens</strong>
-
-                        <span id="passagensOrcamento">
-                            A verificar
-                        </span>
-
-                    </div>
-
-                    <div>
-
-                        <strong>Estilo de viagem</strong>
-
-                        <span id="estiloOrcamento">
-                            Econômico
-                        </span>
+                        <svg
+                            width="72"
+                            height="72"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <rect x="5" y="2" width="14" height="20" rx="2"></rect>
+                            <path d="M8 6h8"></path>
+                            <path d="M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"></path>
+                        </svg>
 
                     </div>
 
                 </div>
+
+
+                <!-- STATUS DA BASE DE PREÇOS -->
+
+                <div
+                    class="status-base-precos"
+                    id="statusBasePrecos"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Carregando informações de preços do destino...
+                </div>
+
+                <button
+                    type="button"
+                    class="botao-secundario-calculadora"
+                    id="btnRecarregarPrecos"
+                    hidden
+                >
+                    Tentar novamente
+                </button>
+
+
+                <div class="layout-calculadora">
+
+
+                    <!-- FORMULÁRIO -->
+
+                    <form
+                        id="formCalculadoraViagem"
+                        class="form-calculadora"
+                    >
+
+                        <fieldset id="camposCalculadora" disabled>
+
+
+                            <!-- ETAPA 1: DURAÇÃO -->
+
+                            <section class="etapa-calculadora">
+
+                                <div class="cabecalho-etapa">
+
+                                    <span class="numero-etapa">01</span>
+
+                                    <div>
+
+                                        <h3>Duração da viagem</h3>
+
+                                        <p>
+                                            Quanto tempo você pretende ficar?
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="grade-campos-calculadora">
+
+                                    <div class="campo-calculadora">
+
+                                        <label for="calcDias">
+                                            Quantidade de dias *
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="calcDias"
+                                            name="quantidade_dias"
+                                            min="1"
+                                            max="366"
+                                            step="1"
+                                            value="5"
+                                            required
+                                        >
+
+                                    </div>
+
+                                    <div class="campo-calculadora">
+
+                                        <label for="calcNoites">
+                                            Quantidade de noites *
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="calcNoites"
+                                            name="quantidade_noites"
+                                            min="0"
+                                            max="365"
+                                            step="1"
+                                            value="4"
+                                            required
+                                        >
+
+                                    </div>
+
+                                </div>
+
+                                <label class="opcao-checkbox-calculadora">
+
+                                    <input
+                                        type="checkbox"
+                                        id="calcBateVolta"
+                                    >
+
+                                    <span>
+
+                                        <strong>Viagem de bate e volta</strong>
+
+                                        <small>
+                                            Apenas um dia, sem hospedagem.
+                                        </small>
+
+                                    </span>
+
+                                </label>
+
+                                <details class="detalhes-calculadora">
+
+                                    <summary>
+                                        Já sabe as datas da viagem?
+                                    </summary>
+
+                                    <div class="grade-campos-calculadora">
+
+                                        <div class="campo-calculadora">
+
+                                            <label for="calcDataIda">
+                                                Data de ida
+                                            </label>
+
+                                            <input
+                                                type="date"
+                                                id="calcDataIda"
+                                                name="data_ida"
+                                            >
+
+                                        </div>
+
+                                        <div class="campo-calculadora">
+
+                                            <label for="calcDataVolta">
+                                                Data de volta
+                                            </label>
+
+                                            <input
+                                                type="date"
+                                                id="calcDataVolta"
+                                                name="data_volta"
+                                            >
+
+                                        </div>
+
+                                    </div>
+
+                                </details>
+
+                                <div class="campo-calculadora">
+
+                                    <label for="calcTemporada">
+                                        Período da viagem
+                                    </label>
+
+                                    <select
+                                        id="calcTemporada"
+                                        name="temporada"
+                                    >
+
+                                        <option value="indefinida">
+                                            Ainda não decidi
+                                        </option>
+
+                                        <option value="baixa">
+                                            Baixa temporada
+                                        </option>
+
+                                        <option value="alta">
+                                            Alta temporada
+                                        </option>
+
+                                    </select>
+
+                                    <small>
+                                        Os preços podem variar conforme
+                                        feriados, férias e disponibilidade.
+                                    </small>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- ETAPA 2: VIAJANTES -->
+
+                            <section class="etapa-calculadora">
+
+                                <div class="cabecalho-etapa">
+
+                                    <span class="numero-etapa">02</span>
+
+                                    <div>
+
+                                        <h3>Quem vai viajar?</h3>
+
+                                        <p>
+                                            Informe o perfil e a quantidade
+                                            de viajantes.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="campo-calculadora">
+
+                                    <label for="calcPerfil">
+                                        Perfil da viagem
+                                    </label>
+
+                                    <select
+                                        id="calcPerfil"
+                                        name="perfil_viagem"
+                                    >
+
+                                        <option value="Sozinho">
+                                            Viajando sozinho
+                                        </option>
+
+                                        <option value="Casal">
+                                            Casal
+                                        </option>
+
+                                        <option value="Familia">
+                                            Família
+                                        </option>
+
+                                        <option value="Amigos">
+                                            Amigos
+                                        </option>
+
+                                        <option value="Grupo">
+                                            Grupo
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <div class="grade-campos-calculadora">
+
+                                    <div class="campo-calculadora">
+
+                                        <label for="calcAdultos">
+                                            Adultos *
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="calcAdultos"
+                                            name="quantidade_adultos"
+                                            min="1"
+                                            max="100"
+                                            step="1"
+                                            value="1"
+                                            required
+                                        >
+
+                                        <small>
+                                            Pessoas com 18 anos ou mais.
+                                        </small>
+
+                                    </div>
+
+                                    <div class="campo-calculadora">
+
+                                        <label for="calcCriancas">
+                                            Crianças e adolescentes
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="calcCriancas"
+                                            name="quantidade_criancas"
+                                            min="0"
+                                            max="99"
+                                            step="1"
+                                            value="0"
+                                            required
+                                        >
+
+                                        <small>
+                                            Pessoas de 0 a 17 anos.
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                                <div
+                                    id="areaIdadesCriancas"
+                                    class="area-idades-criancas"
+                                    hidden
+                                >
+
+                                    <h4>Idade das crianças</h4>
+
+                                    <p>
+                                        Algumas atrações possuem preços
+                                        diferentes de acordo com a idade.
+                                    </p>
+
+                                    <div
+                                        id="listaIdadesCriancas"
+                                        class="grade-campos-calculadora"
+                                    ></div>
+
+                                </div>
+
+                                <div class="total-viajantes-calculadora">
+
+                                    <span>Total de viajantes</span>
+
+                                    <strong id="calcTotalViajantes">
+                                        1 pessoa
+                                    </strong>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- ETAPA 3: ESTILO DA VIAGEM -->
+
+                            <section class="etapa-calculadora">
+
+                                <div class="cabecalho-etapa">
+
+                                    <span class="numero-etapa">03</span>
+
+                                    <div>
+
+                                        <h3>Qual é o seu estilo?</h3>
+
+                                        <p>
+                                            Escolha o padrão de gastos
+                                            que combina com você.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <div
+                                    class="opcoes-estilo-calculadora"
+                                    role="group"
+                                    aria-label="Estilo da viagem"
+                                >
+
+                                    <label class="card-estilo-calculadora">
+
+                                        <input
+                                            type="radio"
+                                            name="estilo_viagem"
+                                            value="economico"
+                                            checked
+                                        >
+
+                                        <span class="conteudo-estilo-calculadora">
+
+                                            <span
+                                                class="icone-estilo-calculadora"
+                                                aria-hidden="true"
+                                            >
+                                                $
+                                            </span>
+
+                                            <strong>Econômico</strong>
+
+                                            <small>
+                                                Economize sem deixar
+                                                de aproveitar.
+                                            </small>
+
+                                        </span>
+
+                                    </label>
+
+                                    <label class="card-estilo-calculadora">
+
+                                        <input
+                                            type="radio"
+                                            name="estilo_viagem"
+                                            value="intermediario"
+                                        >
+
+                                        <span class="conteudo-estilo-calculadora">
+
+                                            <span
+                                                class="icone-estilo-calculadora"
+                                                aria-hidden="true"
+                                            >
+                                                $$
+                                            </span>
+
+                                            <strong>Intermediário</strong>
+
+                                            <small>
+                                                Equilíbrio entre
+                                                conforto e economia.
+                                            </small>
+
+                                        </span>
+
+                                    </label>
+
+                                    <label class="card-estilo-calculadora">
+
+                                        <input
+                                            type="radio"
+                                            name="estilo_viagem"
+                                            value="confortavel"
+                                        >
+
+                                        <span class="conteudo-estilo-calculadora">
+
+                                            <span
+                                                class="icone-estilo-calculadora"
+                                                aria-hidden="true"
+                                            >
+                                                $$$
+                                            </span>
+
+                                            <strong>Confortável</strong>
+
+                                            <small>
+                                                Mais comodidade e
+                                                experiências especiais.
+                                            </small>
+
+                                        </span>
+
+                                    </label>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- ETAPA 4: HOSPEDAGEM E ALIMENTAÇÃO -->
+
+                            <section class="etapa-calculadora">
+
+                                <div class="cabecalho-etapa">
+
+                                    <span class="numero-etapa">04</span>
+
+                                    <div>
+
+                                        <h3>Hospedagem e alimentação</h3>
+
+                                        <p>
+                                            Personalize os principais
+                                            gastos da sua estadia.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="campo-calculadora">
+
+                                    <label for="calcCidadeBase">
+                                        Cidade onde ficará hospedado
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="calcCidadeBase"
+                                        name="cidade_base"
+                                        maxlength="100"
+                                        placeholder="Opcional"
+                                    >
+
+                                    <small id="avisoCidadeBase">
+                                        Os preços utilizam a cidade de
+                                        referência da pesquisa.
+                                    </small>
+
+                                </div>
+
+                                <div class="campo-calculadora">
+
+                                    <label for="calcQuartos">
+                                        Quantidade de quartos
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="calcQuartos"
+                                        name="quantidade_quartos"
+                                        min="0"
+                                        max="100"
+                                        step="1"
+                                        placeholder="Calculado automaticamente"
+                                    >
+
+                                    <small>
+                                        Deixe em branco para utilizar
+                                        a sugestão automática.
+                                    </small>
+
+                                </div>
+
+                                <label class="opcao-checkbox-calculadora">
+
+                                    <input
+                                        type="checkbox"
+                                        id="calcHospedagemGratuita"
+                                        name="hospedagem_gratuita"
+                                    >
+
+                                    <span>
+
+                                        <strong>
+                                            Não terei gastos com hospedagem
+                                        </strong>
+
+                                        <small>
+                                            Casa própria, familiares,
+                                            amigos ou hospedagem gratuita.
+                                        </small>
+
+                                    </span>
+
+                                </label>
+
+                                <label class="opcao-checkbox-calculadora">
+
+                                    <input
+                                        type="checkbox"
+                                        id="calcAlimentacaoInclusa"
+                                        name="alimentacao_inclusa"
+                                    >
+
+                                    <span>
+
+                                        <strong>
+                                            Alimentação totalmente inclusa
+                                        </strong>
+
+                                        <small>
+                                            Marque apenas se não houver
+                                            gastos adicionais com refeições.
+                                        </small>
+
+                                    </span>
+
+                                </label>
+
+                                <div
+                                    class="referencias-categoria"
+                                    id="referenciasHospedagemAlimentacao"
+                                ></div>
+
+                            </section>
+
+
+                            <!-- ETAPA 5: TRANSPORTE -->
+
+                            <section class="etapa-calculadora">
+
+                                <div class="cabecalho-etapa">
+
+                                    <span class="numero-etapa">05</span>
+
+                                    <div>
+
+                                        <h3>Como você vai se locomover?</h3>
+
+                                        <p>
+                                            Escolha o transporte durante
+                                            a estadia no destino.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="campo-calculadora">
+
+                                    <label for="calcTransporte">
+                                        Meio de transporte
+                                    </label>
+
+                                    <select
+                                        id="calcTransporte"
+                                        name="tipo_transporte"
+                                    >
+
+                                        <option value="estimativa_padrao">
+                                            Estimativa padrão do destino
+                                        </option>
+
+                                        <option value="transporte_publico">
+                                            Transporte público
+                                        </option>
+
+                                        <option value="aplicativo">
+                                            Aplicativos e táxis
+                                        </option>
+
+                                        <option value="carro_proprio">
+                                            Carro próprio
+                                        </option>
+
+                                        <option value="carro_alugado">
+                                            Carro alugado
+                                        </option>
+
+                                        <option value="transfer">
+                                            Transfers
+                                        </option>
+
+                                        <option value="personalizado">
+                                            Informar meu próprio valor
+                                        </option>
+
+                                        <option value="sem_custo">
+                                            Não terei gastos com transporte
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <div
+                                    class="referencias-categoria"
+                                    id="referenciasTransporte"
+                                ></div>
+
+                                <div class="area-transfers-calculadora">
+
+                                    <h4>Transfers disponíveis</h4>
+
+                                    <p>
+                                        Selecione os serviços de transfer
+                                        que pretende utilizar, quando disponíveis.
+                                    </p>
+
+                                    <div
+                                        id="listaTransfersCalculadora"
+                                        class="lista-opcoes-calculadora"
+                                    >
+
+                                        <p class="mensagem-vazia">
+                                            Carregando opções...
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- ETAPA 6: PASSEIOS -->
+
+                            <section class="etapa-calculadora">
+
+                                <div class="cabecalho-etapa">
+
+                                    <span class="numero-etapa">06</span>
+
+                                    <div>
+
+                                        <h3>Passeios e experiências</h3>
+
+                                        <p>
+                                            Escolha os lugares que deseja
+                                            conhecer durante a viagem.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="campo-calculadora">
+
+                                    <label for="calcDiasPasseios">
+                                        Quantos dias serão dedicados a passeios?
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="calcDiasPasseios"
+                                        name="dias_passeios"
+                                        min="0"
+                                        max="366"
+                                        step="1"
+                                        value="0"
+                                        required
+                                    >
+
+                                    <small>
+                                        Essa informação também poderá ser
+                                        utilizada no cálculo de taxas locais.
+                                    </small>
+
+                                </div>
+
+                                <div class="topo-lista-passeios">
+
+                                    <h4>Atrações disponíveis</h4>
+
+                                    <span id="totalPasseiosSelecionados">
+                                        0 selecionados
+                                    </span>
+
+                                </div>
+
+                                <div
+                                    id="listaPasseiosCalculadora"
+                                    class="lista-opcoes-calculadora"
+                                >
+
+                                    <p class="mensagem-vazia">
+                                        Carregando passeios...
+                                    </p>
+
+                                </div>
+
+                                <div
+                                    id="informacoesTaxasDestino"
+                                    class="informacoes-taxas-calculadora"
+                                ></div>
+
+                            </section>
+
+
+                            <!-- ETAPA 7: PASSAGENS E OUTROS GASTOS -->
+
+                            <section class="etapa-calculadora">
+
+                                <div class="cabecalho-etapa">
+
+                                    <span class="numero-etapa">07</span>
+
+                                    <div>
+
+                                        <h3>Passagens e gastos adicionais</h3>
+
+                                        <p>
+                                            Inclua os valores que você
+                                            já encontrou ou pretende gastar.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="campo-calculadora">
+
+                                    <label for="calcPassagens">
+                                        Valor total das passagens (R$)
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="calcPassagens"
+                                        name="valor_passagens"
+                                        min="0"
+                                        max="9999999999.99"
+                                        step="0.01"
+                                        placeholder="Ex.: 1500,00"
+                                    >
+
+                                    <small>
+                                        Informe o total de ida e volta
+                                        para todos os viajantes. Deixe
+                                        em branco se ainda não souber.
+                                    </small>
+
+                                </div>
+
+                                <label class="opcao-checkbox-calculadora">
+
+                                    <input
+                                        type="checkbox"
+                                        id="calcSemPassagens"
+                                    >
+
+                                    <span>
+
+                                        <strong>
+                                            Não terei gastos com passagens
+                                        </strong>
+
+                                        <small>
+                                            O valor das passagens será zero.
+                                        </small>
+
+                                    </span>
+
+                                </label>
+
+                                <div class="campo-calculadora">
+
+                                    <label for="calcOutrosGastos">
+                                        Outros gastos previstos (R$)
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="calcOutrosGastos"
+                                        name="valor_outros"
+                                        min="0"
+                                        max="9999999999.99"
+                                        step="0.01"
+                                        value="0"
+                                    >
+
+                                    <small>
+                                        Compras, lembranças, seguros,
+                                        imprevistos e outras despesas.
+                                    </small>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- VALORES PERSONALIZADOS -->
+
+                            <details
+                                class="detalhes-calculadora valores-personalizados"
+                                id="areaValoresPersonalizados"
+                            >
+
+                                <summary>
+
+                                    <strong>
+                                        Já encontrou preços reais?
+                                    </strong>
+
+                                    <span>
+                                        Personalize os valores da estimativa.
+                                    </span>
+
+                                </summary>
+
+                                <p>
+                                    Os valores preenchidos abaixo substituirão
+                                    a estimativa automática da categoria.
+                                    Informe o total para toda a viagem e todos
+                                    os viajantes, não o valor diário.
+                                </p>
+
+                                <div class="grade-campos-calculadora">
+
+                                    <div class="campo-calculadora">
+
+                                        <label for="calcValorHospedagem">
+                                            Hospedagem (R$)
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="calcValorHospedagem"
+                                            min="0"
+                                            max="9999999999.99"
+                                            step="0.01"
+                                            placeholder="Automático"
+                                        >
+
+                                    </div>
+
+                                    <div class="campo-calculadora">
+
+                                        <label for="calcValorAlimentacao">
+                                            Alimentação (R$)
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="calcValorAlimentacao"
+                                            min="0"
+                                            max="9999999999.99"
+                                            step="0.01"
+                                            placeholder="Automático"
+                                        >
+
+                                    </div>
+
+                                    <div class="campo-calculadora">
+
+                                        <label for="calcValorTransporte">
+                                            Transporte (R$)
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="calcValorTransporte"
+                                            min="0"
+                                            max="9999999999.99"
+                                            step="0.01"
+                                            placeholder="Automático"
+                                        >
+
+                                    </div>
+
+                                    <div class="campo-calculadora">
+
+                                        <label for="calcValorPasseios">
+                                            Passeios (R$)
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="calcValorPasseios"
+                                            min="0"
+                                            max="9999999999.99"
+                                            step="0.01"
+                                            placeholder="Automático"
+                                        >
+
+                                    </div>
+
+                                    <div class="campo-calculadora">
+
+                                        <label for="calcValorTaxas">
+                                            Taxas (R$)
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="calcValorTaxas"
+                                            min="0"
+                                            max="9999999999.99"
+                                            step="0.01"
+                                            placeholder="Automático"
+                                        >
+
+                                    </div>
+
+                                </div>
+
+                            </details>
+
+
+                            <!-- BOTÕES DA CALCULADORA -->
+
+                            <div class="acoes-calculadora">
+
+                                <button
+                                    type="submit"
+                                    class="botao-calcular-viagem"
+                                    id="btnCalcularViagem"
+                                >
+
+                                    <span
+                                        class="spinner-calculadora"
+                                        id="spinnerCalculadora"
+                                        aria-hidden="true"
+                                        hidden
+                                    ></span>
+
+                                    <span id="textoBtnCalcular">
+                                        Calcular minha viagem
+                                    </span>
+
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="botao-limpar-calculadora"
+                                    id="btnLimparCalculadora"
+                                >
+                                    Limpar simulação
+                                </button>
+
+                            </div>
+
+                            <p
+                                id="mensagemCalculadora"
+                                class="mensagem-calculadora"
+                                role="status"
+                                aria-live="polite"
+                                aria-atomic="true"
+                            ></p>
+
+                        </fieldset>
+
+                    </form>
+
+
+                    <!-- =========================================
+                         PAINEL DE RESULTADOS
+                    ========================================== -->
+
+                    <aside
+                        class="painel-resultado-calculadora"
+                        id="painelResultadoCalculadora"
+                        aria-labelledby="tituloResultadoCalculadora"
+                    >
+
+                        <div class="cabecalho-resultado-calculadora">
+
+                            <span class="subtitulo">
+                                SEU ORÇAMENTO
+                            </span>
+
+                            <h3 id="tituloResultadoCalculadora">
+                                Resumo da simulação
+                            </h3>
+
+                            <p id="destinoResumoCalculadora">
+                                Personalize sua próxima viagem.
+                            </p>
+
+                        </div>
+
+
+                        <!-- RESULTADO INICIAL -->
+
+                        <div
+                            class="resultado-calculadora-vazio"
+                            id="resultadoCalculadoraVazio"
+                        >
+
+                            <div
+                                class="icone-resultado-vazio"
+                                aria-hidden="true"
+                            >
+
+                                <svg
+                                    width="48"
+                                    height="48"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                    <path d="M8 5V3h8v2M3 11h18M10 11v3h4v-3"></path>
+                                </svg>
+
+                            </div>
+
+                            <h4>Sua viagem começa aqui</h4>
+
+                            <p>
+                                Preencha as informações e calcule sua viagem
+                                para visualizar a estimativa de gastos.
+                            </p>
+
+                        </div>
+
+
+                        <!-- RESULTADO CALCULADO -->
+
+                        <div
+                            id="resultadoCalculadora"
+                            class="resultado-calculadora"
+                            aria-live="polite"
+                            hidden
+                        >
+
+                            <div class="resumo-dados-viagem">
+
+                                <span id="resultadoDuracao">
+                                    --
+                                </span>
+
+                                <span id="resultadoViajantes">
+                                    --
+                                </span>
+
+                                <span id="resultadoEstilo">
+                                    --
+                                </span>
+
+                            </div>
+
+
+                            <!-- VALOR DE REFERÊNCIA -->
+
+                            <div class="total-estimado-calculadora">
+
+                                <span>Estimativa de referência</span>
+
+                                <strong id="resultadoTotalReferencia">
+                                    --
+                                </strong>
+
+                                <small>
+                                    Valor total para todos os viajantes.
+                                </small>
+
+                            </div>
+
+
+                            <!-- ESTIMATIVA MÍNIMA E MÁXIMA -->
+
+                            <div class="faixa-estimativa-calculadora">
+
+                                <div class="card-faixa-estimativa">
+
+                                    <span>Estimativa mínima</span>
+
+                                    <strong id="resultadoTotalMinimo">
+                                        --
+                                    </strong>
+
+                                </div>
+
+                                <div class="card-faixa-estimativa">
+
+                                    <span>Estimativa máxima</span>
+
+                                    <strong id="resultadoTotalMaximo">
+                                        --
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- CUSTO POR PESSOA E POR DIA -->
+
+                            <div class="indicadores-calculadora">
+
+                                <div>
+
+                                    <span>Por pessoa</span>
+
+                                    <strong id="resultadoPorPessoa">
+                                        --
+                                    </strong>
+
+                                </div>
+
+                                <div>
+
+                                    <span>Por dia</span>
+
+                                    <strong id="resultadoPorDia">
+                                        --
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- ESTIMATIVA PARCIAL -->
+
+                            <div
+                                id="avisoEstimativaParcial"
+                                class="aviso-estimativa-parcial"
+                                role="status"
+                                hidden
+                            >
+
+                                <strong>Estimativa parcial</strong>
+
+                                <p>
+                                    Ainda existem valores desconhecidos.
+                                    O custo mínimo apresentado não representa
+                                    necessariamente o valor final da viagem.
+                                </p>
+
+                                <ul id="listaCategoriasPendentes"></ul>
+
+                            </div>
+
+
+                            <!-- RESULTADO DESATUALIZADO -->
+
+                            <div
+                                id="avisoResultadoDesatualizado"
+                                class="aviso-resultado-desatualizado"
+                                hidden
+                            >
+
+                                <strong>
+                                    Sua simulação foi alterada.
+                                </strong>
+
+                                <p>
+                                    Calcule novamente antes de adicionar
+                                    os valores ao planejamento.
+                                </p>
+
+                            </div>
+
+
+                            <!-- DISTRIBUIÇÃO DOS GASTOS -->
+
+                            <div class="distribuicao-calculadora">
+
+                                <h4>Distribuição dos gastos</h4>
+
+                                <div
+                                    id="graficoCustosCalculadora"
+                                    class="grafico-custos-calculadora"
+                                ></div>
+
+                                <div
+                                    id="legendaCustosCalculadora"
+                                    class="legenda-custos-calculadora"
+                                ></div>
+
+                            </div>
+
+
+                            <!-- AVISOS DO BACKEND -->
+
+                            <div
+                                class="avisos-resultado-calculadora"
+                                id="areaAvisosCalculadora"
+                                hidden
+                            >
+
+                                <h4>Informações importantes</h4>
+
+                                <ul id="listaAvisosCalculadora"></ul>
+
+                            </div>
+
+
+                            <!-- ADICIONAR AO PLANEJAMENTO -->
+
+                            <button
+                                type="button"
+                                class="botao-adicionar-simulacao"
+                                id="btnAdicionarSimulacaoPlano"
+                                disabled
+                            >
+                                + Adicionar ao planejamento
+                            </button>
+
+                            <p class="orientacao-planejamento-calculadora">
+                                Utilize esta simulação como referência para
+                                criar seu planejamento e acompanhar seus
+                                gastos reais posteriormente.
+                            </p>
+
+                            <p
+                                id="mensagemAdicionarSimulacao"
+                                class="mensagem-calculadora"
+                                role="status"
+                                aria-live="polite"
+                            ></p>
+
+                        </div>
+
+                    </aside>
+
+                </div>
+
+
+                <!-- DETALHAMENTO DOS CUSTOS -->
+
+                <section
+                    id="areaDetalhamentoEstimativa"
+                    class="detalhamento-estimativa"
+                    aria-labelledby="tituloDetalhamentoEstimativa"
+                    hidden
+                >
+
+                    <div class="titulo-secao">
+
+                        <span class="subtitulo">
+                            ENTENDA SEUS GASTOS
+                        </span>
+
+                        <h3 id="tituloDetalhamentoEstimativa">
+                            Detalhamento da estimativa
+                        </h3>
+
+                        <p class="descricao-secao">
+                            Confira os valores calculados para cada
+                            categoria da sua viagem.
+                        </p>
+
+                    </div>
+
+                    <div
+                        class="tabela-container"
+                        role="region"
+                        aria-label="Tabela detalhada dos custos"
+                        tabindex="0"
+                    >
+
+                        <table class="tabela-orcamento tabela-calculadora">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th scope="col">
+                                        Categoria
+                                    </th>
+
+                                    <th scope="col">
+                                        Mínimo
+                                    </th>
+
+                                    <th scope="col">
+                                        Máximo
+                                    </th>
+
+                                    <th scope="col">
+                                        Referência
+                                    </th>
+
+                                    <th scope="col">
+                                        Situação
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="tabelaCustosCalculadora"></tbody>
+
+                            <tfoot>
+
+                                <tr>
+
+                                    <th scope="row">
+                                        Total
+                                    </th>
+
+                                    <td id="tabelaTotalMinimo">
+                                        --
+                                    </td>
+
+                                    <td id="tabelaTotalMaximo">
+                                        --
+                                    </td>
+
+                                    <td id="tabelaTotalReferencia">
+                                        --
+                                    </td>
+
+                                    <td id="tabelaSituacaoEstimativa">
+                                        --
+                                    </td>
+
+                                </tr>
+
+                            </tfoot>
+
+                        </table>
+
+                    </div>
+
+                </section>
 
 
                 <!-- FONTES E REFERÊNCIAS -->
 
                 <div class="fontes-orcamento">
 
-                    <h3>Fontes e referências</h3>
+                    <div class="cabecalho-fontes-calculadora">
+
+                        <div>
+
+                            <span class="subtitulo">
+                                TRANSPARÊNCIA DOS VALORES
+                            </span>
+
+                            <h3>Fontes e referências</h3>
+
+                        </div>
+
+                        <span
+                            id="seloVerificacaoPrecos"
+                            class="selo-verificacao-precos"
+                        >
+                            Verificação pendente
+                        </span>
+
+                    </div>
 
                     <p>
                         Os valores apresentados são estimativas de referência
-                        e podem variar conforme a época, a antecedência da
-                        reserva e as escolhas dos viajantes. Consulte as
-                        fontes disponíveis antes de utilizar os valores.
+                        e podem variar conforme a época, a antecedência das
+                        reservas e as escolhas dos viajantes.
                     </p>
+
+                    <div class="detalhes-pesquisa">
+
+                        <div>
+
+                            <strong>Data de referência</strong>
+
+                            <span id="dataReferenciaPrecos">
+                                Não informada
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Moeda</strong>
+
+                            <span>Real brasileiro (BRL)</span>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Tipo de informação</strong>
+
+                            <span>Estimativa de custos</span>
+
+                        </div>
+
+                    </div>
 
                     <div id="fontesPrecos">
 
                         <p>
-                            As fontes serão apresentadas junto aos valores
-                            pesquisados.
+                            Carregando fontes disponíveis...
                         </p>
 
                     </div>
+
+                    <p
+                        id="avisoBasePrecos"
+                        class="aviso-base-precos"
+                    ></p>
 
                 </div>
 
@@ -485,9 +1805,6 @@
                     id="painelAvaliacoes"
                     aria-busy="true"
                 >
-
-
-                    <!-- RESUMO DAS AVALIAÇÕES -->
 
                     <div class="resumo-avaliacoes">
 
@@ -793,7 +2110,10 @@
                         hidden
                     >
 
-                        <div class="icone-login-avaliacao" aria-hidden="true">
+                        <div
+                            class="icone-login-avaliacao"
+                            aria-hidden="true"
+                        >
                             ☆
                         </div>
 
@@ -822,7 +2142,7 @@
                     </div>
 
 
-                    <!-- AVALIAÇÃO JÁ PUBLICADA PELO USUÁRIO -->
+                    <!-- AVALIAÇÃO DO USUÁRIO -->
 
                     <div
                         class="minha-avaliacao"
@@ -945,9 +2265,6 @@
 
                         </div>
 
-
-                        <!-- DESCRIÇÃO DA NOTA SELECIONADA -->
-
                         <p
                             class="descricao-nota"
                             id="descricaoNotaAvaliacao"
@@ -956,9 +2273,6 @@
                             Selecione uma nota de 1 a 5 estrelas.
                         </p>
 
-
-                        <!-- NOTA SELECIONADA -->
-
                         <input
                             type="hidden"
                             id="notaAvaliacao"
@@ -966,17 +2280,11 @@
                             value=""
                         >
 
-
-                        <!-- IDENTIFICADOR PARA EDIÇÃO -->
-
                         <input
                             type="hidden"
                             id="avaliacaoEditandoId"
                             value=""
                         >
-
-
-                        <!-- COMENTÁRIO -->
 
                         <label for="comentarioAvaliacao">
                             Comentário (opcional)
@@ -1006,9 +2314,6 @@
 
                         </div>
 
-
-                        <!-- BOTÕES DO FORMULÁRIO -->
-
                         <div class="acoes-formulario-avaliacao">
 
                             <button
@@ -1033,9 +2338,6 @@
 
                     </form>
 
-
-                    <!-- MENSAGENS DO FORMULÁRIO -->
-
                     <p
                         id="mensagemAvaliacao"
                         class="mensagem-formulario"
@@ -1058,7 +2360,8 @@
                             <h3>Avaliações dos viajantes</h3>
 
                             <p>
-                                Conheça as opiniões compartilhadas pela comunidade.
+                                Conheça as opiniões compartilhadas
+                                pela comunidade.
                             </p>
 
                         </div>
@@ -1096,9 +2399,6 @@
 
                     </div>
 
-
-                    <!-- LISTAGEM DINÂMICA -->
-
                     <div
                         class="lista-avaliacoes"
                         id="listaAvaliacoes"
@@ -1106,15 +2406,10 @@
                     >
 
                         <p class="mensagem-vazia">
-
                             Carregando avaliações dos viajantes...
-
                         </p>
 
                     </div>
-
-
-                    <!-- CARREGAR MAIS AVALIAÇÕES -->
 
                     <div
                         class="mais-avaliacoes"
@@ -1137,9 +2432,15 @@
             </section>
 
 
-            <!-- RELATOS DE VIAJANTES -->
+            <!-- =========================================
+                 RELATOS REAIS DE VIAJANTES
+            ========================================== -->
 
-            <section class="secao-detalhes secao-relatos">
+            <section
+                class="secao-detalhes secao-relatos"
+                id="secaoRelatos"
+                aria-labelledby="tituloSecaoRelatos"
+            >
 
                 <div class="titulo-secao">
 
@@ -1147,23 +2448,78 @@
                         EXPERIÊNCIAS REAIS
                     </span>
 
-                    <h2>O que outros viajantes contam</h2>
+                    <h2 id="tituloSecaoRelatos">
+                        Quanto outros viajantes realmente gastaram?
+                    </h2>
 
                     <p class="descricao-secao">
-                        Relatos publicados por viajantes em fontes externas,
-                        com informações sobre suas experiências e gastos.
+                        Conheça relatos publicados por viajantes em fontes
+                        externas e compare os gastos informados com sua
+                        própria estimativa.
                     </p>
+
+                </div>
+
+                <div class="aviso-relatos-reais">
+
+                    <strong>
+                        Estimativas e gastos reais são diferentes.
+                    </strong>
+
+                    <p>
+                        Os relatos representam experiências individuais,
+                        realizadas em determinadas datas e condições.
+                        Nem todos incluem passagens, hospedagem e todas
+                        as despesas da viagem.
+                    </p>
+
+                </div>
+
+                <div class="filtros-relatos">
+
+                    <div class="campo-calculadora">
+
+                        <label for="filtroPerfilRelatos">
+                            Perfil dos viajantes
+                        </label>
+
+                        <select id="filtroPerfilRelatos" disabled>
+
+                            <option value="todos">
+                                Todos os perfis
+                            </option>
+
+                            <option value="solo">
+                                Viajante solo
+                            </option>
+
+                            <option value="casal">
+                                Casais
+                            </option>
+
+                            <option value="familia">
+                                Famílias
+                            </option>
+
+                            <option value="grupo">
+                                Grupos
+                            </option>
+
+                        </select>
+
+                    </div>
 
                 </div>
 
                 <div
                     class="lista-relatos"
                     id="listaRelatos"
+                    aria-live="polite"
                 >
 
                     <p class="mensagem-vazia">
-                        Os relatos de viajantes serão apresentados aqui
-                        quando as fontes forem organizadas.
+                        Ainda não existem relatos externos verificados
+                        disponíveis para este destino.
                     </p>
 
                 </div>
@@ -1171,7 +2527,7 @@
             </section>
 
 
-            <!-- AVISO -->
+            <!-- AVISO GERAL -->
 
             <div class="aviso-destino">
 
@@ -1212,6 +2568,366 @@
 
 
     <!-- =============================================
+         TEMPLATE DE IDADE DAS CRIANÇAS
+    ============================================== -->
+
+    <template id="templateIdadeCrianca">
+
+        <div class="campo-calculadora campo-idade-crianca">
+
+            <label class="rotulo-idade-crianca">
+                Idade da criança
+            </label>
+
+            <input
+                type="number"
+                class="input-idade-crianca"
+                min="0"
+                max="17"
+                step="1"
+                placeholder="Idade"
+                required
+            >
+
+        </div>
+
+    </template>
+
+
+    <!-- =============================================
+         TEMPLATE DE PASSEIO
+    ============================================== -->
+
+    <template id="templatePasseioCalculadora">
+
+        <article class="card-passeio-calculadora">
+
+            <label class="selecao-passeio-calculadora">
+
+                <input
+                    type="checkbox"
+                    class="checkbox-passeio-calculadora"
+                >
+
+                <span class="informacoes-passeio-calculadora">
+
+                    <strong class="nome-passeio-calculadora"></strong>
+
+                    <small class="descricao-passeio-calculadora"></small>
+
+                </span>
+
+                <span class="preco-passeio-calculadora"></span>
+
+            </label>
+
+            <div class="detalhes-passeio-calculadora" hidden>
+
+                <p class="observacao-passeio-calculadora"></p>
+
+                <div class="grade-campos-calculadora">
+
+                    <label class="campo-calculadora">
+
+                        Quantidade de visitas
+
+                        <input
+                            type="number"
+                            class="quantidade-visitas-passeio"
+                            min="1"
+                            max="366"
+                            step="1"
+                            value="1"
+                        >
+
+                    </label>
+
+                    <label class="campo-calculadora">
+
+                        Adultos participantes
+
+                        <input
+                            type="number"
+                            class="quantidade-adultos-passeio"
+                            min="0"
+                            max="100"
+                            step="1"
+                            placeholder="Todos"
+                        >
+
+                    </label>
+
+                    <label class="campo-calculadora campo-grupos-passeio" hidden>
+
+                        Quantidade de grupos ou veículos
+
+                        <input
+                            type="number"
+                            class="quantidade-grupos-passeio"
+                            min="1"
+                            max="100"
+                            step="1"
+                            placeholder="Automático"
+                        >
+
+                    </label>
+
+                    <label class="campo-calculadora">
+
+                        Valor personalizado total (R$)
+
+                        <input
+                            type="number"
+                            class="valor-personalizado-passeio"
+                            min="0"
+                            max="9999999999.99"
+                            step="0.01"
+                            placeholder="Automático"
+                        >
+
+                    </label>
+
+                </div>
+
+                <fieldset class="area-criancas-passeio" hidden>
+
+                    <legend>Crianças participantes</legend>
+
+                    <div class="lista-criancas-passeio"></div>
+
+                </fieldset>
+
+            </div>
+
+        </article>
+
+    </template>
+
+
+    <!-- =============================================
+         TEMPLATE DE TRANSFER
+    ============================================== -->
+
+    <template id="templateTransferCalculadora">
+
+        <article class="card-transfer-calculadora">
+
+            <label class="selecao-transfer-calculadora">
+
+                <input
+                    type="checkbox"
+                    class="checkbox-transfer-calculadora"
+                >
+
+                <span class="informacoes-transfer-calculadora">
+
+                    <strong class="nome-transfer-calculadora"></strong>
+
+                    <small class="descricao-transfer-calculadora"></small>
+
+                </span>
+
+                <span class="preco-transfer-calculadora"></span>
+
+            </label>
+
+            <div class="detalhes-transfer-calculadora" hidden>
+
+                <p class="observacao-transfer-calculadora"></p>
+
+                <div class="grade-campos-calculadora">
+
+                    <label class="campo-calculadora">
+
+                        Quantidade de trechos
+
+                        <input
+                            type="number"
+                            class="quantidade-trechos-transfer"
+                            min="1"
+                            max="20"
+                            step="1"
+                            value="2"
+                        >
+
+                    </label>
+
+                    <label class="campo-calculadora">
+
+                        Quantidade de viajantes
+
+                        <input
+                            type="number"
+                            class="quantidade-viajantes-transfer"
+                            min="1"
+                            max="100"
+                            step="1"
+                            placeholder="Todos"
+                        >
+
+                    </label>
+
+                    <label class="campo-calculadora campo-veiculos-transfer" hidden>
+
+                        Quantidade de veículos
+
+                        <input
+                            type="number"
+                            class="quantidade-veiculos-transfer"
+                            min="1"
+                            max="100"
+                            step="1"
+                            placeholder="Automático"
+                        >
+
+                    </label>
+
+                    <label class="campo-calculadora">
+
+                        Valor personalizado total (R$)
+
+                        <input
+                            type="number"
+                            class="valor-personalizado-transfer"
+                            min="0"
+                            max="9999999999.99"
+                            step="0.01"
+                            placeholder="Automático"
+                        >
+
+                    </label>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </template>
+
+
+    <!-- =============================================
+         TEMPLATE DE CATEGORIA DE CUSTOS
+    ============================================== -->
+
+    <template id="templateCategoriaCusto">
+
+        <tr>
+
+            <th scope="row" class="nome-categoria-custo"></th>
+
+            <td class="minimo-categoria-custo"></td>
+
+            <td class="maximo-categoria-custo"></td>
+
+            <td class="referencia-categoria-custo"></td>
+
+            <td class="situacao-categoria-custo"></td>
+
+        </tr>
+
+    </template>
+
+
+    <!-- =============================================
+         TEMPLATE DE FONTE DE PREÇO
+    ============================================== -->
+
+    <template id="templateFontePreco">
+
+        <article class="card-fonte-preco">
+
+            <div>
+
+                <h4 class="nome-fonte-preco"></h4>
+
+                <p class="observacao-fonte-preco"></p>
+
+                <small class="data-fonte-preco"></small>
+
+            </div>
+
+            <a
+                class="link-fonte-preco"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+            >
+                Consultar fonte original →
+            </a>
+
+        </article>
+
+    </template>
+
+
+    <!-- =============================================
+         TEMPLATE DE RELATO EXTERNO
+    ============================================== -->
+
+    <template id="templateRelatoReal">
+
+        <article class="card-relato-real">
+
+            <div class="topo-relato-real">
+
+                <div>
+
+                    <span class="perfil-relato-real"></span>
+
+                    <h3 class="titulo-relato-real"></h3>
+
+                    <p class="autor-relato-real"></p>
+
+                </div>
+
+                <span class="data-relato-real"></span>
+
+            </div>
+
+            <div class="informacoes-relato-real">
+
+                <span class="duracao-relato-real"></span>
+
+                <span class="viajantes-relato-real"></span>
+
+            </div>
+
+            <div class="valor-relato-real">
+
+                <span>Gasto informado pelo viajante</span>
+
+                <strong class="total-relato-real"></strong>
+
+            </div>
+
+            <p class="descricao-relato-real"></p>
+
+            <div class="custos-incluidos-relato">
+
+                <h4>O que está incluído</h4>
+
+                <ul class="lista-custos-relato"></ul>
+
+            </div>
+
+            <p class="observacao-relato-real"></p>
+
+            <a
+                class="link-relato-real"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+            >
+                Ler relato original →
+            </a>
+
+        </article>
+
+    </template>
+
+
+    <!-- =============================================
          TEMPLATE DE AVALIAÇÃO INDIVIDUAL
     ============================================== -->
 
@@ -1220,9 +2936,6 @@
         <article class="card-avaliacao">
 
             <div class="topo-card-avaliacao">
-
-
-                <!-- AVATAR DO AUTOR -->
 
                 <div class="avatar-avaliacao">
 
@@ -1238,9 +2951,6 @@
                     >
 
                 </div>
-
-
-                <!-- INFORMAÇÕES DO AUTOR -->
 
                 <div class="informacoes-autor-avaliacao">
 
@@ -1274,9 +2984,6 @@
 
                 </div>
 
-
-                <!-- NOTA DO AUTOR -->
-
                 <div class="nota-card-avaliacao">
 
                     <span class="valor-nota-avaliacao"></span>
@@ -1288,9 +2995,6 @@
                 </div>
 
             </div>
-
-
-            <!-- COMENTÁRIO DO AUTOR -->
 
             <div class="conteudo-card-avaliacao">
 
@@ -1347,4 +3051,3 @@
 </body>
 
 </html>
-

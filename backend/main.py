@@ -77,7 +77,28 @@ from schemas import (
     ResumoPlanejamentosResponse
 )
 
+from schemas import (
+    EstimativaViagemCreate,
+    EstimativaViagemResponse
+)
 
+from precos_destinos import obter_precos_destino
+
+from calculadora_viagem import (
+    calcular_estimativa_viagem,
+    preparar_estimativa_banco,
+    serializar_dados
+)
+
+from models import EstimativaViagem
+
+from schemas import (
+    EstimativaViagemSalvaResponse,
+    HistoricoEstimativasResponse,
+    ComparacaoEstimativasResponse
+)
+
+from unicodedata import normalize
 # =====================================================
 # CONFIGURAÇÕES
 # =====================================================
@@ -364,7 +385,9 @@ def obter_imagem_planejamento(destino_slug):
 
 def preparar_dados_planejamento(dados):
 
-    valores = dados.model_dump()
+    valores = dados.model_dump(
+        exclude={"estimativa"}
+    )
 
     slug = valores.get("destino_slug")
 
@@ -398,7 +421,8 @@ def consultar_planejamentos_usuario(
     return db.query(
         PlanejamentoViagem
     ).options(
-        selectinload(PlanejamentoViagem.despesas)
+        selectinload(PlanejamentoViagem.despesas),
+        selectinload(PlanejamentoViagem.estimativas)
     ).filter(
         PlanejamentoViagem.usuario_id == usuario_id
     ).order_by(
@@ -417,7 +441,8 @@ def buscar_planejamento_usuario(
     planejamento = db.query(
         PlanejamentoViagem
     ).options(
-        selectinload(PlanejamentoViagem.despesas)
+        selectinload(PlanejamentoViagem.despesas),
+        selectinload(PlanejamentoViagem.estimativas)
     ).filter(
         PlanejamentoViagem.id == planejamento_id,
         PlanejamentoViagem.usuario_id == usuario_id
@@ -432,6 +457,9 @@ def buscar_planejamento_usuario(
 
     return planejamento
 
+# =====================================================
+# BUSCAR DESPESA DO USUÁRIO
+# =====================================================
 
 def buscar_despesa_usuario(
     usuario_id,
@@ -440,7 +468,7 @@ def buscar_despesa_usuario(
     db
 ):
 
-    buscar_planejamento_usuario(
+    planejamento = buscar_planejamento_usuario(
         usuario_id,
         planejamento_id,
         db
@@ -450,7 +478,7 @@ def buscar_despesa_usuario(
         DespesaViagem
     ).filter(
         DespesaViagem.id == despesa_id,
-        DespesaViagem.planejamento_id == planejamento_id
+        DespesaViagem.planejamento_id == planejamento.id
     ).first()
 
     if despesa is None:
@@ -461,7 +489,6 @@ def buscar_despesa_usuario(
         )
 
     return despesa
-
 
 # =====================================================
 # CALCULAR DURAÇÃO DA VIAGEM
@@ -589,25 +616,41 @@ def calcular_resumo_financeiro(planejamento):
 
             situacao = "dentro_do_limite"
 
+    comparacao = calcular_comparacao_estimativas(
+        planejamento,
+        gasto_total
+    )
+
     return ResumoFinanceiroViagemResponse(
+
         orcamento_planejado=orcamento,
+
         gasto_total=gasto_total,
+
         saldo_disponivel=saldo,
+
         percentual_utilizado=percentual,
+
         total_despesas=len(despesas),
+
         gasto_por_pessoa=gasto_por_pessoa,
+
         gasto_por_dia=gasto_por_dia,
+
         orcamento_por_pessoa=orcamento_por_pessoa,
+
         orcamento_por_dia=orcamento_por_dia,
+
         situacao_orcamento=situacao,
+
         despesas_por_categoria=(
             DespesasPorCategoriaResponse(
                 **distribuicao
             )
-        )
+        ),
+
+        comparacao_estimativas=comparacao
     )
-
-
 # =====================================================
 # FORMATAR PLANEJAMENTO
 # =====================================================
@@ -620,6 +663,13 @@ def formatar_planejamento(
     dias, noites = calcular_duracao_viagem(
         planejamento
     )
+
+    estimativas = [
+        formatar_estimativa_salva(estimativa)
+        for estimativa in obter_estimativas_ordenadas(
+            planejamento
+        )
+    ]
 
     dados = {
         "id": planejamento.id,
@@ -647,11 +697,27 @@ def formatar_planejamento(
         "data_atualizacao": planejamento.data_atualizacao,
         "duracao_dias": dias,
         "duracao_noites": noites,
+
         "imagem": obter_imagem_planejamento(
             planejamento.destino_slug
         ),
+
         "resumo_financeiro": calcular_resumo_financeiro(
             planejamento
+        ),
+
+        "possui_estimativa": bool(estimativas),
+
+        "total_estimativas": len(estimativas),
+
+        "estimativa_original": (
+            estimativas[0]
+            if estimativas else None
+        ),
+
+        "estimativa_atual": (
+            estimativas[-1]
+            if estimativas else None
         )
     }
 
@@ -664,6 +730,8 @@ def formatar_planejamento(
             for despesa in planejamento.despesas
         ]
 
+        dados["estimativas"] = estimativas
+
         return PlanejamentoViagemDetalheResponse(
             **dados
         )
@@ -671,7 +739,6 @@ def formatar_planejamento(
     return PlanejamentoViagemResponse(
         **dados
     )
-
 
 # =====================================================
 # RESUMO GERAL DOS PLANEJAMENTOS
@@ -695,6 +762,19 @@ def calcular_resumo_planejamentos(planejamentos):
     viagens_com_orcamento = 0
     total_despesas = 0
 
+    # INDICADORES DE ESTIMATIVAS
+
+    viagens_com_estimativa = 0
+    viagens_sem_estimativa = 0
+    viagens_com_estimativa_parcial = 0
+    viagens_com_estimativa_comparavel = 0
+
+    estimativa_original_total = ZERO
+    estimativa_atual_total = ZERO
+
+    gasto_viagens_com_estimativa = ZERO
+    gasto_viagens_com_estimativa_comparavel = ZERO
+
     distribuicao = criar_distribuicao_despesas()
 
     for planejamento in planejamentos:
@@ -708,6 +788,8 @@ def calcular_resumo_planejamentos(planejamentos):
         gasto_total += resumo.gasto_total
 
         total_despesas += resumo.total_despesas
+
+        # CONTROLE DO ORÇAMENTO
 
         if planejamento.orcamento_planejado is None:
 
@@ -725,6 +807,8 @@ def calcular_resumo_planejamentos(planejamentos):
 
             gasto_com_orcamento += resumo.gasto_total
 
+        # DISTRIBUIÇÃO DAS DESPESAS
+
         for categoria, valor in (
             resumo.despesas_por_categoria
             .model_dump()
@@ -732,6 +816,77 @@ def calcular_resumo_planejamentos(planejamentos):
         ):
 
             distribuicao[categoria] += valor
+
+        # COMPARAÇÃO DAS ESTIMATIVAS
+
+        comparacao = resumo.comparacao_estimativas
+
+        if not comparacao.possui_estimativa:
+
+            viagens_sem_estimativa += 1
+
+            continue
+
+        viagens_com_estimativa += 1
+
+        gasto_viagens_com_estimativa += (
+            resumo.gasto_total
+        )
+
+        estimativa_parcial = (
+            comparacao.estimativa_atual_parcial
+            or comparacao.estimativa_atual is None
+            or comparacao.estimativa_atual_maxima is None
+        )
+
+        if estimativa_parcial:
+
+            viagens_com_estimativa_parcial += 1
+
+        # NÃO COMPARAR ESTIMATIVAS INCOMPLETAS,
+        # DESATUALIZADAS OU VIAGENS CANCELADAS
+
+        if (
+            planejamento.status == "cancelada"
+            or estimativa_parcial
+            or not comparacao.estimativa_atual_compativel
+        ):
+
+            continue
+
+        estimativas = obter_estimativas_ordenadas(
+            planejamento
+        )
+
+        original = estimativas[0]
+
+        if (
+            original.estimativa_parcial
+            or original.total_referencia is None
+            or original.total_maximo is None
+            or not estimativa_compativel(
+                planejamento,
+                original
+            )
+        ):
+
+            continue
+
+        viagens_com_estimativa_comparavel += 1
+
+        estimativa_original_total += Decimal(
+            str(comparacao.estimativa_original)
+        )
+
+        estimativa_atual_total += Decimal(
+            str(comparacao.estimativa_atual)
+        )
+
+        gasto_viagens_com_estimativa_comparavel += (
+            resumo.gasto_total
+        )
+
+    # SALDO GERAL
 
     saldo_total = None
     percentual = None
@@ -752,28 +907,119 @@ def calcular_resumo_planejamentos(planejamentos):
             )
         )
 
+    # DIFERENÇA ENTRE ESTIMATIVA E GASTOS REAIS
+
+    diferenca_estimativas_total = None
+
+    if viagens_com_estimativa_comparavel > 0:
+
+        diferenca_estimativas_total = arredondar_valor(
+            gasto_viagens_com_estimativa_comparavel
+            - estimativa_atual_total
+        )
+
+    # RETORNO DO RESUMO FINANCEIRO
+
     return ResumoPlanejamentosResponse(
+
         total_viagens=len(planejamentos),
-        viagens_planejadas=contagem_status["planejada"],
-        viagens_em_andamento=contagem_status["em_andamento"],
-        viagens_concluidas=contagem_status["concluida"],
-        viagens_canceladas=contagem_status["cancelada"],
+
+        viagens_planejadas=(
+            contagem_status["planejada"]
+        ),
+
+        viagens_em_andamento=(
+            contagem_status["em_andamento"]
+        ),
+
+        viagens_concluidas=(
+            contagem_status["concluida"]
+        ),
+
+        viagens_canceladas=(
+            contagem_status["cancelada"]
+        ),
+
         viagens_sem_orcamento=viagens_sem_orcamento,
-        orcamento_total=orcamento_total,
-        gasto_total=gasto_total,
-        gasto_viagens_com_orcamento=gasto_com_orcamento,
-        gasto_viagens_sem_orcamento=gasto_sem_orcamento,
+
+        orcamento_total=arredondar_valor(
+            orcamento_total
+        ),
+
+        gasto_total=arredondar_valor(
+            gasto_total
+        ),
+
+        gasto_viagens_com_orcamento=arredondar_valor(
+            gasto_com_orcamento
+        ),
+
+        gasto_viagens_sem_orcamento=arredondar_valor(
+            gasto_sem_orcamento
+        ),
+
         saldo_total=saldo_total,
+
         percentual_utilizado=percentual,
+
         total_despesas=total_despesas,
+
         despesas_por_categoria=(
             DespesasPorCategoriaResponse(
                 **distribuicao
             )
+        ),
+
+        # NOVOS INDICADORES
+
+        viagens_com_estimativa=(
+            viagens_com_estimativa
+        ),
+
+        viagens_sem_estimativa=(
+            viagens_sem_estimativa
+        ),
+
+        viagens_com_estimativa_parcial=(
+            viagens_com_estimativa_parcial
+        ),
+
+        viagens_com_estimativa_comparavel=(
+            viagens_com_estimativa_comparavel
+        ),
+
+        estimativa_original_total=(
+            arredondar_valor(
+                estimativa_original_total
+            )
+            if viagens_com_estimativa_comparavel > 0
+            else None
+        ),
+
+        estimativa_atual_total=(
+            arredondar_valor(
+                estimativa_atual_total
+            )
+            if viagens_com_estimativa_comparavel > 0
+            else None
+        ),
+
+        gasto_viagens_com_estimativa=(
+            arredondar_valor(
+                gasto_viagens_com_estimativa
+            )
+        ),
+
+        gasto_viagens_com_estimativa_comparavel=(
+            arredondar_valor(
+                gasto_viagens_com_estimativa_comparavel
+            )
+        ),
+
+        diferenca_estimativas_total=(
+            diferenca_estimativas_total
         )
     )
-
-
 # =====================================================
 # GERENCIAMENTO DE SENHAS
 # =====================================================
@@ -1595,24 +1841,53 @@ def criar_planejamento(
         **valores
     )
 
-    db.add(novo_planejamento)
+    try:
 
-    confirmar_alteracoes(
-        db,
-        "Não foi possível criar o planejamento."
-    )
+        db.add(novo_planejamento)
+
+        db.flush()
+
+        if dados.estimativa is not None:
+
+            registrar_estimativa(
+                novo_planejamento,
+                dados.estimativa,
+                db
+            )
+
+        db.commit()
+
+    except HTTPException:
+
+        db.rollback()
+
+        raise
+
+    except IntegrityError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Não foi possível criar o planejamento "
+                "e salvar sua estimativa."
+            )
+        )
 
     db.refresh(novo_planejamento)
 
     return {
-        "mensagem": "Seu planejamento foi criado com sucesso!",
+
+        "mensagem": (
+            "Seu planejamento foi criado com sucesso!"
+        ),
+
         "planejamento": formatar_planejamento(
             novo_planejamento,
             incluir_despesas=True
         )
     }
-
-
 # =====================================================
 # IMPORTAR PLANEJAMENTOS ANTIGOS
 # =====================================================
@@ -1699,6 +1974,84 @@ def importar_planejamento(
 # DETALHAR PLANEJAMENTO
 # =====================================================
 
+@app.put(
+    "/usuarios/{usuario_id}/planejamentos/{planejamento_id}"
+)
+def editar_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    dados: PlanejamentoViagemUpdate,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    valores = preparar_dados_planejamento(dados)
+
+    try:
+
+        for campo, valor in valores.items():
+
+            setattr(
+                planejamento,
+                campo,
+                valor
+            )
+
+        planejamento.data_atualizacao = (
+            datetime.utcnow()
+        )
+
+        if dados.estimativa is not None:
+
+            registrar_estimativa(
+                planejamento,
+                dados.estimativa,
+                db
+            )
+
+        db.commit()
+
+    except HTTPException:
+
+        db.rollback()
+
+        raise
+
+    except IntegrityError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Não foi possível atualizar o planejamento "
+                "e salvar sua estimativa."
+            )
+        )
+
+    db.refresh(planejamento)
+
+    return {
+
+        "mensagem": (
+            "Planejamento atualizado com sucesso!"
+        ),
+
+        "planejamento": formatar_planejamento(
+            planejamento,
+            incluir_despesas=True
+        )
+    }
+
+    # =====================================================
+# DETALHAR PLANEJAMENTO
+# =====================================================
+
 @app.get(
     "/usuarios/{usuario_id}/planejamentos/{planejamento_id}",
     response_model=PlanejamentoViagemDetalheResponse
@@ -1719,8 +2072,6 @@ def detalhar_planejamento(
         planejamento,
         incluir_despesas=True
     )
-
-
 # =====================================================
 # EDITAR PLANEJAMENTO
 # =====================================================
@@ -2890,6 +3241,748 @@ def excluir_comentario(
         "total_comentarios": total_comentarios
     }
 
+
+# =====================================================
+# CALCULADORA DE VIAGENS - CONSULTAR DESTINOS
+# =====================================================
+
+@app.get("/destinos/precos")
+def listar_destinos_precos():
+
+    return [
+        {
+            "slug": slug,
+            "nome": nome
+        }
+        for slug, nome in DESTINOS_PLANEJAMENTO.items()
+    ]
+
+
+# =====================================================
+# CONSULTAR PREÇOS DE UM DESTINO
+# =====================================================
+
+@app.get("/destinos/{destino_slug}/precos")
+def consultar_precos_destino(
+    destino_slug: DestinoSlug
+):
+
+    destino = obter_precos_destino(
+        destino_slug
+    )
+
+    if destino is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Preços do destino não encontrados."
+        )
+
+    return serializar_dados(destino)
+
+
+# =====================================================
+# CALCULAR ESTIMATIVA DE VIAGEM
+# =====================================================
+
+@app.post(
+    "/estimativas/calcular",
+    response_model=EstimativaViagemResponse
+)
+def calcular_estimativa(
+    dados: EstimativaViagemCreate
+):
+
+    try:
+
+        resultado = calcular_estimativa_viagem(
+            dados
+        )
+
+        return resultado
+
+    except ValueError as erro:
+
+        raise HTTPException(
+            status_code=422,
+            detail=str(erro)
+        )
+
+
+# =====================================================
+# CALCULAR ESTIMATIVA PARA UM PLANEJAMENTO
+# =====================================================
+
+@app.post(
+    "/usuarios/{usuario_id}/planejamentos/"
+    "{planejamento_id}/estimativas/calcular",
+    response_model=EstimativaViagemResponse
+)
+def calcular_estimativa_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    dados: EstimativaViagemCreate,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    if planejamento.destino_slug != dados.destino_slug:
+
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "O destino da estimativa deve ser "
+                "o mesmo destino do planejamento."
+            )
+        )
+
+    dias, noites = calcular_duracao_viagem(
+        planejamento
+    )
+
+    if dias is None or noites is None:
+
+        raise HTTPException(
+            status_code=422,
+            detail="O planejamento precisa possuir datas válidas."
+        )
+
+    if (
+        dados.quantidade_dias != dias
+        or dados.quantidade_noites != noites
+    ):
+
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "A duração da estimativa deve corresponder "
+                "à duração do planejamento."
+            )
+        )
+
+    quantidade_viajantes = (
+        dados.quantidade_adultos
+        + dados.quantidade_criancas
+    )
+
+    if (
+        quantidade_viajantes
+        != planejamento.quantidade_viajantes
+    ):
+
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "A quantidade de viajantes deve "
+                "corresponder ao planejamento."
+            )
+        )
+
+    return calcular_estimativa(dados)
+
+
+# =====================================================
+# ESTIMATIVAS - FUNÇÕES AUXILIARES
+# =====================================================
+
+def normalizar_estilo_estimativa(valor):
+
+    if not valor:
+        return None
+
+    valor = normalize(
+        "NFKD",
+        valor.strip().lower()
+    )
+
+    valor = "".join(
+        caractere
+        for caractere in valor
+        if not __import__("unicodedata").combining(
+            caractere
+        )
+    )
+
+    equivalencias = {
+        "economica": "economico",
+        "intermediaria": "intermediario"
+    }
+
+    return equivalencias.get(valor, valor)
+
+
+def obter_estimativas_ordenadas(planejamento):
+
+    return sorted(
+        planejamento.estimativas,
+        key=lambda estimativa: estimativa.versao
+    )
+
+
+def formatar_estimativa_salva(estimativa):
+
+    resultado = (
+        EstimativaViagemSalvaResponse.model_validate(
+            estimativa
+        )
+    )
+
+    resultado.quantidade_viajantes = (
+        resultado.quantidade_adultos
+        + resultado.quantidade_criancas
+    )
+
+    if resultado.total_referencia is not None:
+
+        resultado.estimativa_por_pessoa = (
+            arredondar_valor(
+                resultado.total_referencia
+                / resultado.quantidade_viajantes
+            )
+        )
+
+        resultado.estimativa_por_dia = (
+            arredondar_valor(
+                resultado.total_referencia
+                / resultado.quantidade_dias
+            )
+        )
+
+    return resultado
+
+
+# =====================================================
+# VERIFICAR COMPATIBILIDADE DA ESTIMATIVA
+# =====================================================
+
+def estimativa_compativel(
+    planejamento,
+    estimativa
+):
+
+    if estimativa is None:
+        return None
+
+    dias, noites = calcular_duracao_viagem(
+        planejamento
+    )
+
+    total_viajantes = (
+        estimativa.quantidade_adultos
+        + estimativa.quantidade_criancas
+    )
+
+    estilo = normalizar_estilo_estimativa(
+        planejamento.estilo_viagem
+    )
+
+    return all([
+
+        planejamento.destino_slug
+        == estimativa.destino_slug,
+
+        dias == estimativa.quantidade_dias,
+
+        noites == estimativa.quantidade_noites,
+
+        planejamento.quantidade_viajantes
+        == total_viajantes,
+
+        planejamento.data_ida
+        == estimativa.data_ida,
+
+        planejamento.data_volta
+        == estimativa.data_volta,
+
+        estilo is None
+        or estilo == estimativa.estilo_viagem
+
+    ])
+
+
+# =====================================================
+# REGISTRAR NOVA VERSÃO DA ESTIMATIVA
+# =====================================================
+
+def registrar_estimativa(
+    planejamento,
+    dados,
+    db
+):
+
+    dados = dados.model_copy(deep=True)
+
+    if planejamento.destino_slug != dados.destino_slug:
+
+        raise HTTPException(
+            status_code=422,
+            detail="O destino da estimativa não corresponde ao planejamento."
+        )
+
+    dias, noites = calcular_duracao_viagem(
+        planejamento
+    )
+
+    if (
+        dias != dados.quantidade_dias
+        or noites != dados.quantidade_noites
+    ):
+
+        raise HTTPException(
+            status_code=422,
+            detail="A duração da estimativa não corresponde ao planejamento."
+        )
+
+    total_viajantes = (
+        dados.quantidade_adultos
+        + dados.quantidade_criancas
+    )
+
+    if total_viajantes != planejamento.quantidade_viajantes:
+
+        raise HTTPException(
+            status_code=422,
+            detail="A quantidade de viajantes não corresponde ao planejamento."
+        )
+
+    estilo = normalizar_estilo_estimativa(
+        planejamento.estilo_viagem
+    )
+
+    if estilo and estilo != dados.estilo_viagem:
+
+        raise HTTPException(
+            status_code=422,
+            detail="O estilo da estimativa não corresponde ao planejamento."
+        )
+
+    if (
+        dados.data_ida is not None
+        and dados.data_ida != planejamento.data_ida
+    ):
+
+        raise HTTPException(
+            status_code=422,
+            detail="A data de ida não corresponde ao planejamento."
+        )
+
+    if (
+        dados.data_volta is not None
+        and dados.data_volta != planejamento.data_volta
+    ):
+
+        raise HTTPException(
+            status_code=422,
+            detail="A data de volta não corresponde ao planejamento."
+        )
+
+    dados.data_ida = planejamento.data_ida
+    dados.data_volta = planejamento.data_volta
+
+    try:
+
+        resultado = calcular_estimativa_viagem(
+            dados
+        )
+
+        valores = preparar_estimativa_banco(
+            resultado
+        )
+
+    except ValueError as erro:
+
+        raise HTTPException(
+            status_code=422,
+            detail=str(erro)
+        )
+
+    ultima_versao = db.query(
+        func.max(EstimativaViagem.versao)
+    ).filter(
+        EstimativaViagem.planejamento_id
+        == planejamento.id
+    ).scalar()
+
+    nova_versao = (
+        ultima_versao or 0
+    ) + 1
+
+    nova_estimativa = EstimativaViagem(
+
+        planejamento=planejamento,
+
+        versao=nova_versao,
+
+        **valores
+
+    )
+
+    db.add(nova_estimativa)
+
+    return nova_estimativa
+
+
+# =====================================================
+# COMPARAR GASTOS COM UMA ESTIMATIVA
+# =====================================================
+
+def calcular_situacao_estimativa(
+    estimativa,
+    gasto_real
+):
+
+    if estimativa is None:
+
+        return "sem_estimativa"
+
+    if (
+        estimativa.estimativa_parcial
+        or estimativa.total_maximo is None
+    ):
+
+        return "estimativa_parcial"
+
+    if gasto_real < estimativa.total_minimo:
+
+        return "abaixo_da_estimativa"
+
+    if gasto_real > estimativa.total_maximo:
+
+        return "acima_da_estimativa"
+
+    return "dentro_da_estimativa"
+
+
+def calcular_diferenca_estimativa(
+    gasto_real,
+    referencia
+):
+
+    if referencia is None:
+
+        return None
+
+    return arredondar_valor(
+        gasto_real - referencia
+    )
+
+
+def calcular_percentual_estimativa(
+    gasto_real,
+    referencia
+):
+
+    if referencia is None or referencia <= ZERO:
+
+        return None
+
+    return float(
+        arredondar_valor(
+            gasto_real / referencia * 100
+        )
+    )
+
+
+# =====================================================
+# COMPARAÇÃO FINANCEIRA COMPLETA
+# =====================================================
+
+def calcular_comparacao_estimativas(
+    planejamento,
+    gasto_real
+):
+
+    estimativas = obter_estimativas_ordenadas(
+        planejamento
+    )
+
+    orcamento = planejamento.orcamento_planejado
+
+    comparacao = ComparacaoEstimativasResponse(
+
+        possui_estimativa=bool(estimativas),
+
+        total_estimativas=len(estimativas),
+
+        orcamento_planejado=orcamento,
+
+        gasto_real=gasto_real,
+
+        diferenca_orcamento=(
+            calcular_diferenca_estimativa(
+                gasto_real,
+                orcamento
+            )
+        ),
+
+        comparacao_finalizada=(
+            planejamento.status == "concluida"
+        )
+
+    )
+
+    if not estimativas:
+
+        return comparacao
+
+    original = estimativas[0]
+    atual = estimativas[-1]
+
+    comparacao.estimativa_original_minima = (
+        original.total_minimo
+    )
+
+    comparacao.estimativa_original_maxima = (
+        original.total_maximo
+    )
+
+    comparacao.estimativa_original = (
+        original.total_referencia
+    )
+
+    comparacao.estimativa_original_parcial = (
+        original.estimativa_parcial
+    )
+
+    comparacao.estimativa_atual_minima = (
+        atual.total_minimo
+    )
+
+    comparacao.estimativa_atual_maxima = (
+        atual.total_maximo
+    )
+
+    comparacao.estimativa_atual = (
+        atual.total_referencia
+    )
+
+    comparacao.estimativa_atual_parcial = (
+        atual.estimativa_parcial
+    )
+
+    comparacao.diferenca_estimativa_original = (
+        calcular_diferenca_estimativa(
+            gasto_real,
+            original.total_referencia
+        )
+    )
+
+    comparacao.diferenca_estimativa_atual = (
+        calcular_diferenca_estimativa(
+            gasto_real,
+            atual.total_referencia
+        )
+    )
+
+    comparacao.percentual_estimativa_original = (
+        calcular_percentual_estimativa(
+            gasto_real,
+            original.total_referencia
+        )
+    )
+
+    comparacao.percentual_estimativa_atual = (
+        calcular_percentual_estimativa(
+            gasto_real,
+            atual.total_referencia
+        )
+    )
+
+    comparacao.situacao_estimativa_original = (
+        calcular_situacao_estimativa(
+            original,
+            gasto_real
+        )
+    )
+
+    comparacao.situacao_estimativa_atual = (
+        calcular_situacao_estimativa(
+            atual,
+            gasto_real
+        )
+    )
+
+    comparacao.estimativa_atual_compativel = (
+        estimativa_compativel(
+            planejamento,
+            atual
+        )
+    )
+
+    if not comparacao.estimativa_atual_compativel:
+
+        comparacao.avisos.append(
+            "Os dados da viagem foram alterados "
+            "após a última estimativa. "
+            "Realize uma nova simulação."
+        )
+
+    if (
+        original.estimativa_parcial
+        or atual.estimativa_parcial
+        or original.total_maximo is None
+        or atual.total_maximo is None
+    ):
+
+        comparacao.avisos.append(
+            "Existem estimativas incompletas "
+            "ou sem limite máximo definido."
+        )
+
+    if not comparacao.comparacao_finalizada:
+
+        comparacao.avisos.append(
+            "A viagem ainda não foi concluída. "
+            "Os gastos registrados podem aumentar."
+        )
+
+    return comparacao
+
+
+# =====================================================
+# SALVAR NOVA ESTIMATIVA
+# =====================================================
+
+@app.post(
+    "/usuarios/{usuario_id}/planejamentos/"
+    "{planejamento_id}/estimativas",
+    response_model=EstimativaViagemSalvaResponse,
+    status_code=201
+)
+def salvar_estimativa_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    dados: EstimativaViagemCreate,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    estimativa = registrar_estimativa(
+        planejamento,
+        dados,
+        db
+    )
+
+    try:
+
+        db.commit()
+
+    except IntegrityError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Não foi possível salvar esta versão. "
+                "Atualize a página e tente novamente."
+            )
+        )
+
+    db.refresh(estimativa)
+
+    return formatar_estimativa_salva(
+        estimativa
+    )
+
+
+# =====================================================
+# CONSULTAR HISTÓRICO DE ESTIMATIVAS
+# =====================================================
+
+@app.get(
+    "/usuarios/{usuario_id}/planejamentos/"
+    "{planejamento_id}/estimativas",
+    response_model=HistoricoEstimativasResponse
+)
+def listar_estimativas_planejamento(
+    usuario_id: int,
+    planejamento_id: int,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    estimativas = [
+
+        formatar_estimativa_salva(estimativa)
+
+        for estimativa in obter_estimativas_ordenadas(
+            planejamento
+        )
+
+    ]
+
+    return HistoricoEstimativasResponse(
+
+        planejamento_id=planejamento.id,
+
+        total_estimativas=len(estimativas),
+
+        estimativa_original=(
+            estimativas[0]
+            if estimativas else None
+        ),
+
+        estimativa_atual=(
+            estimativas[-1]
+            if estimativas else None
+        ),
+
+        estimativas=estimativas
+
+    )
+
+
+# =====================================================
+# CONSULTAR COMPARAÇÃO FINANCEIRA
+# =====================================================
+
+@app.get(
+    "/usuarios/{usuario_id}/planejamentos/"
+    "{planejamento_id}/comparacao-financeira",
+    response_model=ComparacaoEstimativasResponse
+)
+def obter_comparacao_financeira(
+    usuario_id: int,
+    planejamento_id: int,
+    db: Session = Depends(get_db)
+):
+
+    planejamento = buscar_planejamento_usuario(
+        usuario_id,
+        planejamento_id,
+        db
+    )
+
+    gasto_real = arredondar_valor(
+        sum(
+            (
+                Decimal(str(despesa.valor))
+                for despesa in planejamento.despesas
+            ),
+            ZERO
+        )
+    )
+
+    return calcular_comparacao_estimativas(
+        planejamento,
+        gasto_real
+    )
 
 # =====================================================
 # FIM DA API TRIPINSIGHT

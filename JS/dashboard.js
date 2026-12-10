@@ -1,4 +1,8 @@
 
+
+
+
+
 /* =========================================================
    TRIPINSIGHT | DASHBOARD
 ========================================================= */
@@ -1481,16 +1485,15 @@
 
     function atualizarFinanceiro(resumo) {
 
-        definirTextos(
-            [
-                "financeiroOrcamento",
-                "orcamentoFinanceiro",
-                "orcamentoPlanejadoTotal"
-            ],
-            formatarMoeda(resumo.orcamento_total)
-        );
+    if (
+        resumo.viagens_com_estimativa !== undefined
+    ) {
 
-        definirTextos(
+        atualizarComparacaoFinanceira(resumo);
+
+    }
+
+    definirTextos(
             [
                 "financeiroGasto",
                 "financeiroGastos",
@@ -1605,6 +1608,641 @@
 
     }
 
+    /* =====================================================
+   COMPARAÇÃO ENTRE ESTIMATIVAS E GASTOS REAIS
+===================================================== */
+
+function valorComparacao(valor) {
+
+    if (
+        valor === null ||
+        valor === undefined ||
+        valor === ""
+    ) {
+        return null;
+    }
+
+    const convertido = Number(valor);
+
+    return Number.isFinite(convertido)
+        ? convertido
+        : null;
+
+}
+
+
+function moedaComparacao(valor) {
+
+    const convertido = valorComparacao(valor);
+
+    return convertido === null
+        ? "Indisponível"
+        : formatarMoeda(convertido);
+
+}
+
+
+function formatarDiferencaComparacao(valor) {
+
+    const convertido = valorComparacao(valor);
+
+    if (convertido === null) {
+        return "Indisponível";
+    }
+
+    return convertido > 0
+        ? `+${formatarMoeda(convertido)}`
+        : formatarMoeda(convertido);
+
+}
+
+
+function aplicarEstadoComparacao(elemento, estado) {
+
+    if (!elemento) return;
+
+    elemento.classList.remove(
+        "comparacao-positiva",
+        "comparacao-negativa",
+        "comparacao-neutra",
+        "comparacao-alerta"
+    );
+
+    elemento.classList.add(
+        `comparacao-${estado}`
+    );
+
+}
+
+
+function atualizarGraficoComparacao(itens) {
+
+    const maiorValor = Math.max(
+        0,
+        ...itens.map(
+            item => valorComparacao(item.valor) ?? 0
+        )
+    );
+
+    itens.forEach(item => {
+
+        const valor = valorComparacao(item.valor);
+
+        definirTexto(
+            item.texto,
+            moedaComparacao(valor)
+        );
+
+        const barra = $(item.barra);
+
+        if (!barra) return;
+
+        const percentual =
+            maiorValor > 0 && valor !== null
+                ? Math.max(
+                    0,
+                    Math.min(100, valor / maiorValor * 100)
+                )
+                : 0;
+
+        barra.style.width = `${percentual}%`;
+
+    });
+
+}
+
+
+/* COMPARAÇÃO FINANCEIRA GERAL */
+
+function atualizarComparacaoFinanceira(resumo) {
+
+    const comEstimativa = numero(
+        resumo.viagens_com_estimativa
+    );
+
+    const comparaveis = numero(
+        resumo.viagens_com_estimativa_comparavel
+    );
+
+    const parciais = numero(
+        resumo.viagens_com_estimativa_parcial
+    );
+
+    const semEstimativa = numero(
+        resumo.viagens_sem_estimativa
+    );
+
+    definirTexto(
+        "totalViagensComEstimativa",
+        comEstimativa
+    );
+
+    definirTexto(
+        "totalViagensComparaveis",
+        comparaveis
+    );
+
+    definirTexto(
+        "totalEstimativasParciais",
+        parciais
+    );
+
+    definirTexto(
+        "totalViagensSemEstimativa",
+        semEstimativa
+    );
+
+    const original = valorComparacao(
+        resumo.estimativa_original_total
+    );
+
+    const atual = valorComparacao(
+        resumo.estimativa_atual_total
+    );
+
+    const real = valorComparacao(
+        resumo.gasto_viagens_com_estimativa_comparavel
+    );
+
+    const possuiComparacao =
+        comparaveis > 0 &&
+        original !== null &&
+        atual !== null &&
+        real !== null;
+
+    definirOculto(
+        $("comparacaoFinanceiraVazia"),
+        possuiComparacao
+    );
+
+    definirOculto(
+        $("conteudoComparacaoFinanceira"),
+        !possuiComparacao
+    );
+
+    if (!possuiComparacao) {
+
+        definirTexto(
+            "textoComparacaoVazia",
+            comEstimativa > 0
+                ? "Suas viagens possuem estimativas, mas ainda não existem estimativas completas e compatíveis para esta comparação."
+                : "Simule os gastos de um destino e adicione a estimativa ao seu planejamento para acompanhar seus gastos reais."
+        );
+
+        return;
+
+    }
+
+    const diferenca = real - atual;
+
+    const percentual = atual > 0
+        ? diferenca / atual * 100
+        : null;
+
+    definirTexto(
+        "comparacaoEstimativaOriginal",
+        moedaComparacao(original)
+    );
+
+    definirTexto(
+        "comparacaoEstimativaAtual",
+        moedaComparacao(atual)
+    );
+
+    definirTexto(
+        "comparacaoGastoReal",
+        moedaComparacao(real)
+    );
+
+    definirTexto(
+        "comparacaoDiferenca",
+        formatarDiferencaComparacao(diferenca)
+    );
+
+    definirTexto(
+        "comparacaoPercentual",
+        percentual === null
+            ? "Percentual indisponível"
+            : diferenca > 0
+                ? `${formatarPercentual(Math.abs(percentual))} acima da estimativa`
+                : diferenca < 0
+                    ? `${formatarPercentual(Math.abs(percentual))} abaixo da estimativa`
+                    : "Igual à estimativa"
+    );
+
+    const estado = diferenca > 0
+        ? "negativa"
+        : "neutra";
+
+    aplicarEstadoComparacao(
+        $("cardDiferencaEstimativa"),
+        estado
+    );
+
+    aplicarEstadoComparacao(
+        $("avisoComparacaoFinanceira"),
+        estado
+    );
+
+    definirTexto(
+        "mensagemComparacaoFinanceira",
+        diferenca > 0
+            ? `Atenção! Seus gastos registrados estão ${formatarMoeda(diferenca)} acima das estimativas atuais.`
+            : diferenca < 0
+                ? `Seus gastos registrados estão ${formatarMoeda(Math.abs(diferenca))} abaixo das estimativas atuais. Viagens em andamento ainda podem apresentar novas despesas.`
+                : "Seus gastos registrados correspondem às estimativas atuais."
+    );
+
+    atualizarGraficoComparacao([
+
+        {
+            texto: "graficoEstimativaOriginal",
+            barra: "barraEstimativaOriginal",
+            valor: original
+        },
+
+        {
+            texto: "graficoEstimativaAtual",
+            barra: "barraEstimativaAtual",
+            valor: atual
+        },
+
+        {
+            texto: "graficoGastoReal",
+            barra: "barraGastoReal",
+            valor: real
+        }
+
+    ]);
+
+}
+
+
+/* FAIXA DE PREÇOS */
+
+function formatarFaixaComparacao(
+    minimo,
+    maximo,
+    parcial
+) {
+
+    const menor = valorComparacao(minimo);
+    const maior = valorComparacao(maximo);
+
+    if (parcial) {
+
+        return menor === null
+            ? "Estimativa parcial"
+            : `Subtotal conhecido: ${formatarMoeda(menor)}`;
+
+    }
+
+    if (menor === null || maior === null) {
+        return "Faixa indisponível";
+    }
+
+    return `${formatarMoeda(menor)} a ${formatarMoeda(maior)}`;
+
+}
+
+
+/* COMPARAÇÃO INDIVIDUAL */
+
+function atualizarComparacaoIndividual() {
+
+    if (!viagemSelecionada) return;
+
+    const viagem = viagemSelecionada;
+
+    const financeiro =
+        viagem.resumo_financeiro || {};
+
+    const comparacao =
+        financeiro.comparacao_estimativas || {};
+
+    const possuiEstimativa =
+        comparacao.possui_estimativa === true;
+
+    definirOculto(
+        $("comparacaoIndividualVazia"),
+        possuiEstimativa
+    );
+
+    definirOculto(
+        $("conteudoComparacaoIndividual"),
+        !possuiEstimativa
+    );
+
+    const link = $("linkSimularViagemGerenciamento");
+    const slug = obterSlug(viagem.destino_slug || viagem.destino);
+    const id = Number(viagem.id);
+    const podeSimular = Boolean(slug && Number.isSafeInteger(id) && id > 0 && viagem.status !== "cancelada");
+    const url = podeSimular
+        ? `destino-detalhe.html?destino=${encodeURIComponent(slug)}&planejamento_id=${id}#secaoOrcamento`
+        : null;
+
+    if (link) {
+        definirOculto(link, !podeSimular);
+        if (url) link.href = url;
+        else link.removeAttribute("href");
+        link.textContent = "Simular gastos desta viagem";
+    }
+
+    const conteudo = $("conteudoComparacaoIndividual");
+    if (conteudo) {
+        let acoes = $("acoesEstimativasViagem");
+        if (!acoes) {
+            acoes = criarElemento("div", "comparacao-avisos-adicionais");
+            acoes.id = "acoesEstimativasViagem";
+            conteudo.prepend(acoes);
+        }
+        acoes.replaceChildren();
+        if (url) {
+            const recalcular = criarElemento("a", "btn-secundario", "Recalcular estimativa");
+            recalcular.href = url;
+            acoes.appendChild(recalcular);
+        }
+        const historico = Array.isArray(viagem.estimativas)
+            ? [...viagem.estimativas].sort((a, b) => Number(a.versao) - Number(b.versao))
+            : [];
+        const detalhes = criarElemento("details", "comparacao-avisos-adicionais");
+        detalhes.appendChild(criarElemento("summary", "", "Histórico das estimativas"));
+        const listaHistorico = criarElemento("ul");
+        for (const estimativa of historico) {
+            const valor = estimativa.estimativa_parcial
+                ? `Subtotal conhecido: ${moedaComparacao(valorComparacao(estimativa.total_minimo))}`
+                : moedaComparacao(valorComparacao(estimativa.total_referencia));
+            const tipo = Number(estimativa.versao) === 1 ? "Original" : `Versão ${estimativa.versao}`;
+            listaHistorico.appendChild(criarElemento("li", "", `${tipo} — ${valor} — ${formatarData(estimativa.data_criacao)}`));
+        }
+        if (!historico.length) listaHistorico.appendChild(criarElemento("li", "", "Histórico não disponível nesta consulta."));
+        detalhes.appendChild(listaHistorico);
+        acoes.appendChild(detalhes);
+    }
+
+    if (!possuiEstimativa) return;
+
+    const original = valorComparacao(
+        comparacao.estimativa_original
+    );
+
+    const atual = valorComparacao(
+        comparacao.estimativa_atual
+    );
+
+    const orcamento = valorComparacao(
+        comparacao.orcamento_planejado
+        ?? viagem.orcamento_planejado
+    );
+
+    const real = valorComparacao(
+        comparacao.gasto_real
+        ?? financeiro.gasto_total
+    );
+
+    definirTexto(
+        "individualEstimativaOriginal",
+        moedaComparacao(original)
+    );
+
+    definirTexto(
+        "individualEstimativaAtual",
+        moedaComparacao(atual)
+    );
+
+    definirTexto(
+        "individualOrcamento",
+        moedaComparacao(orcamento)
+    );
+
+    definirTexto(
+        "individualGastoReal",
+        moedaComparacao(real)
+    );
+
+    definirTexto(
+        "individualFaixaOriginal",
+        formatarFaixaComparacao(
+            comparacao.estimativa_original_minima,
+            comparacao.estimativa_original_maxima,
+            comparacao.estimativa_original_parcial
+        )
+    );
+
+    definirTexto(
+        "individualFaixaAtual",
+        formatarFaixaComparacao(
+            comparacao.estimativa_atual_minima,
+            comparacao.estimativa_atual_maxima,
+            comparacao.estimativa_atual_parcial
+        )
+    );
+
+    definirTexto(
+        "individualDiferencaOriginal",
+        formatarDiferencaComparacao(
+            comparacao.diferenca_estimativa_original
+        )
+    );
+
+    definirTexto(
+        "individualDiferencaAtual",
+        formatarDiferencaComparacao(
+            comparacao.diferenca_estimativa_atual
+        )
+    );
+
+    definirTexto(
+        "individualDiferencaOrcamento",
+        formatarDiferencaComparacao(
+            comparacao.diferenca_orcamento
+        )
+    );
+
+    const quantidade = numero(
+        comparacao.total_estimativas
+    );
+
+    definirTexto(
+        "quantidadeSimulacoesViagem",
+        `${quantidade} ${quantidade === 1
+            ? "simulação registrada"
+            : "simulações registradas"}`
+    );
+
+    let status = "Estimativa disponível";
+
+    let estado = "neutra";
+
+    let mensagem =
+        "Acompanhe seus gastos registrados e compare com os valores estimados.";
+
+    if (
+        comparacao.estimativa_atual_compativel === false
+    ) {
+
+        status = "Estimativa desatualizada";
+
+        estado = "alerta";
+
+        mensagem =
+            "As informações da viagem foram alteradas. A estimativa atual pode não corresponder ao planejamento.";
+
+    } else if (
+        comparacao.estimativa_atual_parcial
+    ) {
+
+        status = "Estimativa parcial";
+
+        estado = "alerta";
+
+        mensagem =
+            "Algumas categorias ainda não possuem valores completos. Não é possível determinar o custo total da viagem.";
+
+    } else {
+
+        switch (
+            comparacao.situacao_estimativa_atual
+        ) {
+
+            case "acima_da_estimativa":
+
+                status = "Acima da faixa estimada";
+
+                estado = "negativa";
+
+                mensagem =
+                    "Os gastos registrados ultrapassaram a faixa de preços estimada.";
+
+                break;
+
+            case "abaixo_da_estimativa":
+
+                status = "Abaixo da faixa estimada";
+
+                estado =
+                    comparacao.comparacao_finalizada
+                        ? "positiva"
+                        : "neutra";
+
+                mensagem =
+                    comparacao.comparacao_finalizada
+                        ? "A viagem foi concluída com gastos abaixo da faixa estimada."
+                        : "Os gastos registrados estão abaixo da faixa estimada até o momento.";
+
+                break;
+
+            case "dentro_da_estimativa":
+
+                status = "Dentro da faixa estimada";
+
+                estado = "neutra";
+
+                mensagem =
+                    "Os gastos registrados estão dentro da faixa de preços estimada.";
+
+                break;
+
+        }
+
+    }
+
+    if (viagem.status === "cancelada") {
+
+        status = "Viagem cancelada";
+
+        estado = "neutra";
+
+        mensagem =
+            "Esta viagem foi cancelada. Os valores são mantidos apenas para consulta.";
+
+    }
+
+    definirTexto(
+        "statusComparacaoIndividual",
+        status
+    );
+
+    definirTexto(
+        "mensagemComparacaoIndividual",
+        mensagem
+    );
+
+    aplicarEstadoComparacao(
+        $("statusComparacaoIndividual"),
+        estado
+    );
+
+    aplicarEstadoComparacao(
+        $("avisoComparacaoIndividual"),
+        estado
+    );
+
+    atualizarGraficoComparacao([
+
+        {
+            texto: "graficoIndividualOriginal",
+            barra: "barraIndividualOriginal",
+            valor: original
+        },
+
+        {
+            texto: "graficoIndividualAtual",
+            barra: "barraIndividualAtual",
+            valor: atual
+        },
+
+        {
+            texto: "graficoIndividualOrcamento",
+            barra: "barraIndividualOrcamento",
+            valor: orcamento
+        },
+
+        {
+            texto: "graficoIndividualReal",
+            barra: "barraIndividualReal",
+            valor: real
+        }
+
+    ]);
+
+    const avisos = Array.isArray(comparacao.avisos)
+        ? comparacao.avisos
+        : [];
+
+    const lista = $(
+        "listaAvisosComparacaoIndividual"
+    );
+
+    if (lista) {
+
+        lista.replaceChildren();
+
+        avisos.forEach(aviso => {
+
+            lista.appendChild(
+                criarElemento("li", "", aviso)
+            );
+
+        });
+
+    }
+
+    definirOculto(
+        $("avisosAdicionaisComparacao"),
+        avisos.length === 0
+    );
+
+    definirTexto(
+        "notaComparacaoIndividual",
+        viagem.status === "cancelada"
+            ? "Comparação mantida para consulta histórica."
+            : comparacao.comparacao_finalizada
+                ? "Comparação referente à viagem concluída, considerando as despesas registradas."
+                : "Comparação provisória. Os gastos reais podem aumentar conforme novas despesas forem registradas."
+    );
+
+}
 
     /* =====================================================
        GRÁFICO DE GASTOS POR CATEGORIA
@@ -2614,6 +3252,10 @@
             "aria-labelledby",
             "tituloGerenciamento"
         );
+        
+        const secaoComparacaoIndividual = $(
+            "gerenciamentoComparacao"
+        );
 
         modalGerenciamento.innerHTML = `
 
@@ -3144,6 +3786,20 @@
 
         `;
 
+            if (secaoComparacaoIndividual) {
+
+            const categorias = modalGerenciamento.querySelector(
+                ".gerenciamento-categorias"
+            );
+
+            if (categorias) {
+
+                categorias.before(secaoComparacaoIndividual);
+
+            }
+
+        }
+
         preencherOpcoesCategorias();
 
         configurarEventosGerenciamento();
@@ -3550,11 +4206,13 @@
             financeiro.situacao_orcamento
         );
 
-        renderizarCategoriasGerenciamento(
+       renderizarCategoriasGerenciamento(
             financeiro.despesas_por_categoria || {}
         );
 
-    }
+        atualizarComparacaoIndividual();
+
+}
 
 
     /* =====================================================
@@ -4956,3 +5614,6 @@
 /* =========================================================
    FIM DO DASHBOARD | TRIPINSIGHT
 ========================================================= */
+
+
+

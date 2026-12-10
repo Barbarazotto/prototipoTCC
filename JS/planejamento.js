@@ -1587,7 +1587,7 @@
        ATUALIZAÇÃO GERAL
        ===================================================== */
 
-    function atualizarTudo() {
+        function atualizarTudo() {
 
         atualizarCampoOutroDestino();
 
@@ -1604,6 +1604,8 @@
         atualizarResumo();
 
         atualizarProgresso();
+
+        atualizarSituacaoSimulacao();
 
     }
 
@@ -2153,7 +2155,39 @@
 
         atualizarProgresso();
 
-        const dados = montarDadosPlanejamento();
+                const dados = montarDadosPlanejamento();
+
+        if (simulacaoImportada) {
+
+            const estimativa = obterEstimativaParaSalvar();
+
+            if (!estimativa) {
+
+                mostrarMensagem(
+
+                    "A simulação não corresponde aos dados " +
+                    "atuais da viagem. Restaure os dados " +
+                    "originais ou remova a simulação.",
+
+                    "erro"
+
+                );
+
+                painelSimulacao?.scrollIntoView({
+
+                    behavior: "smooth",
+
+                    block: "center"
+
+                });
+
+                return;
+
+            }
+
+            dados.estimativa = estimativa;
+
+        }
 
         salvando = true;
 
@@ -2196,6 +2230,8 @@
             });
 
             sucesso = true;
+
+            limparSimulacaoSalva();
 
             mostrarMensagem(
 
@@ -2424,6 +2460,707 @@
 
     }
 
+        /* =====================================================
+       INTEGRAÇÃO COM A CALCULADORA DE VIAGEM
+       ===================================================== */
+
+    const CHAVE_SIMULACAO =
+        "tripinsight_simulacao_viagem";
+
+    let simulacaoImportada = null;
+
+    let painelSimulacao = null;
+
+    let textoSituacaoSimulacao = null;
+
+
+    function obterSimulacaoPendente() {
+
+        try {
+
+            const conteudo = sessionStorage.getItem(
+                CHAVE_SIMULACAO
+            );
+
+            if (!conteudo) {
+                return null;
+            }
+
+            const simulacao = JSON.parse(conteudo);
+
+            if (
+                !simulacao ||
+                simulacao.versao !== 1 ||
+                String(simulacao.usuario_id) !== String(usuario.id) ||
+                !simulacao.estimativa ||
+                !simulacao.resultado_estimativa
+            ) {
+                return null;
+            }
+
+            const slugRecebido = parametros.get("slug");
+
+            if (
+                slugRecebido &&
+                slugRecebido !== simulacao.destino_slug
+            ) {
+                return null;
+            }
+
+            const adultos = Number(
+                simulacao.estimativa.quantidade_adultos
+            );
+
+            const criancas = Number(
+                simulacao.estimativa.quantidade_criancas
+            );
+
+            const total = adultos + criancas;
+
+            if (
+                !Number.isInteger(adultos) ||
+                !Number.isInteger(criancas) ||
+                adultos < 1 ||
+                criancas < 0 ||
+                total > 100
+            ) {
+                return null;
+            }
+
+            if (
+                simulacao.estimativa.destino_slug !==
+                simulacao.destino_slug
+            ) {
+                return null;
+            }
+
+            return simulacao;
+
+        } catch (erro) {
+
+            console.error(
+                "Erro ao recuperar simulação:",
+                erro
+            );
+
+            return null;
+
+        }
+
+    }
+
+
+    /* NORMALIZAR PERFIL */
+
+    function normalizarPerfilSimulacao(perfil, quantidade) {
+
+        const valor = normalizarTexto(perfil);
+
+        if (quantidade === 1) {
+            return "Sozinho";
+        }
+
+        if (
+            valor === "casal" &&
+            quantidade === 2
+        ) {
+            return "Casal";
+        }
+
+        if (valor === "familia") {
+            return "Familia";
+        }
+
+        if (valor === "amigos") {
+            return "Amigos";
+        }
+
+        return "Grupo";
+
+    }
+
+
+    /* NORMALIZAR ESTILO */
+
+    function normalizarEstiloSimulacao(estilo) {
+
+        const valor = normalizarTexto(estilo);
+
+        const estilos = {
+
+            economico: "Economico",
+            economica: "Economico",
+            intermediario: "Intermediario",
+            intermediaria: "Intermediario",
+            confortavel: "Confortavel"
+
+        };
+
+        return estilos[valor] || "Economico";
+
+    }
+
+
+    /* VERIFICAR COMPATIBILIDADE DA ESTIMATIVA */
+
+    function verificarCompatibilidadeSimulacao() {
+
+        if (!simulacaoImportada) {
+            return false;
+        }
+
+        const estimativa = simulacaoImportada.estimativa;
+
+        const informacoes = obterInformacoesDestino();
+
+        const duracao = calcularDuracao();
+
+        if (
+            !informacoes ||
+            informacoes.slug !== estimativa.destino_slug
+        ) {
+            return false;
+        }
+
+        if (
+            obterQuantidade() !==
+            Number(estimativa.quantidade_adultos) +
+            Number(estimativa.quantidade_criancas)
+        ) {
+            return false;
+        }
+
+        if (
+            normalizarEstiloSimulacao(estiloViagem.value) !==
+            normalizarEstiloSimulacao(estimativa.estilo_viagem)
+        ) {
+            return false;
+        }
+
+        if (!duracao) {
+            return false;
+        }
+
+        if (
+            duracao.dias !== Number(estimativa.quantidade_dias) ||
+            duracao.noites !== Number(estimativa.quantidade_noites)
+        ) {
+            return false;
+        }
+
+        if (
+            estimativa.data_ida &&
+            estimativa.data_ida !== dataIda.value
+        ) {
+            return false;
+        }
+
+        if (
+            estimativa.data_volta &&
+            estimativa.data_volta !== dataVolta.value
+        ) {
+            return false;
+        }
+
+        return true;
+
+    }
+
+
+    /* CRIAR INFORMAÇÕES VISUAIS DA SIMULAÇÃO */
+
+    function criarPainelSimulacao() {
+
+        if (!simulacaoImportada || painelSimulacao) {
+            return;
+        }
+
+        const estimativa = simulacaoImportada.estimativa;
+
+        const resultado =
+            simulacaoImportada.resultado_estimativa;
+
+        painelSimulacao = document.createElement("section");
+
+        painelSimulacao.id = "painelSimulacaoImportada";
+
+        painelSimulacao.setAttribute(
+            "aria-labelledby",
+            "tituloSimulacaoImportada"
+        );
+
+        Object.assign(painelSimulacao.style, {
+
+            padding: "20px",
+            marginBottom: "24px",
+            border: "1px solid #bfdbfe",
+            borderRadius: "14px",
+            background: "#eff6ff",
+            color: "#1e3a8a"
+
+        });
+
+        const titulo = document.createElement("h3");
+
+        titulo.id = "tituloSimulacaoImportada";
+
+        titulo.textContent = "Simulação de viagem importada";
+
+        titulo.style.marginBottom = "10px";
+
+        const descricao = document.createElement("p");
+
+        descricao.textContent =
+            "Os dados da calculadora foram transferidos " +
+            "para o seu planejamento.";
+
+        descricao.style.lineHeight = "1.6";
+
+        const detalhes = document.createElement("div");
+
+        Object.assign(detalhes.style, {
+
+            display: "grid",
+            gap: "10px",
+            marginTop: "16px",
+            marginBottom: "16px"
+
+        });
+
+        function adicionarDetalhe(rotulo, valor) {
+
+            const linha = document.createElement("div");
+
+            const destaque = document.createElement("strong");
+
+            destaque.textContent = `${rotulo}: `;
+
+            linha.append(
+
+                destaque,
+
+                document.createTextNode(String(valor))
+
+            );
+
+            detalhes.appendChild(linha);
+
+        }
+
+        adicionarDetalhe(
+            "Destino",
+            simulacaoImportada.destino
+        );
+
+        adicionarDetalhe(
+            "Duração",
+            `${estimativa.quantidade_dias} dias e ` +
+            `${estimativa.quantidade_noites} noites`
+        );
+
+        adicionarDetalhe(
+            "Adultos",
+            estimativa.quantidade_adultos
+        );
+
+        adicionarDetalhe(
+            "Crianças",
+            estimativa.quantidade_criancas
+        );
+
+        if (
+            Array.isArray(estimativa.idades_criancas) &&
+            estimativa.idades_criancas.length
+        ) {
+
+            adicionarDetalhe(
+                "Idades das crianças",
+                estimativa.idades_criancas
+                    .map(idade => `${idade} anos`)
+                    .join(", ")
+            );
+
+        }
+
+        adicionarDetalhe(
+            "Estilo",
+            nomesEstilos[
+                normalizarEstiloSimulacao(
+                    estimativa.estilo_viagem
+                )
+            ]
+        );
+
+        adicionarDetalhe(
+            "Passeios selecionados",
+            estimativa.passeios_selecionados?.length || 0
+        );
+
+        if (resultado.estimativa_parcial) {
+
+            adicionarDetalhe(
+                "Subtotal mínimo conhecido",
+                formatarMoeda(resultado.total_minimo)
+            );
+
+            adicionarDetalhe(
+                "Situação",
+                "Estimativa parcial"
+            );
+
+        } else {
+
+            adicionarDetalhe(
+                "Estimativa mínima",
+                formatarMoeda(resultado.total_minimo)
+            );
+
+            adicionarDetalhe(
+                "Estimativa máxima",
+                formatarMoeda(resultado.total_maximo)
+            );
+
+            adicionarDetalhe(
+                "Valor de referência",
+                formatarMoeda(resultado.total_referencia)
+            );
+
+        }
+
+        textoSituacaoSimulacao = document.createElement("p");
+
+        textoSituacaoSimulacao.setAttribute("role", "status");
+
+        Object.assign(textoSituacaoSimulacao.style, {
+
+            padding: "12px",
+            borderRadius: "8px",
+            fontSize: "13px",
+            lineHeight: "1.6",
+            marginBottom: "12px"
+
+        });
+
+        const botaoRemover = document.createElement("button");
+
+        botaoRemover.type = "button";
+
+        botaoRemover.className = "btn-secundario";
+
+        botaoRemover.textContent = "Remover simulação";
+
+        botaoRemover.addEventListener("click", function () {
+
+            if (salvando || carregando) {
+                return;
+            }
+
+            const confirmou = window.confirm(
+
+                "Deseja desvincular a estimativa deste " +
+                "planejamento? Os campos preenchidos " +
+                "serão mantidos."
+
+            );
+
+            if (!confirmou) {
+                return;
+            }
+
+            simulacaoImportada = null;
+
+            try {
+
+                sessionStorage.removeItem(CHAVE_SIMULACAO);
+
+            } catch (erro) {
+
+                console.warn(erro);
+
+            }
+
+            painelSimulacao.remove();
+
+            painelSimulacao = null;
+
+            textoSituacaoSimulacao = null;
+
+            mostrarMensagem(
+                "Simulação removida. Você pode continuar " +
+                "planejando sua viagem normalmente.",
+                "info"
+            );
+
+        });
+
+        painelSimulacao.append(
+
+            titulo,
+
+            descricao,
+
+            detalhes,
+
+            textoSituacaoSimulacao,
+
+            botaoRemover
+
+        );
+
+        formulario.prepend(painelSimulacao);
+
+        atualizarSituacaoSimulacao();
+
+    }
+
+
+    /* ATUALIZAR SITUAÇÃO DA SIMULAÇÃO */
+
+    function atualizarSituacaoSimulacao() {
+
+        if (
+            !simulacaoImportada ||
+            !textoSituacaoSimulacao
+        ) {
+            return;
+        }
+
+        if (!dataIda.value || !dataVolta.value) {
+
+            textoSituacaoSimulacao.style.background = "#fef3c7";
+
+            textoSituacaoSimulacao.style.color = "#92400e";
+
+            textoSituacaoSimulacao.textContent =
+                "Informe as datas de ida e volta, mantendo " +
+                "a duração escolhida na calculadora.";
+
+            return;
+
+        }
+
+        if (!verificarCompatibilidadeSimulacao()) {
+
+            textoSituacaoSimulacao.style.background = "#fef3c7";
+
+            textoSituacaoSimulacao.style.color = "#92400e";
+
+            textoSituacaoSimulacao.textContent =
+                "Os dados atuais são diferentes da simulação. " +
+                "Restaure as informações originais ou remova " +
+                "a simulação para salvar o planejamento.";
+
+            return;
+
+        }
+
+        if (
+            simulacaoImportada.resultado_estimativa
+                .estimativa_parcial
+        ) {
+
+            textoSituacaoSimulacao.style.background = "#fef3c7";
+
+            textoSituacaoSimulacao.style.color = "#92400e";
+
+            textoSituacaoSimulacao.textContent =
+                "Esta estimativa possui despesas pendentes. " +
+                "Você pode definir seu próprio orçamento. " +
+                "O subtotal conhecido não representa o custo " +
+                "total da viagem.";
+
+            return;
+
+        }
+
+        textoSituacaoSimulacao.style.background = "#dcfce7";
+
+        textoSituacaoSimulacao.style.color = "#166534";
+
+        textoSituacaoSimulacao.textContent =
+            "Simulação vinculada ao planejamento. " +
+            "O orçamento pessoal pode ser alterado sem " +
+            "modificar os dados da estimativa.";
+
+    }
+
+
+    /* IMPORTAR DADOS DA CALCULADORA */
+
+    function importarSimulacaoCalculadora() {
+
+        if (
+            modoEdicao ||
+            parametros.get("simulacao") !== "1"
+        ) {
+            return false;
+        }
+
+        const simulacao = obterSimulacaoPendente();
+
+        if (!simulacao) {
+
+            mostrarMensagem(
+
+                "Não foi possível recuperar a simulação. " +
+                "Você pode continuar preenchendo a viagem " +
+                "manualmente.",
+
+                "info"
+
+            );
+
+            return false;
+
+        }
+
+        simulacaoImportada = simulacao;
+
+        const estimativa = simulacao.estimativa;
+
+        const resultado = simulacao.resultado_estimativa;
+
+        selecionarDestino(
+
+            simulacao.destino,
+
+            simulacao.destino_slug
+
+        );
+
+        nomeViagem.value = String(
+
+            simulacao.nome_viagem ||
+            `Viagem para ${simulacao.destino}`
+
+        ).slice(0, 150);
+
+        dataIda.value = estimativa.data_ida || "";
+
+        dataVolta.value = estimativa.data_volta || "";
+
+        const quantidade =
+
+            Number(estimativa.quantidade_adultos) +
+
+            Number(estimativa.quantidade_criancas);
+
+        quantidadeViajantes.value = quantidade;
+
+        perfilViagem.value = normalizarPerfilSimulacao(
+
+            simulacao.perfil_viagem ||
+            estimativa.perfil_viagem,
+
+            quantidade
+
+        );
+
+        estiloViagem.value = normalizarEstiloSimulacao(
+
+            estimativa.estilo_viagem
+
+        );
+
+        const referencia = resultado.total_referencia;
+
+        if (
+
+            !resultado.estimativa_parcial &&
+
+            referencia !== null &&
+
+            referencia !== undefined &&
+
+            referencia !== "" &&
+
+            Number.isFinite(Number(referencia)) &&
+
+            Number(referencia) >= 0 &&
+
+            Number(referencia) <= 99999999.99
+
+        ) {
+
+            orcamentoMaximo.value =
+
+                Number(referencia).toFixed(2);
+
+        } else {
+
+            orcamentoMaximo.value = "";
+
+        }
+
+        criarPainelSimulacao();
+
+        atualizarTudo();
+
+        return true;
+
+    }
+
+
+    /* PREPARAR ESTIMATIVA PARA O BACK-END */
+
+    function obterEstimativaParaSalvar() {
+
+        if (
+            !simulacaoImportada ||
+            !verificarCompatibilidadeSimulacao()
+        ) {
+            return null;
+        }
+
+        const estimativa = JSON.parse(
+
+            JSON.stringify(
+                simulacaoImportada.estimativa
+            )
+
+        );
+
+        estimativa.data_ida = dataIda.value;
+
+        estimativa.data_volta = dataVolta.value;
+
+        estimativa.perfil_viagem = perfilViagem.value;
+
+        return estimativa;
+
+    }
+
+
+    /* LIMPAR SIMULAÇÃO APÓS SALVAMENTO */
+
+    function limparSimulacaoSalva() {
+
+        if (!simulacaoImportada) {
+            return;
+        }
+
+        try {
+
+            sessionStorage.removeItem(
+                CHAVE_SIMULACAO
+            );
+
+        } catch (erro) {
+
+            console.warn(
+                "Não foi possível limpar a simulação:",
+                erro
+            );
+
+        }
+
+        simulacaoImportada = null;
+
+    }
+
+    /* =====================================================
+       INICIALIZAÇÃO DA PÁGINA
+       ===================================================== */
 
     /* =====================================================
        INICIALIZAÇÃO DA PÁGINA
@@ -2432,9 +3169,7 @@
     async function iniciarPlanejamento() {
 
         if (!verificarSessao()) {
-
             return;
-
         }
 
         cidadeOrigem.maxLength = 100;
@@ -2467,6 +3202,8 @@
 
             campoStatus.hidden = true;
 
+            importarSimulacaoCalculadora();
+
             atualizarTudo();
 
         }
@@ -2476,8 +3213,41 @@
     }
 
 
-    iniciarPlanejamento();
+    /* EXECUTAR INICIALIZAÇÃO */
 
+    function executarInicializacao() {
+
+        iniciarPlanejamento().catch(erro => {
+
+            console.error(
+                "Erro ao inicializar planejamento:",
+                erro
+            );
+
+            mostrarMensagem(
+                "Não foi possível inicializar o planejamento. " +
+                "Atualize a página e tente novamente.",
+                "erro"
+            );
+
+        });
+
+    }
+
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            executarInicializacao,
+            { once: true }
+        );
+
+    } else {
+
+        executarInicializacao();
+
+    }
 
 })();
 

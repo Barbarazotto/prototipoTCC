@@ -7,6 +7,8 @@ from sqlalchemy import (
     Date,
     DateTime,
     Numeric,
+    Boolean,
+    JSON,
     ForeignKey,
     UniqueConstraint,
     CheckConstraint,
@@ -481,9 +483,6 @@ class PlanejamentoViagem(Base):
             name="ck_planejamento_status"
         ),
 
-        # EVITA IMPORTAR A MESMA VIAGEM ANTIGA
-        # MAIS DE UMA VEZ
-
         UniqueConstraint(
             "usuario_id",
             "identificador_legado",
@@ -529,7 +528,6 @@ class PlanejamentoViagem(Base):
 
 
     # IDENTIFICADOR DO DESTINO CADASTRADO
-    # PODE SER NULO PARA DESTINOS PERSONALIZADOS
 
     destino_slug = Column(
         String(100),
@@ -573,7 +571,6 @@ class PlanejamentoViagem(Base):
 
 
     # PERFIL DA VIAGEM
-    # SOLO, CASAL, FAMÍLIA, AMIGOS ETC.
 
     perfil_viagem = Column(
         String(50),
@@ -582,7 +579,6 @@ class PlanejamentoViagem(Base):
 
 
     # ESTILO DA VIAGEM
-    # ECONÔMICA, INTERMEDIÁRIA, CONFORTÁVEL ETC.
 
     estilo_viagem = Column(
         String(50),
@@ -590,7 +586,7 @@ class PlanejamentoViagem(Base):
     )
 
 
-    # ORÇAMENTO TOTAL PLANEJADO
+    # ORÇAMENTO DEFINIDO PELO USUÁRIO
 
     orcamento_planejado = Column(
         Numeric(12, 2),
@@ -617,7 +613,6 @@ class PlanejamentoViagem(Base):
 
 
     # IDENTIFICADOR DE VIAGENS ANTIGAS
-    # UTILIZADO NA MIGRAÇÃO DO LOCALSTORAGE
 
     identificador_legado = Column(
         String(150),
@@ -658,6 +653,522 @@ class PlanejamentoViagem(Base):
         back_populates="planejamento",
         cascade="all, delete-orphan",
         order_by="DespesaViagem.data_despesa.desc()"
+    )
+
+
+    # NOVO RELACIONAMENTO COM ESTIMATIVAS
+    #
+    # A viagem poderá existir sem estimativa.
+    # O histórico permite preservar a primeira
+    # simulação e futuras revisões.
+
+    estimativas = relationship(
+        "EstimativaViagem",
+        back_populates="planejamento",
+        cascade="all, delete-orphan",
+        order_by="EstimativaViagem.versao.asc()"
+    )
+
+
+# =====================================================
+# ESTIMATIVAS DE VIAGEM
+# CALCULADORA DINÂMICA DO TRIPINSIGHT
+# =====================================================
+
+class EstimativaViagem(Base):
+
+    __tablename__ = "estimativas_viagem"
+
+
+    # REGRAS DE VALIDAÇÃO
+
+    __table_args__ = (
+
+        UniqueConstraint(
+            "planejamento_id",
+            "versao",
+            name="uq_estimativa_planejamento_versao"
+        ),
+
+        CheckConstraint(
+            "versao >= 1",
+            name="ck_estimativa_versao"
+        ),
+
+        CheckConstraint(
+            "quantidade_dias >= 1",
+            name="ck_estimativa_dias"
+        ),
+
+        CheckConstraint(
+            "quantidade_noites >= 0 "
+            "AND quantidade_noites < quantidade_dias",
+            name="ck_estimativa_noites"
+        ),
+
+        CheckConstraint(
+            "quantidade_adultos >= 1 "
+            "AND quantidade_criancas >= 0 "
+            "AND quantidade_adultos + "
+            "quantidade_criancas <= 100",
+            name="ck_estimativa_viajantes"
+        ),
+
+        CheckConstraint(
+            "quantidade_quartos >= 0",
+            name="ck_estimativa_quartos"
+        ),
+
+        CheckConstraint(
+            "estilo_viagem IN ("
+            "'economico', "
+            "'intermediario', "
+            "'confortavel'"
+            ")",
+            name="ck_estimativa_estilo"
+        ),
+
+        CheckConstraint(
+            "temporada IN ("
+            "'baixa', "
+            "'alta', "
+            "'indefinida'"
+            ")",
+            name="ck_estimativa_temporada"
+        ),
+
+        CheckConstraint(
+            "total_minimo >= 0",
+            name="ck_estimativa_total_minimo"
+        ),
+
+        CheckConstraint(
+            "total_maximo IS NULL "
+            "OR total_maximo >= total_minimo",
+            name="ck_estimativa_total_maximo"
+        ),
+
+        CheckConstraint(
+            "total_referencia IS NULL "
+            "OR (total_referencia >= total_minimo "
+            "AND (total_maximo IS NULL "
+            "OR total_referencia <= total_maximo))",
+            name="ck_estimativa_total_referencia"
+        ),
+
+        CheckConstraint(
+            "valor_passagens IS NULL "
+            "OR valor_passagens >= 0",
+            name="ck_estimativa_passagens"
+        ),
+
+        CheckConstraint(
+            "valor_outros >= 0",
+            name="ck_estimativa_outros"
+        ),
+
+        CheckConstraint(
+            "dias_passeios >= 0 "
+            "AND dias_passeios <= quantidade_dias",
+            name="ck_estimativa_dias_passeios"
+        ),
+
+    )
+
+
+    # IDENTIFICADOR DA ESTIMATIVA
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+
+    # PLANEJAMENTO AO QUAL PERTENCE
+
+    planejamento_id = Column(
+        Integer,
+        ForeignKey(
+            "planejamentos_viagem.id",
+            ondelete="CASCADE"
+        ),
+        nullable=False,
+        index=True
+    )
+
+
+    # VERSÃO DA ESTIMATIVA
+    #
+    # Versão 1: estimativa original.
+    # Versões seguintes: novas simulações.
+    #
+    # A estimativa original não deverá ser
+    # sobrescrita pelas atualizações de preços.
+
+    versao = Column(
+        Integer,
+        nullable=False,
+        default=1,
+        server_default=text("1")
+    )
+
+
+    # DESTINO UTILIZADO NA SIMULAÇÃO
+
+    destino = Column(
+        String(100),
+        nullable=False
+    )
+
+    destino_slug = Column(
+        String(100),
+        nullable=True,
+        index=True
+    )
+
+
+    # CIDADE-BASE, QUANDO APLICÁVEL
+
+    cidade_base = Column(
+        String(100),
+        nullable=True
+    )
+
+
+    # DURAÇÃO DA VIAGEM
+
+    quantidade_dias = Column(
+        Integer,
+        nullable=False
+    )
+
+    quantidade_noites = Column(
+        Integer,
+        nullable=False
+    )
+
+
+    # DATAS CONSIDERADAS NA SIMULAÇÃO
+
+    data_ida = Column(
+        Date,
+        nullable=True
+    )
+
+    data_volta = Column(
+        Date,
+        nullable=True
+    )
+
+
+    # QUANTIDADE DE ADULTOS
+
+    quantidade_adultos = Column(
+        Integer,
+        nullable=False,
+        default=1,
+        server_default=text("1")
+    )
+
+
+    # QUANTIDADE DE CRIANÇAS
+
+    quantidade_criancas = Column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default=text("0")
+    )
+
+
+    # IDADES DAS CRIANÇAS
+    #
+    # Exemplo: [5, 10]
+    #
+    # Utilizado para identificar tarifas infantis.
+
+    idades_criancas = Column(
+        JSON,
+        nullable=False,
+        default=list
+    )
+
+
+    # PERFIL E ESTILO DA VIAGEM
+
+    perfil_viagem = Column(
+        String(50),
+        nullable=True
+    )
+
+    estilo_viagem = Column(
+        String(30),
+        nullable=False,
+        default="economico",
+        server_default=text("'economico'")
+    )
+
+
+    # TEMPORADA
+
+    temporada = Column(
+        String(20),
+        nullable=False,
+        default="indefinida",
+        server_default=text("'indefinida'")
+    )
+
+
+    # QUANTIDADE DE QUARTOS
+
+    quantidade_quartos = Column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default=text("0")
+    )
+
+
+    # HOSPEDAGEM GRATUITA
+
+    hospedagem_gratuita = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("0")
+    )
+
+
+    # ALIMENTAÇÃO INCLUSA NA HOSPEDAGEM
+
+    alimentacao_inclusa = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("0")
+    )
+
+
+    # TIPO DE TRANSPORTE
+    #
+    # Exemplos:
+    # transporte_publico
+    # aplicativo
+    # carro_proprio
+    # carro_alugado
+    # transfer
+    # personalizado
+
+    tipo_transporte = Column(
+        String(50),
+        nullable=True
+    )
+
+
+    # PASSEIOS SELECIONADOS
+    #
+    # Armazena os passeios escolhidos e os
+    # valores utilizados na simulação.
+
+    passeios_selecionados = Column(
+        JSON,
+        nullable=False,
+        default=list
+    )
+
+
+    # TRANSFERS SELECIONADOS
+
+    transfers_selecionados = Column(
+        JSON,
+        nullable=False,
+        default=list
+    )
+
+
+    # QUANTIDADE DE DIAS COM PASSEIOS
+    #
+    # Utilizado em destinos que possuem
+    # taxas ambientais por dia de visitação.
+
+    dias_passeios = Column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default=text("0")
+    )
+
+
+    # VALOR TOTAL DAS PASSAGENS
+    #
+    # NULL significa que o usuário não informou.
+    # Zero significa que não haverá esse custo.
+
+    valor_passagens = Column(
+        Numeric(12, 2),
+        nullable=True
+    )
+
+
+    # OUTROS GASTOS ESTIMADOS
+
+    valor_outros = Column(
+        Numeric(12, 2),
+        nullable=False,
+        default=0,
+        server_default=text("0.00")
+    )
+
+
+    # VALORES PERSONALIZADOS
+    #
+    # Permite substituir valores de referência
+    # por preços conhecidos pelo próprio usuário.
+
+    valores_personalizados = Column(
+        JSON,
+        nullable=False,
+        default=dict
+    )
+
+
+    # DETALHAMENTO DOS CUSTOS POR CATEGORIA
+    #
+    # Hospedagem
+    # Alimentação
+    # Transporte
+    # Passeios
+    # Passagens
+    # Taxas
+    # Outros
+    #
+    # Os valores monetários armazenados no JSON
+    # deverão ser convertidos para strings
+    # decimais pelo backend.
+
+    custos_categorias = Column(
+        JSON,
+        nullable=False,
+        default=dict
+    )
+
+
+    # MENOR VALOR ESTIMADO CONHECIDO
+
+    total_minimo = Column(
+        Numeric(12, 2),
+        nullable=False
+    )
+
+
+    # MAIOR VALOR ESTIMADO
+    #
+    # Pode ser nulo quando não houver um
+    # limite máximo conhecido.
+
+    total_maximo = Column(
+        Numeric(12, 2),
+        nullable=True
+    )
+
+
+    # VALOR DE REFERÊNCIA DA ESTIMATIVA
+    #
+    # Utilizado na comparação financeira.
+    # Pode ser nulo quando a estimativa não
+    # possuir dados suficientes.
+
+    total_referencia = Column(
+        Numeric(12, 2),
+        nullable=True
+    )
+
+
+    # ESTIMATIVA PARCIAL
+    #
+    # Verdadeiro quando algum custo necessário
+    # não pôde ser calculado.
+
+    estimativa_parcial = Column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("1")
+    )
+
+
+    # CATEGORIAS SEM PREÇOS DISPONÍVEIS
+
+    categorias_pendentes = Column(
+        JSON,
+        nullable=False,
+        default=list
+    )
+
+
+    # MOEDA UTILIZADA
+
+    moeda = Column(
+        String(3),
+        nullable=False,
+        default="BRL",
+        server_default=text("'BRL'")
+    )
+
+
+    # DATA DE REFERÊNCIA DA BASE DE PREÇOS
+
+    data_referencia_precos = Column(
+        Date,
+        nullable=True
+    )
+
+
+    # FONTES UTILIZADAS NA ESTIMATIVA
+
+    fontes_referencia = Column(
+        JSON,
+        nullable=False,
+        default=list
+    )
+
+
+    # CÓPIA DOS PREÇOS UTILIZADOS
+    #
+    # Preserva os valores da época da simulação,
+    # mesmo que a base centralizada seja alterada.
+
+    precos_utilizados = Column(
+        JSON,
+        nullable=False,
+        default=dict
+    )
+
+
+    # AVISOS E LIMITAÇÕES DA ESTIMATIVA
+
+    avisos = Column(
+        JSON,
+        nullable=False,
+        default=list
+    )
+
+
+    # DATA DE CRIAÇÃO DA ESTIMATIVA
+
+    data_criacao = Column(
+        DateTime,
+        nullable=False,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+
+
+    # RELACIONAMENTO COM PLANEJAMENTO
+
+    planejamento = relationship(
+        "PlanejamentoViagem",
+        back_populates="estimativas"
     )
 
 

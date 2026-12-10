@@ -1,4 +1,18 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const API_DESTINOS = "http://127.0.0.1:8000";
 
 /* =====================================================
@@ -3275,17 +3289,9 @@ function carregarDestino() {
     );
 
 
-    /* CARREGAR ORÇAMENTOS */
+    /* CARREGAR CALCULADORA DE VIAGEM */
 
-    carregarOrcamento(destino);
-
-    carregarFontesOrcamento();
-
-
-    /* CARREGAR RELATOS */
-
-    carregarRelatos();
-
+    iniciarCalculadoraViagem();
 
     /* CONFIGURAR PLANO DE VIAGEM */
 
@@ -3378,8 +3384,6 @@ function iniciarPaginaDestino() {
 
     }
 
-    configurarSeletorOrcamento();
-
     configurarEstrelas();
 
     configurarFormularioAvaliacao();
@@ -3387,8 +3391,2783 @@ function iniciarPaginaDestino() {
     carregarDestino();
 
 }
+/* =====================================================
+   CALCULADORA DE VIAGEM TRIPINSIGHT
+===================================================== */
+
+let baseCalculadora = null;
+let ultimaSimulacao = null;
+let dadosUltimaSimulacao = null;
+let calculandoViagem = false;
+let revisaoCalculadora = 0;
+let carregandoBaseCalculadora = false;
+
+const categoriasCalculadora = {
+    hospedagem: "Hospedagem",
+    alimentacao: "Alimentação",
+    transporte: "Transporte",
+    passeios: "Passeios",
+    passagens: "Passagens",
+    taxas: "Taxas",
+    outros: "Outros gastos"
+};
+
+const coresCalculadora = {
+    hospedagem: "#2563eb",
+    alimentacao: "#14b8a6",
+    transporte: "#f59e0b",
+    passeios: "#8b5cf6",
+    passagens: "#ec4899",
+    taxas: "#64748b",
+    outros: "#94a3b8"
+};
+
+const estilosCalculadora = {
+    economico: "Econômico",
+    intermediario: "Intermediário",
+    confortavel: "Confortável"
+};
+
+const situacoesCalculadora = {
+    calculado: "Calculado",
+    gratuito: "Gratuito",
+    personalizado: "Personalizado",
+    indisponivel: "Não disponível",
+    nao_incluido: "Não incluído",
+    parcial: "Parcial"
+};
 
 
+/* =====================================================
+   FUNÇÕES AUXILIARES
+===================================================== */
+
+function calcElemento(id) {
+    return document.getElementById(id);
+}
+
+
+function calcValor(id) {
+    return calcElemento(id).value.trim();
+}
+
+
+function calcNumero(id) {
+
+    const valor = calcValor(id);
+
+    return valor === "" ? null : Number(valor);
+
+}
+
+
+function calcNumeroCampo(campo) {
+
+    if (!campo || campo.value.trim() === "") {
+        return null;
+    }
+
+    return Number(campo.value);
+
+}
+
+
+function calcMarcado(id) {
+    return calcElemento(id).checked;
+}
+
+
+function calcTexto(id, texto) {
+
+    const campo = calcElemento(id);
+
+    if (campo) {
+        campo.textContent = texto ?? "";
+    }
+
+}
+
+
+function calcOcultar(id, ocultar) {
+
+    const campo = calcElemento(id);
+
+    if (campo) {
+        campo.hidden = ocultar;
+    }
+
+}
+
+
+function calcMoeda(valor) {
+
+    if (
+        valor === null ||
+        valor === undefined ||
+        valor === "" ||
+        !Number.isFinite(Number(valor))
+    ) {
+        return "Não informado";
+    }
+
+    return Number(valor).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+}
+
+
+function calcFaixa(preco) {
+
+    if (!preco || preco.minimo == null) {
+        return "Preço indisponível";
+    }
+
+    if (preco.maximo == null) {
+        return `A partir de ${calcMoeda(preco.minimo)}`;
+    }
+
+    if (Number(preco.minimo) === Number(preco.maximo)) {
+        return calcMoeda(preco.minimo);
+    }
+
+    return `${calcMoeda(preco.minimo)} a ${calcMoeda(preco.maximo)}`;
+
+}
+
+
+function calcData(valor) {
+
+    if (!valor) return "Não informada";
+
+    const data = String(valor).substring(0, 10);
+
+    const partes = data.split("-");
+
+    if (partes.length !== 3) {
+        return String(valor);
+    }
+
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+
+}
+
+
+function calcEstiloSelecionado() {
+
+    return document.querySelector(
+        '#formCalculadoraViagem input[name="estilo_viagem"]:checked'
+    )?.value || "economico";
+
+}
+
+
+function calcMensagem(texto, tipo = "", id = "mensagemCalculadora") {
+
+    const campo = calcElemento(id);
+
+    if (!campo) return;
+
+    campo.textContent = texto;
+
+    campo.classList.remove("sucesso", "erro", "aviso");
+
+    if (tipo) {
+        campo.classList.add(tipo);
+    }
+
+}
+
+
+function calcMensagemVazia(container, texto) {
+
+    container.replaceChildren();
+
+    const paragrafo = document.createElement("p");
+
+    paragrafo.className = "mensagem-vazia";
+
+    paragrafo.textContent = texto;
+
+    container.appendChild(paragrafo);
+
+}
+
+
+function calcPreencherLista(container, itens) {
+
+    container.replaceChildren();
+
+    itens.forEach(item => {
+
+        const li = document.createElement("li");
+
+        li.textContent = String(item);
+
+        container.appendChild(li);
+
+    });
+
+}
+
+
+function calcLinkSeguro(link, url) {
+
+    link.hidden = true;
+
+    if (!url) return;
+
+    try {
+
+        const endereco = new URL(url);
+
+        if (
+            endereco.protocol !== "https:" &&
+            endereco.protocol !== "http:"
+        ) {
+            return;
+        }
+
+        link.href = endereco.href;
+
+        link.hidden = false;
+
+    } catch {
+        link.removeAttribute("href");
+    }
+
+}
+
+
+function calcUnidade(unidade) {
+
+    const unidades = {
+        pessoa: "Por pessoa",
+        pessoa_dia: "Por pessoa, por dia",
+        quarto_noite: "Por quarto, por noite",
+        grupo: "Por grupo",
+        veiculo: "Por veículo",
+        pessoa_dia_passeio: "Por pessoa, por dia de passeio"
+    };
+
+    return unidades[unidade] || unidade || "";
+
+}
+
+
+/* =====================================================
+   REQUISIÇÕES COM LIMITE DE TEMPO
+===================================================== */
+
+async function calcRequisicao(url, opcoes = {}) {
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+        controller.abort();
+    }, 20000);
+
+    try {
+
+        return await requisitarDestino(url, {
+            ...opcoes,
+            signal: controller.signal
+        });
+
+    } catch (erro) {
+
+        if (erro.name === "AbortError") {
+            throw new Error(
+                "O servidor demorou para responder. Tente novamente."
+            );
+        }
+
+        throw erro;
+
+    } finally {
+
+        clearTimeout(timeout);
+
+    }
+
+}
+
+
+/* =====================================================
+   INVALIDAR SIMULAÇÃO ALTERADA
+===================================================== */
+
+function invalidarSimulacaoCalculadora() {
+
+    revisaoCalculadora++;
+
+    calcElemento("btnAdicionarSimulacaoPlano").disabled = true;
+
+    if (ultimaSimulacao) {
+
+        calcOcultar(
+            "avisoResultadoDesatualizado",
+            false
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   CARREGAR BASE DE PREÇOS
+===================================================== */
+
+async function carregarBaseCalculadora() {
+
+    if (carregandoBaseCalculadora) return;
+
+    carregandoBaseCalculadora = true;
+
+    baseCalculadora = null;
+
+    invalidarSimulacaoCalculadora();
+
+    const campos = calcElemento("camposCalculadora");
+
+    const status = calcElemento("statusBasePrecos");
+
+    campos.disabled = true;
+
+    status.className = "status-base-precos";
+
+    status.textContent =
+        "Carregando informações de preços do destino...";
+
+    calcOcultar("btnRecarregarPrecos", true);
+
+    try {
+
+        const dados = await calcRequisicao(
+            `${API_DESTINOS}/destinos/${encodeURIComponent(slugDestinoAtual)}/precos`
+        );
+
+        if (!dados || dados.slug !== slugDestinoAtual) {
+
+            throw new Error(
+                "A base de preços recebida é inválida."
+            );
+
+        }
+
+        baseCalculadora = dados;
+
+        calcTexto(
+            "destinoResumoCalculadora",
+            nomeDestinoAtual
+        );
+
+        calcElemento("calcCidadeBase").value =
+            dados.cidade_base_referencia || "";
+
+        renderizarPasseiosCalculadora();
+
+        renderizarTransfersCalculadora();
+
+        renderizarTaxasCalculadora();
+
+        renderizarFontesCalculadora();
+
+        renderizarRelatosCalculadora();
+
+        atualizarCamposCalculadora();
+
+        atualizarReferenciasCalculadora();
+
+        campos.disabled = false;
+
+        if (dados.status_verificacao === "verificado") {
+
+            status.classList.add("sucesso");
+
+            status.textContent =
+                "Base de preços carregada com sucesso.";
+
+        } else {
+
+            status.classList.add("aviso");
+
+            status.textContent =
+                "Base preliminar carregada. Alguns preços ainda precisam de verificação.";
+
+        }
+
+    } catch (erro) {
+
+        status.classList.add("erro");
+
+        status.textContent =
+            erro.message ||
+            "Não foi possível carregar os preços.";
+
+        calcOcultar("btnRecarregarPrecos", false);
+
+    } finally {
+
+        carregandoBaseCalculadora = false;
+
+    }
+
+}
+
+
+/* =====================================================
+   DURAÇÃO DA VIAGEM
+===================================================== */
+
+function atualizarDuracaoCalculadora(origem) {
+
+    const dias = calcElemento("calcDias");
+
+    const noites = calcElemento("calcNoites");
+
+    const bateVolta = calcElemento("calcBateVolta");
+
+    const ida = calcElemento("calcDataIda");
+
+    const volta = calcElemento("calcDataVolta");
+
+    if (origem === "calcBateVolta" && bateVolta.checked) {
+
+        dias.value = 1;
+
+        noites.value = 0;
+
+        if (ida.value) {
+            volta.value = ida.value;
+        } else {
+            volta.value = "";
+        }
+
+    }
+
+    if (
+        origem === "calcDataIda" ||
+        origem === "calcDataVolta"
+    ) {
+
+        volta.min = ida.value || "";
+
+        if (ida.value && volta.value) {
+
+            const inicio = Date.parse(
+                `${ida.value}T00:00:00Z`
+            );
+
+            const fim = Date.parse(
+                `${volta.value}T00:00:00Z`
+            );
+
+            const diferenca = Math.round(
+                (fim - inicio) / 86400000
+            );
+
+            if (diferenca >= 0 && diferenca <= 365) {
+
+                dias.value = diferenca + 1;
+
+                noites.value = diferenca;
+
+            }
+
+        }
+
+    }
+
+    if (origem === "calcDias") {
+
+        const quantidade = Number(dias.value);
+
+        if (
+            Number.isInteger(quantidade) &&
+            quantidade >= 1 &&
+            quantidade <= 366
+        ) {
+
+            noites.value = quantidade - 1;
+
+            if (ida.value) {
+
+                const data = new Date(
+                    `${ida.value}T00:00:00Z`
+                );
+
+                data.setUTCDate(
+                    data.getUTCDate() + quantidade - 1
+                );
+
+                volta.value = data.toISOString().slice(0, 10);
+
+            }
+
+        }
+
+    }
+
+    const totalDias = Math.max(
+        1,
+        Number(dias.value) || 1
+    );
+
+    noites.max = Math.min(365, totalDias - 1);
+
+    if (Number(noites.value) > Number(noites.max)) {
+        noites.value = noites.max;
+    }
+
+    bateVolta.checked =
+        Number(dias.value) === 1 &&
+        Number(noites.value) === 0;
+
+    const diasPasseios = calcElemento("calcDiasPasseios");
+
+    diasPasseios.max = totalDias;
+
+    if (Number(diasPasseios.value) > totalDias) {
+        diasPasseios.value = totalDias;
+    }
+
+}
+
+
+/* =====================================================
+   PERFIL DOS VIAJANTES
+===================================================== */
+
+function atualizarPerfilCalculadora() {
+
+    const perfil = calcValor("calcPerfil");
+
+    const adultos = calcElemento("calcAdultos");
+
+    const criancas = calcElemento("calcCriancas");
+
+    switch (perfil) {
+
+        case "Sozinho":
+
+            adultos.value = 1;
+
+            criancas.value = 0;
+
+            break;
+
+        case "Casal":
+
+            adultos.value = 2;
+
+            criancas.value = 0;
+
+            break;
+
+        case "Familia":
+
+            adultos.value = 2;
+
+            criancas.value = 2;
+
+            break;
+
+        case "Amigos":
+        case "Grupo":
+
+            adultos.value = 3;
+
+            criancas.value = 0;
+
+            break;
+
+    }
+
+    atualizarViajantesCalculadora();
+
+}
+
+
+function atualizarViajantesCalculadora() {
+
+    const adultos = Math.min(
+        100,
+        Math.max(1, Number(calcValor("calcAdultos")) || 1)
+    );
+
+    const criancas = Math.min(
+        99,
+        Math.max(0, Number(calcValor("calcCriancas")) || 0)
+    );
+
+    const total = adultos + criancas;
+
+    calcTexto(
+        "calcTotalViajantes",
+        `${total} ${total === 1 ? "pessoa" : "pessoas"}`
+    );
+
+    const quartos = calcElemento("calcQuartos");
+
+    quartos.placeholder =
+        `Sugestão: ${Math.ceil(total / 2)} quarto(s)`;
+
+    renderizarIdadesCalculadora(
+        Math.min(99, Math.floor(criancas))
+    );
+
+    atualizarParticipantesPasseios();
+
+}
+
+
+/* =====================================================
+   IDADES DAS CRIANÇAS
+===================================================== */
+
+function renderizarIdadesCalculadora(quantidade) {
+
+    const container = calcElemento("listaIdadesCriancas");
+
+    const camposAtuais = Array.from(
+        container.querySelectorAll(".input-idade-crianca")
+    );
+
+    const idadesAnteriores = camposAtuais.map(
+        campo => campo.value
+    );
+
+    calcOcultar(
+        "areaIdadesCriancas",
+        quantidade === 0
+    );
+
+    if (camposAtuais.length === quantidade) {
+        return;
+    }
+
+    container.replaceChildren();
+
+    const template = calcElemento("templateIdadeCrianca");
+
+    for (let indice = 0; indice < quantidade; indice++) {
+
+        const clone = template.content.cloneNode(true);
+
+        const rotulo = clone.querySelector(
+            ".rotulo-idade-crianca"
+        );
+
+        const input = clone.querySelector(
+            ".input-idade-crianca"
+        );
+
+        const id = `calcIdadeCrianca${indice}`;
+
+        rotulo.textContent = `Criança ${indice + 1}`;
+
+        rotulo.htmlFor = id;
+
+        input.id = id;
+
+        input.value = idadesAnteriores[indice] ?? "";
+
+        container.appendChild(clone);
+
+    }
+
+}
+
+
+/* =====================================================
+   HOSPEDAGEM, ALIMENTAÇÃO E TRANSPORTE
+===================================================== */
+
+function atualizarCamposCalculadora() {
+
+    const semHospedagem =
+        calcMarcado("calcHospedagemGratuita") ||
+        Number(calcValor("calcNoites")) === 0;
+
+    const alimentacaoInclusa =
+        calcMarcado("calcAlimentacaoInclusa");
+
+    const semTransporte =
+        calcValor("calcTransporte") === "sem_custo";
+
+    const transportePersonalizado =
+        calcValor("calcTransporte") === "personalizado";
+
+    const quartos = calcElemento("calcQuartos");
+
+    const valorHospedagem = calcElemento(
+        "calcValorHospedagem"
+    );
+
+    const valorAlimentacao = calcElemento(
+        "calcValorAlimentacao"
+    );
+
+    const valorTransporte = calcElemento(
+        "calcValorTransporte"
+    );
+
+    quartos.disabled = semHospedagem;
+
+    quartos.min = semHospedagem ? 0 : 1;
+
+    valorHospedagem.disabled = semHospedagem;
+
+    valorAlimentacao.disabled = alimentacaoInclusa;
+
+    valorTransporte.disabled = semTransporte;
+
+    valorTransporte.required = transportePersonalizado;
+
+    if (transportePersonalizado) {
+
+        calcElemento("areaValoresPersonalizados").open = true;
+
+    }
+
+    const passagens = calcElemento("calcPassagens");
+
+    passagens.disabled = calcMarcado("calcSemPassagens");
+
+    document.querySelectorAll(
+        ".card-transfer-calculadora"
+    ).forEach(card => {
+
+        const checkbox = card.querySelector(
+            ".checkbox-transfer-calculadora"
+        );
+
+        checkbox.disabled = semTransporte;
+
+        if (semTransporte) {
+            checkbox.checked = false;
+        }
+
+        atualizarCardTransfer(card);
+
+    });
+
+}
+
+
+/* =====================================================
+   REFERÊNCIAS DE PREÇOS POR ESTILO
+===================================================== */
+
+function obterFaixaEstiloCalculadora(categoria) {
+
+    const dados = baseCalculadora?.[categoria];
+
+    const estilo = calcEstiloSelecionado();
+
+    return dados?.estilos?.[estilo] ??
+           dados?.[estilo] ??
+           null;
+
+}
+
+
+function atualizarReferenciasCalculadora() {
+
+    if (!baseCalculadora) return;
+
+    const hospedagem = obterFaixaEstiloCalculadora(
+        "hospedagem"
+    );
+
+    const alimentacao = obterFaixaEstiloCalculadora(
+        "alimentacao"
+    );
+
+    const transporte = obterFaixaEstiloCalculadora(
+        "transporte"
+    );
+
+    const container = calcElemento(
+        "referenciasHospedagemAlimentacao"
+    );
+
+    container.replaceChildren();
+
+    const referenciaHospedagem = document.createElement("p");
+
+    referenciaHospedagem.textContent =
+        `Hospedagem por quarto/noite: ${calcFaixa(hospedagem)}`;
+
+    const referenciaAlimentacao = document.createElement("p");
+
+    referenciaAlimentacao.textContent =
+        `Alimentação por pessoa/dia: ${calcFaixa(alimentacao)}`;
+
+    container.append(
+        referenciaHospedagem,
+        referenciaAlimentacao
+    );
+
+    const containerTransporte = calcElemento(
+        "referenciasTransporte"
+    );
+
+    containerTransporte.replaceChildren();
+
+    const referenciaTransporte = document.createElement("p");
+
+    referenciaTransporte.textContent =
+        `Referência padrão por pessoa/dia: ${calcFaixa(transporte)}`;
+
+    containerTransporte.appendChild(referenciaTransporte);
+
+}
+
+
+/* =====================================================
+   PASSEIOS DISPONÍVEIS
+===================================================== */
+
+function renderizarPasseiosCalculadora() {
+
+    const container = calcElemento(
+        "listaPasseiosCalculadora"
+    );
+
+    container.replaceChildren();
+
+    const passeios = baseCalculadora?.passeios || [];
+
+    if (!passeios.length) {
+
+        calcMensagemVazia(
+            container,
+            "Ainda não existem passeios cadastrados para este destino."
+        );
+
+        return;
+
+    }
+
+    const template = calcElemento(
+        "templatePasseioCalculadora"
+    );
+
+    passeios.forEach(passeio => {
+
+        const clone = template.content.cloneNode(true);
+
+        const card = clone.querySelector(
+            ".card-passeio-calculadora"
+        );
+
+        card.dataset.passeioId = passeio.id;
+
+        card.querySelector(
+            ".nome-passeio-calculadora"
+        ).textContent = passeio.nome;
+
+       const descricaoPasseio = card.querySelector(
+    ".descricao-passeio-calculadora"
+);
+
+    const descricao = passeio.descricao?.trim() || "";
+    const unidade = calcUnidade(passeio.unidade);
+
+    descricaoPasseio.textContent = descricao
+    ? `${descricao}\n${unidade}`
+    : unidade;
+
+    descricaoPasseio.style.whiteSpace = "pre-line";
+    descricaoPasseio.style.lineHeight = "1.6";
+    descricaoPasseio.style.overflowWrap = "break-word";
+
+        card.querySelector(
+            ".preco-passeio-calculadora"
+        ).textContent = passeio.gratuito
+            ? "Gratuito"
+            : calcFaixa(passeio.preco);
+
+        card.querySelector(
+            ".observacao-passeio-calculadora"
+        ).textContent = passeio.observacao || "";
+
+        card.querySelector(
+            ".campo-grupos-passeio"
+        ).hidden = !["grupo", "veiculo"].includes(
+            passeio.unidade
+        );
+
+        atualizarCardPasseio(card);
+
+        container.appendChild(clone);
+
+    });
+
+    atualizarParticipantesPasseios();
+
+    atualizarTotalPasseios();
+
+}
+
+
+function atualizarCardPasseio(card) {
+
+    const selecionado = card.querySelector(
+        ".checkbox-passeio-calculadora"
+    ).checked;
+
+    const detalhes = card.querySelector(
+        ".detalhes-passeio-calculadora"
+    );
+
+    detalhes.hidden = !selecionado;
+
+    detalhes.querySelectorAll("input").forEach(input => {
+
+        input.disabled =
+            !selecionado ||
+            Boolean(input.closest("[hidden]"));
+
+    });
+
+}
+
+
+function atualizarParticipantesPasseios() {
+
+    const idades = Array.from(
+        document.querySelectorAll(".input-idade-crianca")
+    ).map(input => input.value);
+
+    document.querySelectorAll(
+        ".card-passeio-calculadora"
+    ).forEach(card => {
+
+        const area = card.querySelector(
+            ".area-criancas-passeio"
+        );
+
+        const lista = card.querySelector(
+            ".lista-criancas-passeio"
+        );
+
+        const selecoesAnteriores = new Map(
+            Array.from(
+                lista.querySelectorAll("input")
+            ).map(input => [
+                input.value,
+                input.checked
+            ])
+        );
+
+        lista.replaceChildren();
+
+        area.hidden = idades.length === 0;
+
+        idades.forEach((idade, indice) => {
+
+            const label = document.createElement("label");
+
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+
+            checkbox.value = String(indice);
+
+            checkbox.checked =
+                selecoesAnteriores.get(String(indice)) ?? true;
+
+            const texto = document.createElement("span");
+
+            texto.textContent = idade === ""
+                ? `Criança ${indice + 1}`
+                : `Criança ${indice + 1} (${idade} anos)`;
+
+            label.append(checkbox, texto);
+
+            lista.appendChild(label);
+
+        });
+
+        const campoAdultos = card.querySelector(
+            ".quantidade-adultos-passeio"
+        );
+
+        campoAdultos.max =
+            Number(calcValor("calcAdultos")) || 1;
+
+        atualizarCardPasseio(card);
+
+    });
+
+}
+
+
+function atualizarTotalPasseios() {
+
+    const quantidade = document.querySelectorAll(
+        ".checkbox-passeio-calculadora:checked"
+    ).length;
+
+    calcTexto(
+        "totalPasseiosSelecionados",
+        `${quantidade} selecionado(s)`
+    );
+
+    const campo = calcElemento("calcDiasPasseios");
+
+    if (quantidade > 0 && Number(campo.value) === 0) {
+
+        campo.value = Math.max(
+            1,
+            Number(calcValor("calcDias")) || 1
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   TRANSFERS DISPONÍVEIS
+===================================================== */
+
+function renderizarTransfersCalculadora() {
+
+    const container = calcElemento(
+        "listaTransfersCalculadora"
+    );
+
+    container.replaceChildren();
+
+    const transfers = baseCalculadora?.transfers || [];
+
+    if (!transfers.length) {
+
+        calcMensagemVazia(
+            container,
+            "Nenhum transfer cadastrado para este destino."
+        );
+
+        return;
+
+    }
+
+    const template = calcElemento(
+        "templateTransferCalculadora"
+    );
+
+    transfers.forEach(transfer => {
+
+        const clone = template.content.cloneNode(true);
+
+        const card = clone.querySelector(
+            ".card-transfer-calculadora"
+        );
+
+        card.dataset.transferId = transfer.id;
+
+        card.querySelector(
+            ".nome-transfer-calculadora"
+        ).textContent = transfer.nome;
+
+        card.querySelector(
+            ".descricao-transfer-calculadora"
+        ).textContent = calcUnidade(transfer.unidade);
+
+        card.querySelector(
+            ".preco-transfer-calculadora"
+        ).textContent = calcFaixa(transfer.preco);
+
+        card.querySelector(
+            ".observacao-transfer-calculadora"
+        ).textContent = transfer.observacao || "";
+
+        card.querySelector(
+            ".campo-veiculos-transfer"
+        ).hidden = transfer.unidade !== "veiculo";
+
+        atualizarCardTransfer(card);
+
+        container.appendChild(clone);
+
+    });
+
+}
+
+
+function atualizarCardTransfer(card) {
+
+    const selecionado = card.querySelector(
+        ".checkbox-transfer-calculadora"
+    ).checked;
+
+    const detalhes = card.querySelector(
+        ".detalhes-transfer-calculadora"
+    );
+
+    detalhes.hidden = !selecionado;
+
+    detalhes.querySelectorAll("input").forEach(input => {
+
+        input.disabled =
+            !selecionado ||
+            Boolean(input.closest("[hidden]"));
+
+    });
+
+}
+
+
+/* =====================================================
+   TAXAS DO DESTINO
+===================================================== */
+
+function renderizarTaxasCalculadora() {
+
+    const container = calcElemento(
+        "informacoesTaxasDestino"
+    );
+
+    container.replaceChildren();
+
+    const taxas = baseCalculadora?.taxas || [];
+
+    if (!taxas.length) return;
+
+    const titulo = document.createElement("strong");
+
+    titulo.textContent = "Atenção às taxas locais";
+
+    const lista = document.createElement("ul");
+
+    taxas.forEach(taxa => {
+
+        const item = document.createElement("li");
+
+        item.textContent =
+            `${taxa.nome}: ${calcFaixa(taxa.preco)}. ` +
+            `${calcUnidade(taxa.unidade)}. ` +
+            `${taxa.observacao || ""}`;
+
+        lista.appendChild(item);
+
+    });
+
+    container.append(titulo, lista);
+
+}
+
+
+/* =====================================================
+   MONTAR DADOS DOS PASSEIOS
+===================================================== */
+
+function obterPasseiosSelecionadosCalculadora() {
+
+    return Array.from(
+        document.querySelectorAll(".card-passeio-calculadora")
+    ).filter(card => {
+
+        return card.querySelector(
+            ".checkbox-passeio-calculadora"
+        ).checked;
+
+    }).map(card => {
+
+        const grupos = card.querySelector(
+            ".quantidade-grupos-passeio"
+        );
+
+        return {
+
+            passeio_id: card.dataset.passeioId,
+
+            quantidade_visitas: Number(
+                card.querySelector(
+                    ".quantidade-visitas-passeio"
+                ).value
+            ),
+
+            quantidade_adultos: calcNumeroCampo(
+                card.querySelector(
+                    ".quantidade-adultos-passeio"
+                )
+            ),
+
+            indices_criancas: Array.from(
+                card.querySelectorAll(
+                    ".lista-criancas-passeio input:checked"
+                )
+            ).map(input => Number(input.value)),
+
+            quantidade_grupos: grupos.disabled
+                ? null
+                : calcNumeroCampo(grupos),
+
+            valor_personalizado: calcNumeroCampo(
+                card.querySelector(
+                    ".valor-personalizado-passeio"
+                )
+            )
+
+        };
+
+    });
+
+}
+
+
+/* =====================================================
+   MONTAR DADOS DOS TRANSFERS
+===================================================== */
+
+function obterTransfersSelecionadosCalculadora() {
+
+    return Array.from(
+        document.querySelectorAll(".card-transfer-calculadora")
+    ).filter(card => {
+
+        return card.querySelector(
+            ".checkbox-transfer-calculadora"
+        ).checked;
+
+    }).map(card => {
+
+        const veiculos = card.querySelector(
+            ".quantidade-veiculos-transfer"
+        );
+
+        return {
+
+            transfer_id: card.dataset.transferId,
+
+            quantidade_trechos: Number(
+                card.querySelector(
+                    ".quantidade-trechos-transfer"
+                ).value
+            ),
+
+            quantidade_viajantes: calcNumeroCampo(
+                card.querySelector(
+                    ".quantidade-viajantes-transfer"
+                )
+            ),
+
+            quantidade_veiculos: veiculos.disabled
+                ? null
+                : calcNumeroCampo(veiculos),
+
+            valor_personalizado: calcNumeroCampo(
+                card.querySelector(
+                    ".valor-personalizado-transfer"
+                )
+            )
+
+        };
+
+    });
+
+}
+
+
+/* =====================================================
+   MONTAR REQUISIÇÃO DA ESTIMATIVA
+===================================================== */
+
+function montarDadosCalculadora() {
+
+    const dias = calcNumero("calcDias");
+
+    const noites = calcNumero("calcNoites");
+
+    const adultos = calcNumero("calcAdultos");
+
+    const criancas = calcNumero("calcCriancas");
+
+    const hospedagemGratuita =
+        calcMarcado("calcHospedagemGratuita");
+
+    const alimentacaoInclusa =
+        calcMarcado("calcAlimentacaoInclusa");
+
+    const transporte = calcValor("calcTransporte");
+
+    const idades = Array.from(
+        document.querySelectorAll(".input-idade-crianca")
+    ).map(input => {
+
+        return input.value === ""
+            ? null
+            : Number(input.value);
+
+    });
+
+    const dados = {
+
+        destino_slug: slugDestinoAtual,
+
+        cidade_base: calcValor("calcCidadeBase") || null,
+
+        data_ida: calcValor("calcDataIda") || null,
+
+        data_volta: calcValor("calcDataVolta") || null,
+
+        quantidade_dias: dias,
+
+        quantidade_noites: noites,
+
+        quantidade_adultos: adultos,
+
+        quantidade_criancas: criancas,
+
+        idades_criancas: idades,
+
+        perfil_viagem: calcValor("calcPerfil"),
+
+        estilo_viagem: calcEstiloSelecionado(),
+
+        temporada: calcValor("calcTemporada"),
+
+        quantidade_quartos:
+            hospedagemGratuita || noites === 0
+                ? 0
+                : calcNumero("calcQuartos"),
+
+        hospedagem_gratuita: hospedagemGratuita,
+
+        alimentacao_inclusa: alimentacaoInclusa,
+
+        tipo_transporte: transporte,
+
+        passeios_selecionados:
+            obterPasseiosSelecionadosCalculadora(),
+
+        transfers_selecionados:
+            obterTransfersSelecionadosCalculadora(),
+
+        dias_passeios: calcNumero("calcDiasPasseios"),
+
+        valor_passagens:
+            calcMarcado("calcSemPassagens")
+                ? 0
+                : calcNumero("calcPassagens"),
+
+        valor_outros:
+            calcNumero("calcOutrosGastos") ?? 0,
+
+        valores_personalizados: {
+
+            hospedagem:
+                hospedagemGratuita || noites === 0
+                    ? null
+                    : calcNumero("calcValorHospedagem"),
+
+            alimentacao:
+                alimentacaoInclusa
+                    ? null
+                    : calcNumero("calcValorAlimentacao"),
+
+            transporte:
+                transporte === "sem_custo"
+                    ? null
+                    : calcNumero("calcValorTransporte"),
+
+            passeios:
+                calcNumero("calcValorPasseios"),
+
+            taxas:
+                calcNumero("calcValorTaxas")
+
+        }
+
+    };
+
+    return dados;
+
+}
+
+
+/* =====================================================
+   VALIDAR SIMULAÇÃO
+===================================================== */
+
+function validarDadosCalculadora(dados) {
+
+    if (
+        !Number.isInteger(dados.quantidade_dias) ||
+        dados.quantidade_dias < 1 ||
+        dados.quantidade_dias > 366
+    ) {
+
+        throw new Error(
+            "Informe uma duração entre 1 e 366 dias."
+        );
+
+    }
+
+    if (
+        !Number.isInteger(dados.quantidade_noites) ||
+        dados.quantidade_noites < 0 ||
+        dados.quantidade_noites >= dados.quantidade_dias
+    ) {
+
+        throw new Error(
+            "A quantidade de noites deve ser menor que a quantidade de dias."
+        );
+
+    }
+
+    if (
+        !Number.isInteger(dados.quantidade_adultos) ||
+        dados.quantidade_adultos < 1 ||
+        !Number.isInteger(dados.quantidade_criancas) ||
+        dados.quantidade_criancas < 0
+    ) {
+
+        throw new Error(
+            "Informe corretamente a quantidade de viajantes."
+        );
+
+    }
+
+    const totalViajantes =
+        dados.quantidade_adultos +
+        dados.quantidade_criancas;
+
+    if (totalViajantes > 100) {
+
+        throw new Error(
+            "A simulação permite até 100 viajantes."
+        );
+
+    }
+
+    if (
+        dados.idades_criancas.length !==
+        dados.quantidade_criancas ||
+        dados.idades_criancas.some(idade => {
+
+            return !Number.isInteger(idade) ||
+                idade < 0 ||
+                idade > 17;
+
+        })
+    ) {
+
+        throw new Error(
+            "Informe a idade de todas as crianças."
+        );
+
+    }
+
+    if (Boolean(dados.data_ida) !== Boolean(dados.data_volta)) {
+
+        throw new Error(
+            "Informe as duas datas da viagem ou deixe ambas em branco."
+        );
+
+    }
+
+    if (dados.data_ida && dados.data_volta) {
+
+        const ida = Date.parse(
+            `${dados.data_ida}T00:00:00Z`
+        );
+
+        const volta = Date.parse(
+            `${dados.data_volta}T00:00:00Z`
+        );
+
+        const dias = Math.round(
+            (volta - ida) / 86400000
+        ) + 1;
+
+        if (dias !== dados.quantidade_dias) {
+
+            throw new Error(
+                "As datas informadas não correspondem à duração da viagem."
+            );
+
+        }
+
+    }
+
+    if (
+        dados.dias_passeios < 0 ||
+        dados.dias_passeios > dados.quantidade_dias
+    ) {
+
+        throw new Error(
+            "A quantidade de dias de passeios é inválida."
+        );
+
+    }
+
+    if (
+        dados.tipo_transporte === "personalizado" &&
+        dados.valores_personalizados.transporte === null
+    ) {
+
+        throw new Error(
+            "Informe o valor personalizado do transporte."
+        );
+
+    }
+
+    dados.passeios_selecionados.forEach(passeio => {
+
+        if (passeio.quantidade_visitas > dados.dias_passeios) {
+
+            throw new Error(
+                "A quantidade de visitas de um passeio não pode ultrapassar os dias destinados a passeios."
+            );
+
+        }
+
+        if (
+            passeio.quantidade_adultos !== null &&
+            passeio.quantidade_adultos > dados.quantidade_adultos
+        ) {
+
+            throw new Error(
+                "A quantidade de adultos participantes de um passeio é inválida."
+            );
+
+        }
+
+    });
+
+    dados.transfers_selecionados.forEach(transfer => {
+
+        if (
+            transfer.quantidade_viajantes !== null &&
+            transfer.quantidade_viajantes > totalViajantes
+        ) {
+
+            throw new Error(
+                "A quantidade de participantes de um transfer é inválida."
+            );
+
+        }
+
+    });
+
+}
+
+
+/* =====================================================
+   CALCULAR VIAGEM PELA API
+===================================================== */
+
+async function calcularViagemDestino(evento) {
+
+    evento.preventDefault();
+
+    if (calculandoViagem || !baseCalculadora) {
+        return;
+    }
+
+    const formulario = calcElemento(
+        "formCalculadoraViagem"
+    );
+
+    const campos = calcElemento("camposCalculadora");
+
+    const botao = calcElemento("btnCalcularViagem");
+
+    let dados;
+
+    try {
+
+        dados = montarDadosCalculadora();
+
+        validarDadosCalculadora(dados);
+
+        if (!formulario.reportValidity()) {
+            return;
+        }
+
+    } catch (erro) {
+
+        calcMensagem(erro.message, "erro");
+
+        return;
+
+    }
+
+    calculandoViagem = true;
+
+    invalidarSimulacaoCalculadora();
+
+    const revisaoAtual = revisaoCalculadora;
+
+    campos.disabled = true;
+
+    botao.disabled = true;
+
+    calcOcultar("spinnerCalculadora", false);
+
+    calcTexto(
+        "textoBtnCalcular",
+        "Calculando sua viagem..."
+    );
+
+    calcMensagem("");
+
+    try {
+
+        const resultado = await calcRequisicao(
+            `${API_DESTINOS}/estimativas/calcular`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(dados)
+            }
+        );
+
+        if (
+            !resultado ||
+            resultado.total_minimo == null ||
+            !resultado.custos_categorias
+        ) {
+
+            throw new Error(
+                "O servidor retornou uma estimativa inválida."
+            );
+
+        }
+
+        if (revisaoAtual !== revisaoCalculadora) {
+            return;
+        }
+
+        ultimaSimulacao = resultado;
+
+        dadosUltimaSimulacao = dados;
+
+        renderizarResultadoCalculadora(resultado);
+
+        calcOcultar(
+            "avisoResultadoDesatualizado",
+            true
+        );
+
+        calcElemento(
+            "btnAdicionarSimulacaoPlano"
+        ).disabled = false;
+
+        calcMensagem(
+            resultado.estimativa_parcial
+                ? "Simulação calculada. Existem valores pendentes."
+                : "Sua viagem foi calculada com sucesso!",
+            resultado.estimativa_parcial
+                ? "aviso"
+                : "sucesso"
+        );
+
+        if (window.innerWidth <= 900) {
+
+            calcElemento(
+                "painelResultadoCalculadora"
+            ).scrollIntoView({
+                behavior: "auto",
+                block: "start"
+            });
+
+        }
+
+    } catch (erro) {
+
+        calcMensagem(
+            erro.message ||
+            "Não foi possível calcular a viagem.",
+            "erro"
+        );
+
+    } finally {
+
+        calculandoViagem = false;
+
+        campos.disabled = false;
+
+        botao.disabled = false;
+
+        calcOcultar("spinnerCalculadora", true);
+
+        calcTexto(
+            "textoBtnCalcular",
+            "Calcular minha viagem"
+        );
+
+        atualizarCamposCalculadora();
+
+    }
+
+}
+
+
+/* =====================================================
+   EXIBIR RESULTADO DA ESTIMATIVA
+===================================================== */
+
+function renderizarResultadoCalculadora(resultado) {
+
+    calcOcultar("resultadoCalculadoraVazio", true);
+
+    calcOcultar("resultadoCalculadora", false);
+
+    calcOcultar("areaDetalhamentoEstimativa", false);
+
+    const totalViajantes =
+        resultado.quantidade_adultos +
+        resultado.quantidade_criancas;
+
+    calcTexto(
+        "resultadoDuracao",
+        `${resultado.quantidade_dias} dia(s) · ` +
+        `${resultado.quantidade_noites} noite(s)`
+    );
+
+    calcTexto(
+        "resultadoViajantes",
+        `${totalViajantes} viajante(s)`
+    );
+
+    calcTexto(
+        "resultadoEstilo",
+        estilosCalculadora[resultado.estilo_viagem] ||
+        resultado.estilo_viagem
+    );
+
+    calcTexto(
+        "resultadoTotalReferencia",
+        resultado.total_referencia == null
+            ? "A definir"
+            : calcMoeda(resultado.total_referencia)
+    );
+
+    calcTexto(
+        "resultadoTotalMinimo",
+        calcMoeda(resultado.total_minimo)
+    );
+
+    calcTexto(
+        "resultadoTotalMaximo",
+        resultado.total_maximo == null
+            ? "A definir"
+            : calcMoeda(resultado.total_maximo)
+    );
+
+    const porPessoa =
+        resultado.estimativa_por_pessoa ??
+        (
+            resultado.total_referencia != null
+                ? Number(resultado.total_referencia) / totalViajantes
+                : null
+        );
+
+    const porDia =
+        resultado.estimativa_por_dia ??
+        (
+            resultado.total_referencia != null
+                ? Number(resultado.total_referencia) /
+                    resultado.quantidade_dias
+                : null
+        );
+
+    calcTexto(
+        "resultadoPorPessoa",
+        calcMoeda(porPessoa)
+    );
+
+    calcTexto(
+        "resultadoPorDia",
+        calcMoeda(porDia)
+    );
+
+    calcOcultar(
+        "avisoEstimativaParcial",
+        !resultado.estimativa_parcial
+    );
+
+    calcPreencherLista(
+        calcElemento("listaCategoriasPendentes"),
+        (resultado.categorias_pendentes || []).map(
+            categoria =>
+                categoriasCalculadora[categoria] || categoria
+        )
+    );
+
+    const avisos = resultado.avisos || [];
+
+    calcOcultar(
+        "areaAvisosCalculadora",
+        avisos.length === 0
+    );
+
+    calcPreencherLista(
+        calcElemento("listaAvisosCalculadora"),
+        avisos
+    );
+
+    renderizarTabelaCalculadora(resultado);
+
+    renderizarGraficoCalculadora(resultado);
+
+}
+
+
+/* =====================================================
+   TABELA DETALHADA DOS GASTOS
+===================================================== */
+
+function renderizarTabelaCalculadora(resultado) {
+
+    const container = calcElemento(
+        "tabelaCustosCalculadora"
+    );
+
+    const template = calcElemento(
+        "templateCategoriaCusto"
+    );
+
+    container.replaceChildren();
+
+    Object.entries(categoriasCalculadora).forEach(
+        ([categoria, nome]) => {
+
+            const custo =
+                resultado.custos_categorias[categoria] || {};
+
+            const clone = template.content.cloneNode(true);
+
+            clone.querySelector(
+                ".nome-categoria-custo"
+            ).textContent = nome;
+
+            clone.querySelector(
+                ".minimo-categoria-custo"
+            ).textContent = calcMoeda(custo.minimo);
+
+            clone.querySelector(
+                ".maximo-categoria-custo"
+            ).textContent = calcMoeda(custo.maximo);
+
+            clone.querySelector(
+                ".referencia-categoria-custo"
+            ).textContent = calcMoeda(custo.referencia);
+
+            const situacao = clone.querySelector(
+                ".situacao-categoria-custo"
+            );
+
+            situacao.textContent =
+                situacoesCalculadora[custo.status] ||
+                "Não disponível";
+
+            if (Object.hasOwn(
+                situacoesCalculadora,
+                custo.status
+            )) {
+
+                situacao.classList.add(custo.status);
+
+            }
+
+            if (custo.observacao) {
+
+                situacao.title = custo.observacao;
+
+            }
+
+            container.appendChild(clone);
+
+        }
+    );
+
+    calcTexto(
+        "tabelaTotalMinimo",
+        calcMoeda(resultado.total_minimo)
+    );
+
+    calcTexto(
+        "tabelaTotalMaximo",
+        calcMoeda(resultado.total_maximo)
+    );
+
+    calcTexto(
+        "tabelaTotalReferencia",
+        calcMoeda(resultado.total_referencia)
+    );
+
+    calcTexto(
+        "tabelaSituacaoEstimativa",
+        resultado.estimativa_parcial
+            ? "Parcial"
+            : "Completa"
+    );
+
+}
+
+
+/* =====================================================
+   GRÁFICO DE DISTRIBUIÇÃO DOS GASTOS
+===================================================== */
+
+function renderizarGraficoCalculadora(resultado) {
+
+    const grafico = calcElemento(
+        "graficoCustosCalculadora"
+    );
+
+    const legenda = calcElemento(
+        "legendaCustosCalculadora"
+    );
+
+    grafico.replaceChildren();
+
+    legenda.replaceChildren();
+
+    grafico.style.background = "";
+
+    const parcial = resultado.estimativa_parcial;
+
+    const valores = Object.entries(
+        categoriasCalculadora
+    ).map(([categoria, nome]) => {
+
+        const custo =
+            resultado.custos_categorias[categoria] || {};
+
+        const valor = parcial
+            ? custo.minimo
+            : custo.referencia;
+
+        return {
+
+            categoria,
+
+            nome,
+
+            valor: valor == null
+                ? null
+                : Number(valor),
+
+            cor: coresCalculadora[categoria]
+
+        };
+
+    });
+
+    const total = valores.reduce((soma, item) => {
+
+        return soma + (
+            Number.isFinite(item.valor)
+                ? item.valor
+                : 0
+        );
+
+    }, 0);
+
+    if (total > 0) {
+
+        let acumulado = 0;
+
+        const segmentos = [];
+
+        valores.forEach(item => {
+
+            if (!item.valor || item.valor <= 0) {
+                return;
+            }
+
+            const inicio = acumulado;
+
+            acumulado += item.valor / total * 100;
+
+            segmentos.push(
+                `${item.cor} ${inicio}% ${acumulado}%`
+            );
+
+        });
+
+        grafico.style.background =
+            `conic-gradient(${segmentos.join(", ")})`;
+
+    }
+
+    grafico.setAttribute("role", "img");
+
+    grafico.setAttribute(
+        "aria-label",
+        parcial
+            ? "Distribuição dos custos mínimos conhecidos"
+            : "Distribuição dos custos de referência"
+    );
+
+    const descricao = document.createElement("p");
+
+    descricao.textContent = parcial
+        ? "Distribuição dos valores mínimos conhecidos."
+        : "Distribuição dos valores de referência.";
+
+    descricao.style.fontSize = "12px";
+
+    legenda.appendChild(descricao);
+
+    valores.forEach(item => {
+
+        const linha = document.createElement("div");
+
+        linha.className = "item-legenda-custo";
+
+        const identificacao = document.createElement("div");
+
+        identificacao.className = "identificacao-custo";
+
+        const cor = document.createElement("span");
+
+        cor.className = "cor-categoria-custo";
+
+        cor.style.backgroundColor = item.cor;
+
+        const nome = document.createElement("span");
+
+        nome.textContent = item.nome;
+
+        identificacao.append(cor, nome);
+
+        const valor = document.createElement("strong");
+
+        valor.className = "valor-legenda-custo";
+
+        valor.textContent = calcMoeda(item.valor);
+
+        linha.append(identificacao, valor);
+
+        legenda.appendChild(linha);
+
+    });
+
+}
+
+
+/* =====================================================
+   FONTES E REFERÊNCIAS DOS PREÇOS
+===================================================== */
+
+function renderizarFontesCalculadora() {
+
+    const container = calcElemento("fontesPrecos");
+
+    const template = calcElemento("templateFontePreco");
+
+    container.replaceChildren();
+
+    calcTexto(
+        "dataReferenciaPrecos",
+        calcData(baseCalculadora?.data_referencia)
+    );
+
+    calcTexto(
+        "avisoBasePrecos",
+        baseCalculadora?.aviso || ""
+    );
+
+    const selo = calcElemento("seloVerificacaoPrecos");
+
+    const verificado =
+        baseCalculadora?.status_verificacao === "verificado";
+
+    selo.textContent = verificado
+        ? "Fontes verificadas"
+        : "Verificação pendente";
+
+    selo.classList.toggle("verificado", verificado);
+
+    const fontes = baseCalculadora?.fontes_referencia || [];
+
+    if (!fontes.length) {
+
+        calcMensagemVazia(
+            container,
+            "Nenhuma fonte cadastrada até o momento."
+        );
+
+        return;
+
+    }
+
+    fontes.forEach(fonte => {
+
+        const dados = typeof fonte === "string"
+            ? { nome: fonte }
+            : fonte;
+
+        const clone = template.content.cloneNode(true);
+
+        clone.querySelector(
+            ".nome-fonte-preco"
+        ).textContent = dados.nome || "Fonte de pesquisa";
+
+        const observacaoFonte = clone.querySelector(
+    ".observacao-fonte-preco"
+    );
+
+    observacaoFonte.textContent = dados.observacao || "";
+    observacaoFonte.hidden = !dados.observacao;
+
+        const datas = [];
+
+        if (dados.data_publicacao) {
+
+            datas.push(
+                `Publicação: ${calcData(dados.data_publicacao)}`
+            );
+
+        }
+
+        if (dados.data_consulta) {
+
+            datas.push(
+                `Consulta: ${calcData(dados.data_consulta)}`
+            );
+
+        }
+
+        clone.querySelector(
+            ".data-fonte-preco"
+        ).textContent = datas.join(" · ");
+
+        calcLinkSeguro(
+            clone.querySelector(".link-fonte-preco"),
+            dados.url
+        );
+
+        container.appendChild(clone);
+
+    });
+
+}
+
+
+/* =====================================================
+   RELATOS REAIS DE VIAJANTES
+===================================================== */
+
+function normalizarPerfilRelato(perfil) {
+
+    const texto = String(perfil || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+
+    const perfis = {
+
+        sozinho: "solo",
+        sozinha: "solo",
+        solo: "solo",
+        casal: "casal",
+        casais: "casal",
+        familia: "familia",
+        familias: "familia",
+        amigos: "grupo",
+        grupo: "grupo"
+
+    };
+
+    return perfis[texto] || texto;
+
+}
+
+
+function renderizarRelatosCalculadora() {
+
+    const container = calcElemento("listaRelatos");
+
+    const filtro = calcElemento("filtroPerfilRelatos");
+
+    const relatos = baseCalculadora?.relatos_reais || [];
+
+    container.replaceChildren();
+
+    filtro.disabled = relatos.length === 0;
+
+    if (!relatos.length) {
+
+        calcMensagemVazia(
+            container,
+            "Ainda não existem relatos externos verificados disponíveis para este destino."
+        );
+
+        return;
+
+    }
+
+    const perfilSelecionado = filtro.value;
+
+    const filtrados = relatos.filter(relato => {
+
+        return perfilSelecionado === "todos" ||
+            normalizarPerfilRelato(
+                relato.perfil_viagem
+            ) === perfilSelecionado;
+
+    });
+
+    if (!filtrados.length) {
+
+        calcMensagemVazia(
+            container,
+            "Nenhum relato encontrado para este perfil."
+        );
+
+        return;
+
+    }
+
+    const template = calcElemento("templateRelatoReal");
+
+    filtrados.forEach(relato => {
+
+        const clone = template.content.cloneNode(true);
+
+        clone.querySelector(
+            ".perfil-relato-real"
+        ).textContent =
+            relato.perfil_viagem || "Perfil não informado";
+
+        clone.querySelector(
+            ".titulo-relato-real"
+        ).textContent = relato.titulo;
+
+        clone.querySelector(
+            ".autor-relato-real"
+        ).textContent =
+            `${relato.autor || "Viajante"} · ${relato.fonte || ""}`;
+
+        clone.querySelector(
+            ".data-relato-real"
+        ).textContent =
+            relato.data_viagem ||
+            calcData(relato.data_publicacao);
+
+        clone.querySelector(
+            ".duracao-relato-real"
+        ).textContent = relato.quantidade_dias
+            ? `${relato.quantidade_dias} dia(s)`
+            : "Duração não informada";
+
+        clone.querySelector(
+            ".viajantes-relato-real"
+        ).textContent = relato.quantidade_viajantes
+            ? `${relato.quantidade_viajantes} viajante(s)`
+            : "Quantidade não informada";
+
+        const valor = clone.querySelector(
+            ".total-relato-real"
+        );
+
+        const rotulo = clone.querySelector(
+            ".valor-relato-real > span"
+        );
+
+        if (relato.gasto_total != null) {
+
+            valor.textContent = calcMoeda(relato.gasto_total);
+
+            rotulo.textContent = relato.gasto_parcial
+                ? "Gasto parcial informado"
+                : "Gasto total informado";
+
+        } else if (relato.gasto_por_pessoa != null) {
+
+            valor.textContent = calcMoeda(
+                relato.gasto_por_pessoa
+            );
+
+            rotulo.textContent = "Gasto informado por pessoa";
+
+        } else if (relato.gasto_diario != null) {
+
+            valor.textContent = calcMoeda(
+                relato.gasto_diario
+            );
+
+            rotulo.textContent = "Gasto diário informado";
+
+        } else {
+
+            valor.textContent = "Não informado";
+
+        }
+
+        clone.querySelector(
+            ".descricao-relato-real"
+        ).textContent = relato.relato_resumido || "";
+
+        const despesas = [
+            ...(relato.despesas_incluidas || [])
+        ];
+
+        if (relato.inclui_passagens === true) {
+
+            despesas.push("Passagens incluídas");
+
+        } else if (relato.inclui_passagens === false) {
+
+            despesas.push("Passagens não incluídas");
+
+        }
+
+        calcPreencherLista(
+            clone.querySelector(".lista-custos-relato"),
+            despesas.length
+                ? despesas
+                : ["Despesas não detalhadas pela fonte."]
+        );
+
+        clone.querySelector(
+            ".observacao-relato-real"
+        ).textContent = relato.observacao || "";
+
+        calcLinkSeguro(
+            clone.querySelector(".link-relato-real"),
+            relato.url
+        );
+
+        container.appendChild(clone);
+
+    });
+
+}
+
+
+/* =====================================================
+   ENVIAR SIMULAÇÃO AO PLANEJAMENTO
+===================================================== */
+
+/* ATUALIZAR ESTIMATIVA EXISTENTE */
+const parametrosAtualizacaoEstimativa = new URLSearchParams(window.location.search);
+const idPlanejamentoEstimativa = Number(parametrosAtualizacaoEstimativa.get("planejamento_id"));
+const modoAtualizacaoEstimativa = Number.isSafeInteger(idPlanejamentoEstimativa) && idPlanejamentoEstimativa > 0;
+let salvandoEstimativaExistente = false;
+
+async function salvarEstimativaExistente() {
+    if (salvandoEstimativaExistente || !verificarSessaoDestino()) return;
+    const botao = calcElemento("btnAdicionarSimulacaoPlano");
+    const campos = calcElemento("camposCalculadora");
+    const calcular = calcElemento("btnCalcularViagem");
+    const limpar = calcElemento("btnLimparCalculadora");
+    salvandoEstimativaExistente = true;
+    botao.disabled = campos.disabled = calcular.disabled = limpar.disabled = true;
+    calcMensagem("Salvando nova estimativa...", "", "mensagemAdicionarSimulacao");
+    let salvo = false;
+    try {
+        await calcRequisicao(`${API_DESTINOS}/usuarios/${encodeURIComponent(usuario.id)}/planejamentos/${idPlanejamentoEstimativa}/estimativas`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dadosUltimaSimulacao)
+        });
+        salvo = true;
+        if (!verificarSessaoDestino()) return;
+        calcMensagem("Estimativa atualizada com sucesso!", "sucesso", "mensagemAdicionarSimulacao");
+        window.location.href = "dashboard.html";
+    } catch (erro) {
+        calcMensagem(erro.message || "Não foi possível atualizar a estimativa.", "erro", "mensagemAdicionarSimulacao");
+    } finally {
+        salvandoEstimativaExistente = false;
+        if (!salvo) {
+            campos.disabled = calcular.disabled = limpar.disabled = false;
+            botao.disabled = !calcElemento("avisoResultadoDesatualizado").hidden;
+            atualizarCamposCalculadora();
+        }
+    }
+}
+
+function adicionarSimulacaoAoPlanejamento() {
+
+    if (!verificarSessaoDestino()) {
+        return;
+    }
+
+    if (
+        !ultimaSimulacao ||
+        !dadosUltimaSimulacao ||
+        !calcElemento("avisoResultadoDesatualizado").hidden
+    ) {
+
+        calcMensagem(
+            "Calcule novamente sua viagem antes de continuar.",
+            "aviso",
+            "mensagemAdicionarSimulacao"
+        );
+
+        return;
+
+    }
+
+    if (modoAtualizacaoEstimativa) {
+        salvarEstimativaExistente();
+        return;
+    }
+
+    const sim = ultimaSimulacao;
+
+    const totalViajantes =
+        sim.quantidade_adultos +
+        sim.quantidade_criancas;
+
+    const estilosPlanejamento = {
+
+        economico: "Economico",
+
+        intermediario: "Intermediario",
+
+        confortavel: "Confortavel"
+
+    };
+
+    const dadosPlanejamento = {
+
+        versao: 1,
+
+        usuario_id: usuario.id,
+
+        destino: nomeDestinoAtual,
+
+        destino_slug: slugDestinoAtual,
+
+        imagem: destinoAtual.imagem,
+
+        nome_viagem: `Viagem para ${nomeDestinoAtual}`,
+
+        data_ida: sim.data_ida || null,
+
+        data_volta: sim.data_volta || null,
+
+        quantidade_dias: sim.quantidade_dias,
+
+        quantidade_noites: sim.quantidade_noites,
+
+        quantidade_viajantes: totalViajantes,
+
+        quantidade_adultos: sim.quantidade_adultos,
+
+        quantidade_criancas: sim.quantidade_criancas,
+
+        idades_criancas: sim.idades_criancas,
+
+        perfil_viagem: sim.perfil_viagem,
+
+        estilo_viagem:
+            estilosPlanejamento[sim.estilo_viagem] ||
+            sim.estilo_viagem,
+
+        orcamento_planejado:
+            sim.total_referencia ?? null,
+
+        estimativa_parcial: sim.estimativa_parcial,
+
+        estimativa: dadosUltimaSimulacao,
+
+        resultado_estimativa: sim,
+
+        data_criacao: new Date().toISOString()
+
+    };
+
+    try {
+
+        sessionStorage.setItem(
+            "tripinsight_simulacao_viagem",
+            JSON.stringify(dadosPlanejamento)
+        );
+
+    } catch {
+
+        calcMensagem(
+            "Não foi possível transferir a simulação. Verifique as configurações do navegador.",
+            "erro",
+            "mensagemAdicionarSimulacao"
+        );
+
+        return;
+
+    }
+
+    const parametros = new URLSearchParams({
+
+        destino: nomeDestinoAtual,
+
+        slug: slugDestinoAtual,
+
+        simulacao: "1"
+
+    });
+
+    window.location.href =
+        `planejamento.html?${parametros.toString()}`;
+
+}
+
+
+/* =====================================================
+   LIMPAR SIMULAÇÃO
+===================================================== */
+
+function limparCalculadoraViagem() {
+
+    if (calculandoViagem) return;
+
+    const formulario = calcElemento(
+        "formCalculadoraViagem"
+    );
+
+    formulario.reset();
+
+    ultimaSimulacao = null;
+
+    dadosUltimaSimulacao = null;
+
+    revisaoCalculadora++;
+
+    calcElemento("listaIdadesCriancas").replaceChildren();
+
+    calcElemento("calcCidadeBase").value =
+        baseCalculadora?.cidade_base_referencia || "";
+
+    calcElemento("calcDataVolta").min = "";
+
+    calcElemento("areaValoresPersonalizados").open = false;
+
+    renderizarPasseiosCalculadora();
+
+    renderizarTransfersCalculadora();
+
+    atualizarDuracaoCalculadora();
+
+    atualizarViajantesCalculadora();
+
+    atualizarCamposCalculadora();
+
+    atualizarReferenciasCalculadora();
+
+    calcOcultar("resultadoCalculadora", true);
+
+    calcOcultar("resultadoCalculadoraVazio", false);
+
+    calcOcultar("areaDetalhamentoEstimativa", true);
+
+    calcOcultar("avisoResultadoDesatualizado", true);
+
+    calcElemento(
+        "btnAdicionarSimulacaoPlano"
+    ).disabled = true;
+
+    calcMensagem("");
+
+    calcMensagem(
+        "",
+        "",
+        "mensagemAdicionarSimulacao"
+    );
+
+}
+
+
+/* =====================================================
+   EVENTOS DA CALCULADORA
+===================================================== */
+
+function configurarEventosCalculadora() {
+
+    const formulario = calcElemento(
+        "formCalculadoraViagem"
+    );
+
+    formulario.noValidate = true;
+
+    formulario.addEventListener(
+        "submit",
+        calcularViagemDestino
+    );
+
+    formulario.addEventListener("input", evento => {
+
+        const campo = evento.target;
+
+        if (
+            campo.matches("input, select")
+        ) {
+
+            invalidarSimulacaoCalculadora();
+
+        }
+
+    });
+
+    formulario.addEventListener("change", evento => {
+
+        const campo = evento.target;
+
+        invalidarSimulacaoCalculadora();
+
+        if (
+            [
+                "calcDias",
+                "calcNoites",
+                "calcBateVolta",
+                "calcDataIda",
+                "calcDataVolta"
+            ].includes(campo.id)
+        ) {
+
+            atualizarDuracaoCalculadora(campo.id);
+
+        }
+
+        if (campo.id === "calcPerfil") {
+
+            atualizarPerfilCalculadora();
+
+        }
+
+        if (
+            campo.id === "calcAdultos" ||
+            campo.id === "calcCriancas"
+        ) {
+
+            atualizarViajantesCalculadora();
+
+        }
+
+        if (
+            campo.classList.contains("input-idade-crianca")
+        ) {
+
+            atualizarParticipantesPasseios();
+
+        }
+
+        if (
+            campo.classList.contains(
+                "checkbox-passeio-calculadora"
+            )
+        ) {
+
+            atualizarCardPasseio(
+                campo.closest(".card-passeio-calculadora")
+            );
+
+            atualizarTotalPasseios();
+
+        }
+
+        if (
+            campo.classList.contains(
+                "checkbox-transfer-calculadora"
+            )
+        ) {
+
+            atualizarCardTransfer(
+                campo.closest(".card-transfer-calculadora")
+            );
+
+        }
+
+        if (campo.name === "estilo_viagem") {
+
+            atualizarReferenciasCalculadora();
+
+        }
+
+        atualizarCamposCalculadora();
+
+    });
+
+    calcElemento(
+        "btnLimparCalculadora"
+    ).addEventListener(
+        "click",
+        limparCalculadoraViagem
+    );
+
+    calcElemento(
+        "btnRecarregarPrecos"
+    ).addEventListener(
+        "click",
+        carregarBaseCalculadora
+    );
+
+    calcElemento(
+        "btnAdicionarSimulacaoPlano"
+    ).addEventListener(
+        "click",
+        adicionarSimulacaoAoPlanejamento
+    );
+
+    calcElemento(
+        "filtroPerfilRelatos"
+    ).addEventListener(
+        "change",
+        renderizarRelatosCalculadora
+    );
+
+}
+
+
+/* =====================================================
+   INICIALIZAR CALCULADORA
+===================================================== */
+
+function iniciarCalculadoraViagem() {
+
+    const formulario = calcElemento(
+        "formCalculadoraViagem"
+    );
+
+    if (!formulario || !slugDestinoAtual) {
+        return;
+    }
+
+    if (formulario.dataset.inicializado === "true") {
+        return;
+    }
+
+    formulario.dataset.inicializado = "true";
+
+    configurarEventosCalculadora();
+
+    if (modoAtualizacaoEstimativa) {
+        calcElemento("btnAdicionarSimulacaoPlano").textContent = "Salvar nova estimativa";
+    }
+
+    atualizarDuracaoCalculadora();
+
+    atualizarViajantesCalculadora();
+
+    atualizarCamposCalculadora();
+
+    carregarBaseCalculadora();
+
+}
+
+
+/* =====================================================
+   FIM DA CALCULADORA DE VIAGEM TRIPINSIGHT
+===================================================== */
 if (document.readyState === "loading") {
 
     document.addEventListener(
@@ -3404,3 +6183,6 @@ if (document.readyState === "loading") {
     iniciarPaginaDestino();
 
 }
+
+
+
