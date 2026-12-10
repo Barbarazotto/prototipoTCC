@@ -23,6 +23,7 @@
 
     <link rel="stylesheet" href="../CSS/cadastro.css">
     <link rel="stylesheet" href="../CSS/preferencias.css">
+    <link rel="stylesheet" href="../CSS/avisos.css">
 
 </head>
 
@@ -54,7 +55,7 @@
 
         <!-- FORMULÁRIO DE CADASTRO -->
 
-        <form id="cadastroForm">
+        <form id="cadastroForm" novalidate>
 
             <!-- NOME COMPLETO -->
 
@@ -108,8 +109,9 @@
                 <button
                     type="button"
                     class="botao-toggle-senha"
-                    aria-label="Mostrar ou ocultar senha"
+                    aria-label="Mostrar senha"
                     aria-controls="senha"
+                    aria-pressed="false"
                     title="Mostrar ou ocultar senha"
                 >
 
@@ -178,41 +180,14 @@
     </main>
 
 
+    <!-- AVISOS COMPARTILHADOS -->
+
+    <script src="../JS/avisos.js"></script>
+
+
     <!-- FUNCIONALIDADES DO CADASTRO -->
 
     <script src="../JS/cadastro.js"></script>
-
-
-    <!-- ACESSIBILIDADE DO BOTÃO DE SENHA -->
-
-    <script>
-
-        const botaoToggleCadastro = document.querySelector(
-            ".botao-toggle-senha"
-        );
-
-        const iconeToggleCadastro = document.getElementById(
-            "toggleSenha"
-        );
-
-        if (botaoToggleCadastro && iconeToggleCadastro) {
-
-            botaoToggleCadastro.addEventListener(
-                "click",
-                function (evento) {
-
-                    if (evento.target !== iconeToggleCadastro) {
-
-                        iconeToggleCadastro.click();
-
-                    }
-
-                }
-            );
-
-        }
-
-    </script>
 
 </body>
 

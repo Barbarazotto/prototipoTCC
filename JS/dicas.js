@@ -1,4 +1,8 @@
 
+
+
+
+
 (function () {
 
     "use strict";
@@ -2794,11 +2798,8 @@
         }
 
         if (!usuarioEstaLogado()) {
-
-            window.location.href = "login.html";
-
+            direcionarLogin("Entre na sua conta para acessar o conteúdo completo das dicas de viagem.");
             return;
-
         }
 
         if (!modal.open) {
@@ -3174,73 +3175,29 @@
     ===================================================== */
 
     function atualizarChecklist() {
-
-        if (!dicaAtual) {
-
-            return;
-
-        }
-
-        if (!usuarioEstaLogado()) {
-
+        if (!dicaAtual) return false;
+        if (!usuarioEstaLogado() || obterChaveUsuario() !== usuarioInicial) {
             fecharDica();
-
-            window.location.href = "login.html";
-
-            return;
-
+            direcionarLogin("Entre na sua conta para salvar seu checklist.");
+            return false;
         }
-
-        const lista =
-            elemento("listaChecklist");
-
+        const lista = elemento("listaChecklist");
+        const anterior = obterProgresso(dicaAtual.id);
         const selecionados = [];
-
-        lista.querySelectorAll(
-            'input[type="checkbox"]'
-        ).forEach((checkbox) => {
-
-            const item =
-                checkbox.closest(".item-checklist");
-
-            item.classList.toggle(
-                "concluido",
-                checkbox.checked
-            );
-
-            if (checkbox.checked) {
-
-                selecionados.push(
-                    Number(checkbox.dataset.indice)
-                );
-
-            }
-
+        lista.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.closest(".item-checklist").classList.toggle("concluido", checkbox.checked);
+            if (checkbox.checked) selecionados.push(Number(checkbox.dataset.indice));
         });
-
-        const salvou = salvarProgresso(
-            dicaAtual.id,
-            selecionados
-        );
-
+        const salvou = salvarProgresso(dicaAtual.id, selecionados);
         atualizarBarraChecklist();
-
         if (!salvou) {
-
-            mostrarMensagemCompartilhamento(
-
-                "Não foi possível salvar o checklist permanentemente neste navegador.",
-
-                "erro"
-
-            );
-
-        } else {
-
-            mostrarMensagemCompartilhamento("");
-
+            mostrarMensagemCompartilhamento("Não foi possível salvar o checklist permanentemente. Seu progresso será mantido temporariamente nesta página.", "erro");
+            return false;
         }
-
+        if (selecionados.length === dicaAtual.checklist.length && anterior.length !== dicaAtual.checklist.length) {
+            mostrarMensagemCompartilhamento("Parabéns! Você concluiu todos os itens do checklist.", "sucesso");
+        }
+        return true;
     }
 
 
@@ -3311,27 +3268,42 @@
        REINICIAR CHECKLIST
     ===================================================== */
 
-    function reiniciarChecklist() {
+    let reiniciandoChecklist = false;
 
-        if (!dicaAtual) {
-
+    async function reiniciarChecklist() {
+        if (!dicaAtual || reiniciandoChecklist || !usuarioEstaLogado()) return;
+        const dicaId = dicaAtual.id;
+        const usuarioId = obterChaveUsuario();
+        const lista = elemento("listaChecklist");
+        if (!lista.querySelector('input[type="checkbox"]:checked')) {
+            mostrarMensagemCompartilhamento("Seu checklist já está vazio.", "info");
             return;
-
         }
-
-        const lista =
-            elemento("listaChecklist");
-
-        lista.querySelectorAll(
-            'input[type="checkbox"]'
-        ).forEach((checkbox) => {
-
-            checkbox.checked = false;
-
-        });
-
-        atualizarChecklist();
-
+        if (!window.TripAvisos) {
+            mostrarMensagemCompartilhamento("Não foi possível abrir a confirmação. Atualize a página.", "erro");
+            return;
+        }
+        const botao = elemento("reiniciarChecklist");
+        reiniciandoChecklist = true;
+        botao.disabled = true;
+        try {
+            const confirmou = await window.TripAvisos.confirmar({
+                titulo: "Reiniciar checklist?",
+                mensagem: "Todos os itens marcados nesta dica serão desmarcados.",
+                textoCancelar: "Manter progresso",
+                textoConfirmar: "Reiniciar checklist",
+                perigoso: true
+            });
+            if (!confirmou || !modal?.open || dicaAtual?.id !== dicaId || obterChaveUsuario() !== usuarioId || usuarioInicial !== usuarioId) return;
+            lista.querySelectorAll('input[type="checkbox"]').forEach(checkbox => { checkbox.checked = false; });
+            if (atualizarChecklist()) mostrarMensagemCompartilhamento("Checklist reiniciado com sucesso!", "sucesso");
+        } catch (erro) {
+            console.error("Erro ao reiniciar checklist:", erro);
+            mostrarMensagemCompartilhamento("Não foi possível reiniciar o checklist.", "erro");
+        } finally {
+            reiniciandoChecklist = false;
+            botao.disabled = false;
+        }
     }
 
 
@@ -3489,31 +3461,19 @@
        MENSAGENS DE COMPARTILHAMENTO
     ===================================================== */
 
-    function mostrarMensagemCompartilhamento(
-        texto,
-        tipo = ""
-    ) {
-
-        const mensagem =
-            elemento("mensagemCompartilhamento");
-
-        if (!mensagem) {
-
-            return;
-
+    function mostrarMensagemCompartilhamento(texto, tipo = "") {
+        const mensagem = elemento("mensagemCompartilhamento");
+        if (mensagem) {
+            mensagem.textContent = "";
+            mensagem.className = "mensagem-compartilhamento";
         }
-
-        mensagem.textContent = texto;
-
-        mensagem.className =
-            "mensagem-compartilhamento";
-
-        if (tipo) {
-
-            mensagem.classList.add(tipo);
-
+        if (!texto) return;
+        if (window.TripAvisos) {
+            window.TripAvisos.mostrar(texto, { tipo: tipo || "info" });
+        } else if (mensagem) {
+            mensagem.textContent = texto;
+            if (tipo) mensagem.classList.add(tipo);
         }
-
     }
 
 
@@ -3521,88 +3481,42 @@
        COMPARTILHAR DICA
     ===================================================== */
 
+    let compartilhandoDica = false;
+
     async function compartilharDica() {
-
-        if (!dicaAtual) {
-
-            return;
-
-        }
-
+        if (!dicaAtual || compartilhandoDica) return;
         const dica = dicaAtual;
-
-        const url =
-            new URL(window.location.href);
-
-        url.searchParams.set(
-            "dica",
-            dica.id
-        );
-
-        const dados = {
-
-            title:
-                `${dica.titulo} | TripInsight`,
-
-            text:
-                dica.descricao,
-
-            url:
-                url.href
-
-        };
-
+        const usuarioId = obterChaveUsuario();
+        const url = new URL(window.location.href);
+        url.searchParams.set("dica", dica.id);
+        const dados = { title: `${dica.titulo} | TripInsight`, text: dica.descricao, url: url.href };
+        const botao = elemento("compartilharDica");
+        compartilhandoDica = true;
+        botao.disabled = true;
+        const contextoValido = () => modal?.open && dicaAtual?.id === dica.id && obterChaveUsuario() === usuarioId;
         try {
-
             if (navigator.share) {
-
                 try {
-
                     await navigator.share(dados);
-
+                    if (contextoValido()) mostrarMensagemCompartilhamento("Compartilhamento realizado!", "sucesso");
                     return;
-
                 } catch (erro) {
-
-                    if (erro.name === "AbortError") {
-
-                        return;
-
-                    }
-
+                    if (erro.name === "AbortError") return;
                 }
-
             }
-
-            if (
-                navigator.clipboard &&
-                navigator.clipboard.writeText
-            ) {
-
-                await navigator.clipboard.writeText(
-                    url.href
-                );
-
-                mostrarMensagemCompartilhamento(
-
-                    "Link da dica copiado com sucesso!",
-
-                    "sucesso"
-
-                );
-
+            if (!contextoValido()) return;
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(url.href);
+                if (contextoValido()) mostrarMensagemCompartilhamento("Link da dica copiado com sucesso!", "sucesso");
                 return;
-
             }
-
             mostrarLinkManual(url.href);
-
         } catch (erro) {
-
-            mostrarLinkManual(url.href);
-
+            if (contextoValido()) mostrarLinkManual(url.href);
+        } finally {
+            compartilhandoDica = false;
+            botao.disabled = false;
         }
-
     }
 
 
@@ -3611,6 +3525,9 @@
     ===================================================== */
 
     function mostrarLinkManual(url) {
+        if (window.TripAvisos) {
+            window.TripAvisos.mostrar("Não foi possível copiar o link automaticamente. Utilize o campo para copiá-lo manualmente.", { tipo: "atencao" });
+        }
 
         const mensagem =
             elemento("mensagemCompartilhamento");
@@ -3665,33 +3582,25 @@
        ACESSO À PÁGINA DE EXPERIÊNCIAS
     ===================================================== */
 
-    function configurarBannerExperiencias() {
-
-        const botao =
-            document.querySelector(
-                ".botao-explorar-experiencias"
-            );
-
-        if (!botao) {
-
-            return;
-
+    function direcionarLogin(mensagem) {
+        if (window.TripAvisos) {
+            window.TripAvisos.redirecionar("login.html", mensagem, { tipo: "info" });
+        } else {
+            window.location.href = "login.html";
         }
+    }
 
-        botao.addEventListener(
-            "click",
-            (evento) => {
-
-                evento.preventDefault();
-
-                window.location.href =
-                    usuarioEstaLogado()
-                        ? "experiencias.html"
-                        : "login.html";
-
+    function configurarBannerExperiencias() {
+        const botao = document.querySelector(".botao-explorar-experiencias");
+        if (!botao) return;
+        botao.addEventListener("click", evento => {
+            evento.preventDefault();
+            if (usuarioEstaLogado()) {
+                window.location.href = "experiencias.html";
+            } else {
+                direcionarLogin("Entre na sua conta para explorar as experiências de outros viajantes.");
             }
-        );
-
+        });
     }
 
 

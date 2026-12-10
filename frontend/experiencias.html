@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="../CSS/experiencia.css">
     <link rel="stylesheet" href="../CSS/header.css">
     <link rel="stylesheet" href="../CSS/preferencias.css">
+    <link rel="stylesheet" href="../CSS/avisos.css">
 
     <!-- ÍCONES -->
 
@@ -99,7 +100,7 @@
                 </div>
 
 
-                <form id="formExperiencia">
+                <form id="formExperiencia" novalidate>
 
                     <div class="campo">
 
@@ -200,6 +201,7 @@
                         class="mensagem"
                         role="status"
                         aria-live="polite"
+                        aria-atomic="true"
                     ></p>
 
 
@@ -378,7 +380,7 @@
 
                 <!-- FORMULÁRIO DE COMENTÁRIO -->
 
-                <form class="form-comentario">
+                <form class="form-comentario" novalidate>
 
                     <div class="novo-comentario">
 
@@ -432,6 +434,7 @@
                         class="mensagem-comentario"
                         role="status"
                         aria-live="polite"
+                        aria-atomic="true"
                     ></p>
 
                 </form>
@@ -536,6 +539,7 @@
     <!-- JAVASCRIPT -->
 
     <script src="../JS/header.js"></script>
+    <script src="../JS/avisos.js"></script>
     <script src="../JS/experiencias.js"></script>
 
 </body>

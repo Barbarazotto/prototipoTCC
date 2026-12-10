@@ -1887,6 +1887,55 @@ html[data-reduzir-animacoes="true"] .icone-favorito-experiencia {
 
 }
 
+/* =========================================================
+   VALIDAÇÃO PERSONALIZADA DOS CAMPOS
+========================================================= */
+
+.campo input[aria-invalid="true"],
+.campo textarea[aria-invalid="true"],
+.campo select[aria-invalid="true"],
+.campo-comentario[aria-invalid="true"] {
+    border-color: var(--vermelho);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+html[data-tema="escuro"] .campo input[aria-invalid="true"],
+html[data-tema="escuro"] .campo textarea[aria-invalid="true"],
+html[data-tema="escuro"] .campo select[aria-invalid="true"],
+html[data-tema="escuro"] .campo-comentario[aria-invalid="true"] {
+    border-color: #fca5a5;
+    box-shadow: 0 0 0 3px rgba(252, 165, 165, 0.15);
+}
+
+html[data-alto-contraste="true"] .container [aria-invalid="true"] {
+    border: 2px dashed #ffff00 !important;
+}
+
+/* =========================================================
+   MENSAGENS AUXILIARES DE ATENÇÃO
+========================================================= */
+
+.mensagem.atencao,
+.mensagem-comentario.atencao {
+    color: #92400e;
+}
+
+.mensagem-favorito-experiencia.atencao {
+    background: #fffbeb;
+    color: #92400e;
+    border-color: #fde68a;
+}
+
+html[data-tema="escuro"] .mensagem.atencao,
+html[data-tema="escuro"] .mensagem-comentario.atencao {
+    color: #fcd34d;
+}
+
+html[data-tema="escuro"] .mensagem-favorito-experiencia.atencao:not(:empty) {
+    background: #422006;
+    color: #fcd34d;
+    border-color: #92400e;
+}
 
 /* =========================================================
    FIM DO CSS DE EXPERIÊNCIAS

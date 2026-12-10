@@ -347,24 +347,126 @@
     }
 
 
+    let removerAvisoPerfil = null;
+
     function mostrarMensagem(elemento, texto, tipo = "info") {
 
-        if (!elemento) return;
+        if (typeof removerAvisoPerfil === "function") {
+            removerAvisoPerfil();
+            removerAvisoPerfil = null;
+        }
 
-        elemento.textContent = texto;
+        const tipos = {
+            sucesso: "sucesso",
+            erro: "erro",
+            info: "info",
+            alerta: "atencao",
+            atencao: "atencao"
+        };
 
-        elemento.classList.remove(
-            "sucesso",
-            "erro",
-            "info"
-        );
+        const tipoAviso = tipos[tipo] || "info";
 
-        if (texto) {
-            elemento.classList.add(tipo);
+        if (elemento) {
+
+            elemento.textContent = "";
+
+            elemento.classList.remove(
+                "sucesso",
+                "erro",
+                "info",
+                "alerta",
+                "atencao"
+            );
+
+        }
+
+        if (!texto) return;
+
+        const dentroModal =
+            elemento &&
+            modalEdicao.classList.contains("aberto") &&
+            modalEdicao.contains(elemento);
+
+        if (
+            typeof window.TripAvisos?.mostrar === "function" &&
+            tipoAviso !== "info" &&
+            !dentroModal
+        ) {
+
+            removerAvisoPerfil =
+                window.TripAvisos.mostrar(texto, {
+                    tipo: tipoAviso
+                });
+
+            return;
+
+        }
+
+        if (elemento) {
+
+            elemento.textContent = texto;
+
+            elemento.classList.add(tipoAviso);
+
         }
 
     }
 
+    let confirmacaoPerfilAberta = false;
+
+    async function confirmarNoPerfil(
+        titulo,
+        mensagem,
+        textoConfirmar = "Confirmar",
+        perigoso = false
+    ) {
+
+        if (confirmacaoPerfilAberta) return false;
+
+        if (!verificarSessao()) return false;
+
+        if (!window.TripAvisos) {
+
+            console.error(
+                "O arquivo avisos.js não foi carregado."
+            );
+
+            return false;
+
+        }
+
+        confirmacaoPerfilAberta = true;
+
+        try {
+
+            const confirmou = await window.TripAvisos.confirmar({
+
+                titulo: titulo,
+                mensagem: mensagem,
+                textoCancelar: "Cancelar",
+                textoConfirmar: textoConfirmar,
+                perigoso: perigoso
+
+            });
+
+            return confirmou && verificarSessao();
+
+        } catch (erro) {
+
+            console.error(
+                "Erro ao abrir confirmação:",
+                erro
+            );
+
+            return false;
+
+        } finally {
+
+            confirmacaoPerfilAberta = false;
+
+        }
+
+    }
 
     function definirContador(id, valor) {
 
@@ -1671,12 +1773,19 @@
             return;
         }
 
-        const confirmou = window.confirm(
-            "Deseja realmente excluir esta experiência? " +
-            "Essa ação não poderá ser desfeita."
+        const confirmou = await confirmarNoPerfil(
+            "Excluir experiência?",
+            "Sua experiência será excluída permanentemente. Essa ação não poderá ser desfeita.",
+            "Excluir experiência",
+            true
         );
 
-        if (!confirmou) return;
+        if (
+            !confirmou ||
+            alterandoListas ||
+            carregandoExperiencias ||
+            carregandoFavoritos
+        ) return;
 
         alterandoListas = true;
 
@@ -1726,13 +1835,7 @@
                 "sucesso"
             );
 
-            if (abaAtual === "perfil") {
-
-                window.alert(
-                    "Experiência excluída com sucesso!"
-                );
-
-            }
+        
 
         } catch (erro) {
 
@@ -1743,14 +1846,7 @@
                 "erro"
             );
 
-            if (abaAtual === "perfil") {
 
-                window.alert(
-                    erro.message ||
-                    "Não foi possível excluir a experiência."
-                );
-
-            }
 
         } finally {
 
@@ -2127,7 +2223,7 @@
        ABRIR EDIÇÃO DA AVALIAÇÃO
     ===================================================== */
 
-    function abrirEdicaoAvaliacao(avaliacao, card) {
+    async function abrirEdicaoAvaliacao(avaliacao, card) {
 
         if (
             alterandoAvaliacoes ||
@@ -2139,11 +2235,19 @@
 
         if (avaliacaoEditandoId !== null) {
 
-            const confirmou = window.confirm(
-                "Deseja cancelar a edição anterior?"
+            const confirmou = await confirmarNoPerfil(
+                "Descartar alterações?",
+                "Você possui uma avaliação em edição. As alterações não salvas serão descartadas.",
+                "Descartar alterações",
+                true
             );
 
-            if (!confirmou) return;
+            if (
+                !confirmou ||
+                alterandoAvaliacoes ||
+                carregandoAvaliacoes ||
+                abaAtual !== "avaliacoes"
+            ) return;
 
             avaliacaoEditandoId = null;
 
@@ -2549,17 +2653,24 @@
             avaliacao.destino_slug
         );
 
-        const confirmou = window.confirm(
-            `Deseja excluir sua avaliação de ${destino.nome}? ` +
-            "Essa ação não poderá ser desfeita." +
-            (
-                avaliacaoEditandoId !== null
-                    ? " A edição em andamento também será cancelada."
-                    : ""
-            )
-        );
+        const confirmou = await confirmarNoPerfil(
+        "Excluir avaliação?",
+        `Deseja excluir sua avaliação de ${destino.nome}? ` +
+        "Essa ação não poderá ser desfeita." +
+        (
+            avaliacaoEditandoId !== null
+                ? " A edição em andamento também será cancelada."
+                : ""
+        ),
+        "Excluir avaliação",
+        true
+    );
 
-        if (!confirmou) return;
+    if (
+        !confirmou ||
+        alterandoAvaliacoes ||
+        carregandoAvaliacoes
+    ) return;
 
         alterandoAvaliacoes = true;
 
@@ -2651,6 +2762,8 @@
 
         nomeEdicao.value = usuario.nome || "";
         emailEdicao.value = usuario.email || "";
+        nomeEdicao.removeAttribute("aria-invalid");
+        emailEdicao.removeAttribute("aria-invalid");
 
         mostrarMensagem(mensagemEdicao, "");
 
@@ -2678,7 +2791,10 @@
 
     function fecharModal() {
 
-        if (salvandoPerfil) return;
+        if (
+            salvandoPerfil ||
+            confirmacaoPerfilAberta
+        ) return;
 
         modalEdicao.classList.remove("aberto");
 
@@ -2718,6 +2834,7 @@
     document.addEventListener("keydown", evento => {
 
         if (
+            confirmacaoPerfilAberta ||
             !modalEdicao.classList.contains("aberto")
         ) {
             return;
@@ -2868,18 +2985,43 @@
 
 
     /* =====================================================
-       REMOVER FOTO
-    ===================================================== */
+   REMOVER FOTO
+===================================================== */
 
-    removerFoto.addEventListener("click", () => {
+    removerFoto.addEventListener("click", async () => {
 
-        if (salvandoPerfil) return;
+        if (
+            salvandoPerfil ||
+            confirmacaoPerfilAberta ||
+            !verificarSessao()
+        ) return;
+
+        if (
+            !usuario.foto_perfil &&
+            !fotoPerfil.files.length
+        ) return;
+
+        const confirmou = await confirmarNoPerfil(
+            "Remover foto de perfil?",
+            "Sua foto será substituída pela inicial do seu nome após salvar as alterações.",
+            "Remover foto",
+            true
+        );
+
+        if (
+            !confirmou ||
+            salvandoPerfil ||
+            !modalEdicao.classList.contains("aberto")
+        ) return;
 
         fotoPerfil.value = "";
 
         fotoDeveSerRemovida = true;
 
         liberarPreview();
+
+        previewFoto.onload = null;
+        previewFoto.onerror = null;
 
         previewFoto.removeAttribute("src");
 
@@ -2892,7 +3034,11 @@
 
         inicialEdicao.style.display = "block";
 
-        mostrarMensagem(mensagemEdicao, "");
+        mostrarMensagem(
+            mensagemEdicao,
+            "Foto marcada para remoção. Salve as alterações para confirmar.",
+            "info"
+        );
 
     });
 
@@ -2949,23 +3095,44 @@
 
         const novoEmail = emailEdicao.value.trim();
 
-        if (
-            !novoNome ||
-            !novoEmail ||
-            novoNome.length > 100 ||
-            novoEmail.length > 150 ||
-            !emailEdicao.checkValidity()
-        ) {
+        nomeEdicao.removeAttribute("aria-invalid");
+        emailEdicao.removeAttribute("aria-invalid");
 
-            mostrarMensagem(
-                mensagemEdicao,
-                "Informe um nome e um e-mail válidos.",
-                "erro"
-            );
+    if (!novoNome || novoNome.length > 100) {
 
-            return;
+        nomeEdicao.setAttribute("aria-invalid", "true");
 
-        }
+        mostrarMensagem(
+            mensagemEdicao,
+            "Informe um nome válido de até 100 caracteres.",
+            "erro"
+        );
+
+        nomeEdicao.focus();
+
+        return;
+
+    }
+
+    if (
+        !novoEmail ||
+        novoEmail.length > 150 ||
+        !emailEdicao.checkValidity()
+    ) {
+
+        emailEdicao.setAttribute("aria-invalid", "true");
+
+        mostrarMensagem(
+            mensagemEdicao,
+            "Informe um endereço de e-mail válido.",
+            "erro"
+        );
+
+        emailEdicao.focus();
+
+        return;
+
+    }
 
         const arquivoFoto =
             fotoPerfil.files[0] || null;
@@ -3060,17 +3227,7 @@
 
             }
 
-            mostrarMensagem(
-                mensagemEdicao,
-                "Perfil atualizado com sucesso!",
-                "sucesso"
-            );
-
-            sucesso = true;
-
-            await new Promise(resolve => {
-                setTimeout(resolve, 900);
-            });
+             sucesso = true;
 
         } catch (erro) {
 
@@ -3090,9 +3247,19 @@
 
             bloquearEdicao(false);
 
-            if (sucesso) {
+        if (sucesso) {
 
-                fecharModal();
+            fecharModal();
+
+            mostrarMensagem(
+                mensagemEdicao,
+                arquivoFoto
+                    ? "Perfil e foto atualizados com sucesso!"
+                    : deveRemoverFoto
+                        ? "Perfil atualizado e foto removida com sucesso!"
+                        : "Perfil atualizado com sucesso!",
+                "sucesso"
+            );
 
                 carregarMinhasExperiencias();
 
@@ -3391,16 +3558,14 @@
 
         restaurarPreferencias?.addEventListener(
             "click",
-            evento => {
+            async evento => {
 
                 evento.preventDefault();
 
-                if (!verificarSessao()) return;
-
-                const confirmou = window.confirm(
-
-                    "Deseja restaurar todas as configurações de aparência e acessibilidade para os valores padrão?"
-
+                const confirmou = await confirmarNoPerfil(
+                    "Restaurar preferências?",
+                    "As configurações de tema, tamanho da fonte, contraste e animações retornarão aos valores padrão.",
+                    "Restaurar preferências"
                 );
 
                 if (!confirmou) return;
@@ -3498,27 +3663,42 @@
 
 
     /* =====================================================
-       SAIR DA CONTA
+                     SAIR DA CONTA
     ===================================================== */
 
-    $("sair").addEventListener("click", () => {
+    $("sair").addEventListener("click", async evento => {
+
+        evento.preventDefault();
 
         if (
             salvandoPerfil ||
             alterandoAvaliacoes ||
-            alterandoListas
+            alterandoListas ||
+            confirmacaoPerfilAberta
         ) {
             return;
         }
 
         if (!verificarSessao()) return;
 
+        const confirmou = await confirmarNoPerfil(
+            "Sair da sua conta?",
+            "Seus planejamentos, experiências e favoritos salvos continuarão disponíveis quando você entrar novamente.",
+            "Sair da conta"
+        );
+
+        if (
+            !confirmou ||
+            salvandoPerfil ||
+            alterandoAvaliacoes ||
+            alterandoListas
+        ) return;
+
         localStorage.removeItem("usuario");
 
         window.location.replace("index.html");
 
     });
-
 
     /* =====================================================
        SINCRONIZAÇÃO ENTRE PÁGINAS

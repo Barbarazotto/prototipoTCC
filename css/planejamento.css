@@ -815,6 +815,24 @@ textarea:focus-visible {
     margin-bottom: 18px;
 }
 
+/* VALIDAÇÃO PERSONALIZADA DOS CAMPOS */
+
+.campo input[aria-invalid="true"],
+.campo select[aria-invalid="true"],
+.campo textarea[aria-invalid="true"] {
+    border-color: var(--vermelho);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.campo-moeda:has(input[aria-invalid="true"]) {
+    border-color: var(--vermelho);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+html[data-alto-contraste="true"]
+.pagina-planejamento [aria-invalid="true"] {
+    border: 2px dashed #ffff00 !important;
+}
 
 /* =========================================================
    DICAS CONTEXTUAIS
@@ -1412,7 +1430,8 @@ textarea:focus-visible {
     color: var(--azul);
 }
 
-.mensagem-planejamento.aviso {
+.mensagem-planejamento.aviso,
+.mensagem-planejamento.atencao {
     border-color: rgba(194, 65, 12, 0.25);
 
     background: var(--laranja-claro);

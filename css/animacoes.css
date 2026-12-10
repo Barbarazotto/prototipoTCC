@@ -1,0 +1,317 @@
+/* =========================================================
+   TRIPINSIGHT | SISTEMA GLOBAL DE ANIMAÇÕES
+   FADE + SLIDE RESPONSIVO
+========================================================= */
+
+:root {
+    --trip-animacao-rapida: 180ms;
+    --trip-animacao-pagina: 300ms;
+    --trip-animacao-curva: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* =========================================================
+   TRANSIÇÃO DE PÁGINAS
+========================================================= */
+
+@view-transition {
+    navigation: none;
+}
+
+@keyframes tripEntradaDesktop {
+
+    from {
+        opacity: 0;
+        translate: 0 12px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+
+}
+
+@keyframes tripEntradaMobile {
+
+    from {
+        opacity: 0;
+        translate: 18px 0;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+
+}
+
+.trip-entrada-pagina {
+    animation:
+        tripEntradaDesktop
+        var(--trip-animacao-pagina)
+        var(--trip-animacao-curva);
+}
+
+
+/* =========================================================
+   TRANSIÇÃO RESPONSIVA — CELULAR
+========================================================= */
+
+@media (max-width: 767px) {
+
+    .trip-entrada-pagina {
+        animation:
+            tripEntradaMobile
+            250ms
+            var(--trip-animacao-curva);
+    }
+
+}
+
+
+/* =========================================================
+   MICROINTERAÇÕES DOS BOTÕES
+========================================================= */
+
+button,
+a[role="button"],
+.trip-botao-animado {
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        box-shadow 180ms ease,
+        scale 180ms ease;
+
+}
+
+button:not(:disabled):active,
+a[role="button"]:active,
+.trip-botao-animado:active {
+
+    scale: 0.97;
+
+}
+
+button:disabled,
+[aria-disabled="true"] {
+
+    scale: 1;
+
+}
+
+
+/* =========================================================
+   CARDS
+========================================================= */
+
+.trip-card-animado {
+
+    transition:
+        translate 200ms ease,
+        box-shadow 200ms ease,
+        border-color 200ms ease;
+
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .trip-card-animado:hover {
+
+        translate: 0 -3px;
+
+        box-shadow:
+            0 8px 20px rgba(15, 23, 42, 0.10);
+
+    }
+
+}
+
+
+/* =========================================================
+   CAMPOS DE FORMULÁRIOS
+========================================================= */
+
+input,
+textarea,
+select {
+
+    transition:
+        border-color 180ms ease,
+        background-color 180ms ease,
+        box-shadow 180ms ease;
+
+}
+
+
+/* =========================================================
+   MODAIS
+========================================================= */
+
+@keyframes tripAbrirModal {
+
+    from {
+        opacity: 0;
+        scale: 0.97;
+    }
+
+    to {
+        opacity: 1;
+        scale: 1;
+    }
+
+}
+
+dialog[open]:not(.trip-confirmacao) {
+
+    animation:
+        tripAbrirModal
+        220ms
+        var(--trip-animacao-curva);
+
+}
+
+
+/* =========================================================
+   BARRAS DE PROGRESSO
+========================================================= */
+
+.trip-progresso-animado {
+
+    transition:
+        width 400ms var(--trip-animacao-curva),
+        background-color 200ms ease;
+
+}
+
+
+/* =========================================================
+   TEMA ESCURO
+========================================================= */
+
+html[data-tema="escuro"] .trip-card-animado:hover {
+
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.25);
+
+}
+
+
+/* =========================================================
+   ALTO CONTRASTE
+========================================================= */
+
+html[data-alto-contraste="true"] .trip-card-animado:hover {
+
+    box-shadow: none;
+
+}
+
+
+/* =========================================================
+   REDUÇÃO DE ANIMAÇÕES — CONFIGURAÇÕES DO TRIPINSIGHT
+========================================================= */
+
+html[data-reduzir-animacoes="true"] {
+
+    scroll-behavior: auto !important;
+
+}
+
+html[data-reduzir-animacoes="true"] *,
+html[data-reduzir-animacoes="true"] *::before,
+html[data-reduzir-animacoes="true"] *::after {
+
+    animation-duration: 0.01ms !important;
+
+    animation-delay: 0ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+
+    transition-delay: 0ms !important;
+
+    scroll-behavior: auto !important;
+
+}
+
+html[data-reduzir-animacoes="true"] .trip-entrada-pagina {
+
+    animation: none !important;
+
+}
+
+html[data-reduzir-animacoes="true"] .trip-card-animado:hover {
+
+    translate: none !important;
+
+}
+
+html[data-reduzir-animacoes="true"] button:active,
+html[data-reduzir-animacoes="true"] a[role="button"]:active,
+html[data-reduzir-animacoes="true"] .trip-botao-animado:active {
+
+    scale: 1 !important;
+
+}
+
+
+/* =========================================================
+   REDUÇÃO DE ANIMAÇÕES — PREFERÊNCIA DO DISPOSITIVO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+
+        scroll-behavior: auto !important;
+
+    }
+
+    *,
+    *::before,
+    *::after {
+
+        animation-duration: 0.01ms !important;
+
+        animation-delay: 0ms !important;
+
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+
+        transition-delay: 0ms !important;
+
+        scroll-behavior: auto !important;
+
+    }
+
+    .trip-entrada-pagina {
+
+        animation: none !important;
+
+    }
+
+    .trip-card-animado:hover {
+
+        translate: none !important;
+
+    }
+
+    button:active,
+    a[role="button"]:active,
+    .trip-botao-animado:active {
+
+        scale: 1 !important;
+
+    }
+
+}
+
+
+/* =========================================================
+   FIM DO SISTEMA GLOBAL DE ANIMAÇÕES
+========================================================= */

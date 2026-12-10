@@ -24,6 +24,7 @@
 
     <link rel="stylesheet" href="../CSS/redefinir-senha.css">
     <link rel="stylesheet" href="../CSS/preferencias.css">
+    <link rel="stylesheet" href="../CSS/avisos.css">
 
 </head>
 
@@ -56,7 +57,7 @@
 
         <!-- FORMULÁRIO -->
 
-        <form id="redefinirForm">
+        <form id="redefinirForm" novalidate>
 
 
             <!-- NOVA SENHA -->
@@ -84,8 +85,9 @@
                     type="button"
                     class="olho"
                     id="mostrarNovaSenha"
-                    aria-label="Mostrar ou ocultar nova senha"
+                    aria-label="Mostrar nova senha"
                     aria-controls="novaSenha"
+                    aria-pressed="false"
                     title="Mostrar ou ocultar nova senha"
                 >
 
@@ -188,6 +190,11 @@
         </p>
 
     </main>
+
+
+   <!-- AVISOS COMPARTILHADOS -->
+
+    <script src="../JS/avisos.js"></script>
 
 
     <!-- FUNCIONALIDADES DA REDEFINIÇÃO DE SENHA -->

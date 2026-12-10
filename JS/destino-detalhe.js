@@ -13,6 +13,9 @@
 
 
 
+
+
+
 const API_DESTINOS = "http://127.0.0.1:8000";
 
 /* =====================================================
@@ -6183,6 +6186,3 @@ if (document.readyState === "loading") {
     iniciarPaginaDestino();
 
 }
-
-
-

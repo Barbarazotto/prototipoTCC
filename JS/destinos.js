@@ -1,3 +1,6 @@
+/* =====================================================
+   ELEMENTOS DA PÁGINA
+===================================================== */
 
 const pesquisa = document.getElementById("pesquisaDestino");
 const buscar = document.getElementById("buscarDestino");
@@ -6,37 +9,55 @@ const cards = document.querySelectorAll(".card-destino");
 const nenhumDestino = document.getElementById("nenhumDestino");
 const mensagemResultados = document.getElementById("mensagemResultados");
 
+const botoesExplorar = document.querySelectorAll(".botao-explorar");
 
-/* VERIFICAR LOGIN */
+
+/* =====================================================
+   VERIFICAR LOGIN
+===================================================== */
 
 function usuarioEstaLogado() {
 
     try {
-        const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-        return usuario !== null && usuario.id !== undefined;
+        const usuario = JSON.parse(
+            localStorage.getItem("usuario")
+        );
+
+        return Boolean(
+            usuario &&
+            Number.isSafeInteger(Number(usuario.id)) &&
+            Number(usuario.id) > 0
+        );
 
     } catch (erro) {
+
         return false;
+
     }
 
 }
 
 
-/* NORMALIZAR TEXTO PARA PESQUISA */
+/* =====================================================
+   NORMALIZAR TEXTO PARA PESQUISA
+===================================================== */
 
 function normalizarTexto(texto) {
 
-    return texto
+    return String(texto ?? "")
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ")
         .trim();
 
 }
 
 
-/* PESQUISAR DESTINOS */
+/* =====================================================
+   PESQUISAR DESTINOS
+===================================================== */
 
 function filtrarDestinos() {
 
@@ -44,52 +65,46 @@ function filtrarDestinos() {
 
     let encontrados = 0;
 
-    cards.forEach((card) => {
+    cards.forEach(card => {
 
-        const destino = normalizarTexto(card.dataset.destino);
+        const destino = normalizarTexto(
+            card.dataset.destino
+        );
 
-        if (destino.includes(texto)) {
+        const corresponde = destino.includes(texto);
 
-            card.style.display = "block";
+        card.style.display = corresponde ? "" : "none";
+
+        if (corresponde) {
+
             encontrados++;
-
-        } else {
-
-            card.style.display = "none";
 
         }
 
     });
 
+    nenhumDestino.style.display =
+        encontrados === 0 ? "block" : "none";
 
-    if (encontrados === 0) {
+    if (encontrados === 0 || texto === "") {
 
-        nenhumDestino.style.display = "block";
         mensagemResultados.textContent = "";
 
-    } else {
-
-        nenhumDestino.style.display = "none";
-
-        if (texto !== "") {
-
-            mensagemResultados.textContent =
-                encontrados === 1
-                    ? "1 destino encontrado."
-                    : encontrados + " destinos encontrados.";
-
-        } else {
-
-            mensagemResultados.textContent = "";
-
-        }
+        return;
 
     }
+
+    mensagemResultados.textContent =
+        encontrados === 1
+            ? "1 destino encontrado."
+            : `${encontrados} destinos encontrados.`;
 
 }
 
 
-/* BOTÃO DE PESQUISA */
+/* =====================================================
+   BOTÃO DE PESQUISA
+===================================================== */
 
 buscar.addEventListener("click", () => {
 
@@ -98,62 +113,201 @@ buscar.addEventListener("click", () => {
 });
 
 
-/* PESQUISA AO PRESSIONAR ENTER */
+/* =====================================================
+   PESQUISA AO PRESSIONAR ENTER
+===================================================== */
 
-pesquisa.addEventListener("keyup", (event) => {
+pesquisa.addEventListener("keydown", evento => {
 
-    if (event.key === "Enter") {
+    if (evento.key === "Enter") {
+
+        evento.preventDefault();
+
         filtrarDestinos();
+
     }
 
 });
 
 
-/* ATUALIZAR PESQUISA AO APAGAR O TEXTO */
+/* =====================================================
+   ATUALIZAR PESQUISA AO DIGITAR
+===================================================== */
 
 pesquisa.addEventListener("input", () => {
 
-    if (pesquisa.value.trim() === "") {
-        filtrarDestinos();
-    }
+    filtrarDestinos();
 
 });
 
 
-/* ABRIR DETALHES DO DESTINO */
+/* =====================================================
+   REDIRECIONAR VISITANTE PARA LOGIN
+===================================================== */
 
-const botoesExplorar = document.querySelectorAll(".botao-explorar");
+function direcionarParaLogin() {
 
-botoesExplorar.forEach((botao) => {
+    if (window.TripAvisos) {
 
-    botao.addEventListener("click", (event) => {
+        window.TripAvisos.redirecionar(
 
-        event.preventDefault();
+            "login.html",
 
-        // Verifica se existe um usuário logado.
+            "Entre na sua conta para explorar os detalhes dos destinos e planejar sua próxima viagem.",
+
+            {
+                tipo: "info",
+                titulo: "Acesse sua conta"
+            }
+
+        );
+
+    } else {
+
+        window.location.href = "login.html";
+
+    }
+
+}
+
+
+/* =====================================================
+   OBTER LINK DO DESTINO
+===================================================== */
+
+function obterLinkDestino(botao) {
+
+    const card = botao.closest(".card-destino");
+
+    const nomeDestino = card
+        ?.querySelector("h3")
+        ?.textContent
+        ?.trim();
+
+    if (!nomeDestino) {
+
+        return null;
+
+    }
+
+    return (
+        "destino-detalhe.html?destino=" +
+        encodeURIComponent(nomeDestino)
+    );
+
+}
+
+
+/* =====================================================
+   ATUALIZAR LINKS DOS DESTINOS
+===================================================== */
+
+function atualizarLinksDestinos() {
+
+    const logado = usuarioEstaLogado();
+
+    botoesExplorar.forEach(botao => {
+
+        const linkDestino = obterLinkDestino(botao);
+
+        botao.href =
+            logado && linkDestino
+                ? linkDestino
+                : "login.html";
+
+    });
+
+}
+
+
+/* =====================================================
+   ABRIR DETALHES DO DESTINO
+===================================================== */
+
+botoesExplorar.forEach(botao => {
+
+    botao.addEventListener("click", evento => {
+
         if (!usuarioEstaLogado()) {
 
-            window.location.href = "login.html";
+            evento.preventDefault();
+
+            direcionarParaLogin();
 
             return;
 
         }
 
-        // Identifica o card selecionado.
-        const card = botao.closest(".card-destino");
+        const linkDestino = obterLinkDestino(botao);
 
-        if (!card) {
+        if (!linkDestino) {
+
+            evento.preventDefault();
+
+            const mensagem =
+                "Não foi possível identificar o destino selecionado. Atualize a página e tente novamente.";
+
+            if (window.TripAvisos) {
+
+                window.TripAvisos.erro(mensagem);
+
+            } else {
+
+                mensagemResultados.textContent = mensagem;
+
+            }
+
             return;
+
         }
 
-        const nomeDestino = card.querySelector("h3").textContent.trim();
-
-        // Envia o nome do destino para a página de detalhes.
-        window.location.href =
-            "destino-detalhe.html?destino=" +
-            encodeURIComponent(nomeDestino);
+        botao.href = linkDestino;
 
     });
 
 });
 
+
+/* =====================================================
+   SINCRONIZAR SESSÃO ENTRE ABAS
+===================================================== */
+
+window.addEventListener("storage", evento => {
+
+    if (
+        evento.key === "usuario" ||
+        evento.key === null
+    ) {
+
+        atualizarLinksDestinos();
+
+    }
+
+});
+
+
+/* =====================================================
+   ATUALIZAR AO RETORNAR À PÁGINA
+===================================================== */
+
+window.addEventListener("pageshow", () => {
+
+    atualizarLinksDestinos();
+
+    filtrarDestinos();
+
+});
+
+
+/* =====================================================
+   INICIALIZAR PÁGINA
+===================================================== */
+
+atualizarLinksDestinos();
+
+filtrarDestinos();
+
+
+/* =====================================================
+   FIM - DESTINOS TRIPINSIGHT
+===================================================== */

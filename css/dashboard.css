@@ -1,4 +1,13 @@
 
+
+
+
+
+
+
+
+
+
 /* =========================================================
    TRIPINSIGHT | DASHBOARD
 ========================================================= */
@@ -119,7 +128,6 @@ img {
 
 .btn-principal,
 .btn-secundario,
-.btn-perigo,
 .btn-atualizar,
 .btn-hero-secundario,
 .btn-comunidade,
@@ -172,17 +180,6 @@ img {
     background: var(--azul-claro);
     color: var(--azul);
     border-color: var(--azul);
-}
-
-.btn-perigo {
-    background: #dc2626;
-    color: #ffffff;
-    border-color: #dc2626;
-}
-
-.btn-perigo:hover:not(:disabled) {
-    background: #b91c1c;
-    border-color: #b91c1c;
 }
 
 .btn-atualizar {
@@ -2744,72 +2741,14 @@ body:has(.modal-dashboard[open]) {
 }
 
 
-/* =========================================================
-   MODAL DE EXCLUSÃO
-========================================================= */
-
-.modal-exclusao {
-    max-width: 440px;
-}
-
-.modal-exclusao[open] {
-    display: block;
-    overflow-y: auto;
-}
-
-.exclusao-conteudo {
-    padding: 32px;
-    text-align: center;
-}
-
-.exclusao-icone {
-    width: 68px;
-    height: 68px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    margin: 0 auto 20px;
-
-    background: #fee2e2;
-    color: #dc2626;
-
-    border-radius: 50%;
-    font-size: 26px;
-}
-
-.exclusao-conteudo h2 {
-    color: var(--titulo);
-    font-size: 22px;
-    font-weight: 800;
-    line-height: 1.4;
-    margin-bottom: 12px;
-}
-
-.exclusao-conteudo > p {
-    color: var(--texto-secundario);
-    font-size: 13px;
-    line-height: 1.8;
-    margin-bottom: 25px;
-    overflow-wrap: anywhere;
-}
-
-.exclusao-acoes {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-
 
 /* =========================================================
-   MENSAGENS E NOTIFICAÇÕES
+   MENSAGENS AUXILIARES
 ========================================================= */
 
 .mensagem-dashboard,
 .mensagem-despesa,
-.mensagem-gerenciamento,
-.mensagem-exclusao {
+.mensagem-gerenciamento {
     padding: 14px 17px;
     border: 1px solid var(--borda);
     border-radius: 10px;
@@ -2830,14 +2769,9 @@ body:has(.modal-dashboard[open]) {
     margin-top: 20px;
 }
 
-.mensagem-exclusao {
-    margin-bottom: 18px;
-}
-
 .mensagem-dashboard.sucesso,
 .mensagem-despesa.sucesso,
-.mensagem-gerenciamento.sucesso,
-.mensagem-exclusao.sucesso {
+.mensagem-gerenciamento.sucesso {
     background: #ecfdf5;
     border-color: #a7f3d0;
     color: #065f46;
@@ -2845,8 +2779,7 @@ body:has(.modal-dashboard[open]) {
 
 .mensagem-dashboard.erro,
 .mensagem-despesa.erro,
-.mensagem-gerenciamento.erro,
-.mensagem-exclusao.erro {
+.mensagem-gerenciamento.erro {
     background: #fff1f2;
     border-color: #fecdd3;
     color: #9f1239;
@@ -3053,8 +2986,7 @@ html[data-tema="escuro"] .mensagem-exclusao.sucesso {
 
 html[data-tema="escuro"] .mensagem-dashboard.erro,
 html[data-tema="escuro"] .mensagem-despesa.erro,
-html[data-tema="escuro"] .mensagem-gerenciamento.erro,
-html[data-tema="escuro"] .mensagem-exclusao.erro {
+html[data-tema="escuro"] .mensagem-gerenciamento.erro {
     background: #4c1d2c;
     border-color: #9f1239;
     color: #fecdd3;
@@ -3064,11 +2996,6 @@ html[data-tema="escuro"] .btn-excluir-viagem:hover,
 html[data-tema="escuro"] .btn-excluir-despesa:hover {
     background: #4c1d2c;
     border-color: #be123c;
-    color: #fda4af;
-}
-
-html[data-tema="escuro"] .exclusao-icone {
-    background: #4c1d2c;
     color: #fda4af;
 }
 
@@ -3164,7 +3091,6 @@ html[data-alto-contraste="true"] .tag {
 
 html[data-alto-contraste="true"] .btn-principal,
 html[data-alto-contraste="true"] .btn-secundario,
-html[data-alto-contraste="true"] .btn-perigo,
 html[data-alto-contraste="true"] .btn-gerenciar-viagem,
 html[data-alto-contraste="true"] .btn-hero-secundario,
 html[data-alto-contraste="true"] .btn-comunidade,
@@ -3226,10 +3152,7 @@ html[data-alto-contraste="true"] .grafico-centro {
 html[data-alto-contraste="true"] .mensagem-dashboard,
 html[data-alto-contraste="true"] .mensagem-despesa,
 html[data-alto-contraste="true"] .mensagem-gerenciamento,
-html[data-alto-contraste="true"] .mensagem-exclusao,
-html[data-alto-contraste="true"] .aviso-sem-orcamento,
-html[data-alto-contraste="true"] .notificacao,
-html[data-alto-contraste="true"] .notificacao-dashboard {
+html[data-alto-contraste="true"] .aviso-sem-orcamento {
     background: #000000 !important;
     color: #ffffff !important;
     border: 1px solid #ffff00 !important;
@@ -3797,20 +3720,6 @@ html[data-alto-contraste="true"] :focus-visible {
 
         padding-top: 10px;
         border-top: 1px solid var(--borda);
-    }
-
-    .exclusao-conteudo {
-        padding: 25px 20px;
-    }
-
-    .exclusao-acoes {
-        grid-template-columns: 1fr;
-    }
-
-    .notificacoes-dashboard {
-        right: 13px;
-        bottom: 13px;
-        width: calc(100% - 26px);
     }
 
 }
@@ -4703,3 +4612,76 @@ html[data-reduzir-animacoes="true"]
 /* =========================================================
    FIM DA COMPARAÇÃO FINANCEIRA
 ========================================================= */
+/* =========================================================
+   ATUALIZAÇÃO DA PREVISÃO DE GASTOS
+========================================================= */
+.previsao-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px;
+    margin: 18px 0;
+    background: var(--azul-claro);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+}
+.previsao-acoes > div { flex: 1 1 230px; min-width: 0; }
+.previsao-acoes h4, .area-formulario-previsao h4 {
+    color: var(--titulo);
+    font-size: 16px;
+    margin: 0 0 6px;
+}
+.previsao-acoes p, #instrucaoFormularioPrevisao {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 0;
+}
+.area-formulario-previsao {
+    padding: 22px;
+    margin: 18px 0;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+}
+#camposPrevisao { border: 0; padding: 0; margin: 20px 0 0; min-width: 0; }
+#camposPrevisao legend { color: var(--titulo); font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+.previsao-campos { gap: 18px; }
+.previsao-campos small { color: var(--texto-secundario); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.previsao-campos small:empty { display: none; }
+.previsao-resumo {
+    display: grid;
+    gap: 7px;
+    margin: 22px 0 16px;
+    padding: 20px;
+    background: var(--superficie-secundaria);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+.previsao-resumo > span { color: var(--texto-secundario); font-size: 13px; font-weight: 600; }
+.previsao-resumo > strong { color: var(--azul); font-size: clamp(23px, 4vw, 30px); font-variant-numeric: tabular-nums; }
+.previsao-resumo p { color: var(--texto); font-size: 13px; line-height: 1.55; margin: 0; }
+.previsao-resumo p:empty { display: none; }
+#mensagemPrevisao { margin: 14px 0; padding: 12px; border: 1px solid var(--borda); border-radius: 9px; color: var(--texto); background: var(--superficie-secundaria); font-size: 13px; }
+#mensagemPrevisao.erro { border-color: #dc2626; }
+#mensagemPrevisao.sucesso { border-color: #16a34a; }
+.area-formulario-previsao .acoes-formulario-despesa { margin-top: 18px; flex-wrap: wrap; }
+.previsao-acoes button:disabled, .area-formulario-previsao button:disabled { opacity: .6; cursor: not-allowed; }
+.historico-previsoes { margin-top: 20px; padding: 16px; border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); }
+.historico-previsoes summary { cursor: pointer; color: var(--titulo); font-weight: 700; font-size: 14px; line-height: 1.5; }
+.historico-previsoes ol { padding-left: 24px; margin: 16px 0 0; color: var(--texto); }
+.historico-previsoes li { padding: 12px 4px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.historico-previsoes li + li { border-top: 1px solid var(--borda); }
+.previsao-acoes button:focus-visible, .area-formulario-previsao button:focus-visible, .historico-previsoes summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 4px; }
+#previsaoAcoes[hidden], #areaFormularioPrevisao[hidden], #mensagemPrevisao[hidden], #historicoPrevisoes[hidden] { display: none !important; }
+@media (max-width: 600px) {
+    .previsao-campos { grid-template-columns: minmax(0, 1fr); }
+    .previsao-acoes, .area-formulario-previsao { padding: 15px; }
+    .previsao-acoes > button, .area-formulario-previsao .acoes-formulario-despesa > button { width: 100%; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .area-formulario-previsao *, .previsao-acoes *, .historico-previsoes * { transition: none !important; animation: none !important; }
+}

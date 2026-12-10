@@ -1,4 +1,6 @@
 
+
+
 /* =========================================================
    TRIPINSIGHT | PLANEJAMENTO DE VIAGEM
    ========================================================= */
@@ -571,30 +573,55 @@
 
 
     /* =====================================================
-       MENSAGENS
-       ===================================================== */
+   MENSAGENS PERSONALIZADAS
+===================================================== */
+
+    let removerAvisoAtual = null;
 
     function mostrarMensagem(texto, tipo = "info") {
 
-        mensagemPlanejamento.hidden = false;
+        limparMensagem();
 
-        mensagemPlanejamento.className =
-            `mensagem-planejamento ${tipo}`;
+        /* MANTER MENSAGENS DE CARREGAMENTO NO FORMULÁRIO */
 
-        mensagemPlanejamento.textContent = texto;
+        if (tipo === "carregando" || !window.TripAvisos) {
 
-        mensagemPlanejamento.setAttribute(
+            mensagemPlanejamento.hidden = false;
 
-            "role",
+            mensagemPlanejamento.className =
+                `mensagem-planejamento ${tipo}`;
 
-            tipo === "erro" ? "alert" : "status"
+            mensagemPlanejamento.textContent = texto;
 
+            mensagemPlanejamento.setAttribute(
+                "role",
+                tipo === "erro" ? "alert" : "status"
+            );
+
+            return;
+
+        }
+
+
+        /* UTILIZAR SISTEMA COMPARTILHADO */
+
+        removerAvisoAtual = window.TripAvisos.mostrar(
+            texto,
+            { tipo }
         );
 
     }
 
 
     function limparMensagem() {
+
+        if (removerAvisoAtual) {
+
+            removerAvisoAtual();
+
+            removerAvisoAtual = null;
+
+        }
 
         mensagemPlanejamento.hidden = true;
 
@@ -1606,6 +1633,7 @@
         atualizarProgresso();
 
         atualizarSituacaoSimulacao();
+        atualizarAvisoEstimativaEdicao();
 
     }
 
@@ -1823,6 +1851,10 @@
 
         }
 
+        if (Boolean(dataIda.value) !== Boolean(dataVolta.value)) {
+            return mostrarErroCampo(!dataIda.value ? dataIda : dataVolta, "Informe as duas datas ou deixe ambas em branco.");
+        }
+
         if (!obterQuantidade()) {
 
             return mostrarErroCampo(
@@ -1867,11 +1899,20 @@
 
         if (!formulario.checkValidity()) {
 
-            formulario.reportValidity();
+        const campoInvalido = formulario.querySelector(
+            "input:invalid, select:invalid, textarea:invalid"
+        );
 
-            return false;
+        return mostrarErroCampo(
 
-        }
+            campoInvalido,
+
+            campoInvalido?.validationMessage ||
+            "Confira os campos do planejamento."
+
+        );
+
+    }
 
         return true;
 
@@ -1931,7 +1972,51 @@
        PREENCHER PLANEJAMENTO EXISTENTE
        ===================================================== */
 
+    let estimativaEdicao = null;
+    let dadosOriginaisEdicao = null;
+    let avisoEstimativaEdicao = null;
+
+    function alteracoesEstimativaEdicao() {
+        if (!dadosOriginaisEdicao) return [];
+        const atual = montarDadosPlanejamento();
+        const anterior = estimativaEdicao || dadosOriginaisEdicao;
+        const campos = [];
+        if ((atual.destino_slug || normalizarTexto(atual.destino)) !==
+            (anterior.destino_slug || normalizarTexto(anterior.destino || dadosOriginaisEdicao.destino))) campos.push("destino");
+        if ((atual.data_ida || null) !== (anterior.data_ida || null) ||
+            (atual.data_volta || null) !== (anterior.data_volta || null)) campos.push("datas");
+        const total = estimativaEdicao ? Number(anterior.quantidade_adultos) + Number(anterior.quantidade_criancas) : Number(anterior.quantidade_viajantes);
+        if (atual.quantidade_viajantes !== total) campos.push("viajantes");
+        if (normalizarEstiloSimulacao(atual.estilo_viagem) !== normalizarEstiloSimulacao(anterior.estilo_viagem)) campos.push("estilo");
+        return campos;
+    }
+
+    function atualizarAvisoEstimativaEdicao() {
+        if (!modoEdicao || !dadosOriginaisEdicao) return;
+        if (!avisoEstimativaEdicao) {
+            avisoEstimativaEdicao = document.createElement("section");
+            avisoEstimativaEdicao.setAttribute("role", "status");
+            Object.assign(avisoEstimativaEdicao.style, {
+                padding: "16px", marginBottom: "20px", border: "1px solid currentColor",
+                borderRadius: "12px", lineHeight: "1.6"
+            });
+            formulario.prepend(avisoEstimativaEdicao);
+        }
+        const campos = alteracoesEstimativaEdicao();
+        const possui = Boolean(estimativaEdicao || dadosOriginaisEdicao.possui_estimativa);
+        avisoEstimativaEdicao.hidden = !possui;
+        if (!possui) return;
+        avisoEstimativaEdicao.style.background = campos.length ? "#fef3c7" : "#eff6ff";
+        avisoEstimativaEdicao.style.color = campos.length ? "#92400e" : "#1e3a8a";
+        avisoEstimativaEdicao.textContent = campos.length
+            ? "Atenção: a previsão anterior pode não corresponder à viagem atual (" + campos.join(", ") + "). Você pode salvar e revisar a previsão no gerenciamento da viagem. O histórico e as despesas não serão enviados para alteração."
+            : "Sua previsão de gastos está vinculada à viagem. Alterações no orçamento pessoal não modificam a estimativa. Para atualizar valores previstos, use o gerenciamento da viagem.";
+    }
+
     function preencherPlanejamento(viagem) {
+        dadosOriginaisEdicao = viagem;
+        estimativaEdicao = viagem.estimativa_atual || (Array.isArray(viagem.estimativas) ? viagem.estimativas.slice().sort((a,b) => Number(b.versao)-Number(a.versao))[0] : null);
+
 
         nomeViagem.value = viagem.nome_viagem || "";
 
@@ -2112,12 +2197,89 @@
 
 
     /* =====================================================
-       CRIAR OU ATUALIZAR PLANEJAMENTO
-       ===================================================== */
+    CONFIRMAÇÕES COMPARTILHADAS
+    ===================================================== */
+
+    let confirmacaoAberta = false;
+
+    async function confirmarNoSite(
+        titulo,
+        mensagem,
+        textoConfirmar,
+        detalhes = []
+    ) {
+
+        if (confirmacaoAberta || !verificarSessao()) {
+
+            return false;
+
+        }
+
+        if (!window.TripAvisos) {
+
+            mostrarMensagem(
+                "Não foi possível carregar a confirmação. " +
+                "Atualize a página e tente novamente.",
+                "erro"
+            );
+
+            return false;
+
+        }
+
+        confirmacaoAberta = true;
+
+        const removendoSimulacao =
+            textoConfirmar === "Remover simulação";
+
+        try {
+
+            const confirmou = await window.TripAvisos.confirmar({
+
+                titulo: titulo,
+
+                mensagem: mensagem,
+
+                detalhes: detalhes,
+
+                textoConfirmar: textoConfirmar,
+
+                textoCancelar: removendoSimulacao
+                    ? "Manter simulação"
+                    : "Voltar à edição",
+
+                perigoso: removendoSimulacao
+
+            });
+            
+            return confirmou && verificarSessao();
+
+        } catch (erro) {
+
+            console.error(
+                "Erro ao abrir confirmação:",
+                erro
+            );
+
+            mostrarMensagem(
+                "Não foi possível abrir a confirmação.",
+                "erro"
+            );
+
+            return false;
+
+        } finally {
+
+            confirmacaoAberta = false;
+
+        }
+
+    }
 
     async function salvarPlanejamento(evento) {
 
         evento.preventDefault();
+        if (confirmacaoAberta) return;
 
         if (
 
@@ -2189,6 +2351,16 @@
 
         }
 
+        if (modoEdicao && (estimativaEdicao || dadosOriginaisEdicao?.possui_estimativa) && alteracoesEstimativaEdicao().length) {
+            if (!await confirmarNoSite(
+                "Sua viagem mudou!",
+                "Você alterou informações que podem influenciar a previsão de gastos.",
+                "Salvar alterações",
+                ["Seu planejamento será atualizado.", "O histórico e as despesas serão mantidos.", "Revise a previsão no gerenciamento da viagem após salvar."]
+            )) return;
+            if (!verificarSessao()) return;
+        }
+
         salvando = true;
 
         atualizarEstadoFormulario();
@@ -2233,17 +2405,6 @@
 
             limparSimulacaoSalva();
 
-            mostrarMensagem(
-
-                modoEdicao
-
-                    ? "Seu planejamento foi atualizado com sucesso!"
-
-                    : "Seu planejamento foi criado com sucesso!",
-
-                "sucesso"
-
-            );
 
             definirTexto(
 
@@ -2253,8 +2414,33 @@
 
             );
 
-            window.location.replace("dashboard.html");
+            if (window.TripAvisos) {
 
+                window.TripAvisos.redirecionar(
+
+                    "dashboard.html",
+
+                    modoEdicao
+
+                        ? "Seu planejamento foi atualizado com sucesso!"
+
+                        : "Seu planejamento foi criado com sucesso!",
+
+                    {
+
+                        tipo: "sucesso",
+
+                        substituirHistorico: true
+
+                    }
+
+                );
+
+} else {
+
+    window.location.replace("dashboard.html");
+
+}
         } catch (erro) {
 
             console.error(
@@ -2849,21 +3035,21 @@
 
         botaoRemover.textContent = "Remover simulação";
 
-        botaoRemover.addEventListener("click", function () {
+        botaoRemover.addEventListener("click", async function () {
 
             if (salvando || carregando) {
                 return;
             }
 
-            const confirmou = window.confirm(
+            const confirmou = await confirmarNoSite("Remover simulação?", "Os campos preenchidos serão mantidos, mas a estimativa não será vinculada ao novo planejamento.", "Remover simulação");
 
-                "Deseja desvincular a estimativa deste " +
-                "planejamento? Os campos preenchidos " +
-                "serão mantidos."
-
-            );
-
-            if (!confirmou) {
+            if (
+                !confirmou ||
+                !verificarSessao() ||
+                salvando ||
+                carregando ||
+                !simulacaoImportada
+            ) {
                 return;
             }
 
@@ -3157,10 +3343,6 @@
         simulacaoImportada = null;
 
     }
-
-    /* =====================================================
-       INICIALIZAÇÃO DA PÁGINA
-       ===================================================== */
 
     /* =====================================================
        INICIALIZAÇÃO DA PÁGINA

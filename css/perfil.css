@@ -692,6 +692,11 @@ main {
     color: var(--azul-escuro);
 }
 
+.mensagem-perfil.atencao {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: var(--amarelo);
+}
 
 /* =====================================================
    MINHAS EXPERIÊNCIAS
@@ -1860,6 +1865,17 @@ main {
 .campo-edicao textarea:focus {
     border-color: var(--azul);
     box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
+}
+
+.campo-edicao input[aria-invalid="true"],
+.campo-edicao textarea[aria-invalid="true"] {
+    border-color: var(--vermelho);
+}
+
+.campo-edicao input[aria-invalid="true"]:focus,
+.campo-edicao textarea[aria-invalid="true"]:focus {
+    border-color: var(--vermelho);
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.10);
 }
 
 

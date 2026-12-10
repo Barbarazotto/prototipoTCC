@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -23,7 +22,7 @@
     <link rel="stylesheet" href="../CSS/dashboard.css">
     <link rel="stylesheet" href="../CSS/header.css">
     <link rel="stylesheet" href="../CSS/preferencias.css">
-
+    <link rel="stylesheet" href="../CSS/avisos.css">
     <!-- ÍCONES -->
 
     <link rel="stylesheet"
@@ -2229,11 +2228,105 @@
                         </h3>
 
                         <p>
-                            Acompanhe a diferença entre os valores
-                            estimados e os gastos registrados.
+                            Compare a previsão de gastos com o dinheiro que você realmente gastou.
+                            Seu orçamento é o limite que você definiu para a viagem.
                         </p>
 
                     </div>
+
+                    <!-- ATUALIZAÇÃO DA PREVISÃO DE GASTOS -->
+                    <div class="previsao-acoes" id="previsaoAcoes" hidden>
+                        <div>
+                            <h4>Os preços da sua viagem mudaram?</h4>
+                            <p>Atualize os valores previstos sem alterar seu orçamento ou as despesas registradas.</p>
+                        </div>
+                        <button type="button" class="btn-secundario" id="abrirFormularioPrevisao" aria-expanded="false" aria-controls="areaFormularioPrevisao" disabled>
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                            Atualizar previsão de gastos
+                        </button>
+                    </div>
+
+                    <section class="area-formulario-previsao" id="areaFormularioPrevisao" aria-labelledby="tituloFormularioPrevisao" hidden>
+                        <h4 id="tituloFormularioPrevisao">Atualizar previsão de gastos</h4>
+                        <p id="instrucaoFormularioPrevisao">Informe o custo total de cada categoria para toda a viagem. Deixe em branco os valores ainda desconhecidos e informe zero somente quando não houver custo.</p>
+                        <form id="formPrevisao"
+                            aria-describedby="instrucaoFormularioPrevisao"
+                            novalidate>
+                            <fieldset id="camposPrevisao" disabled>
+                                <legend>Valores previstos em reais</legend>
+                                <div class="grade-campos previsao-campos">
+                                    <div class="campo">
+                                        <label for="previsao-hospedagem">Hospedagem</label>
+                                        <div class="campo-moeda">
+                                            <span aria-hidden="true">R$</span>
+                                            <input type="number" id="previsao-hospedagem" name="hospedagem" min="0" max="9999999999.99" step="0.01" placeholder="Não informado" aria-describedby="previsao-info-hospedagem">
+                                        </div>
+                                        <small id="previsao-info-hospedagem"></small>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="previsao-alimentacao">Alimentação</label>
+                                        <div class="campo-moeda">
+                                            <span aria-hidden="true">R$</span>
+                                            <input type="number" id="previsao-alimentacao" name="alimentacao" min="0" max="9999999999.99" step="0.01" placeholder="Não informado" aria-describedby="previsao-info-alimentacao">
+                                        </div>
+                                        <small id="previsao-info-alimentacao"></small>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="previsao-transporte">Transporte</label>
+                                        <div class="campo-moeda">
+                                            <span aria-hidden="true">R$</span>
+                                            <input type="number" id="previsao-transporte" name="transporte" min="0" max="9999999999.99" step="0.01" placeholder="Não informado" aria-describedby="previsao-info-transporte">
+                                        </div>
+                                        <small id="previsao-info-transporte"></small>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="previsao-passeios">Passeios e atrações</label>
+                                        <div class="campo-moeda">
+                                            <span aria-hidden="true">R$</span>
+                                            <input type="number" id="previsao-passeios" name="passeios" min="0" max="9999999999.99" step="0.01" placeholder="Não informado" aria-describedby="previsao-info-passeios">
+                                        </div>
+                                        <small id="previsao-info-passeios"></small>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="previsao-passagens">Passagens</label>
+                                        <div class="campo-moeda">
+                                            <span aria-hidden="true">R$</span>
+                                            <input type="number" id="previsao-passagens" name="passagens" min="0" max="9999999999.99" step="0.01" placeholder="Não informado" aria-describedby="previsao-info-passagens">
+                                        </div>
+                                        <small id="previsao-info-passagens"></small>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="previsao-taxas">Taxas</label>
+                                        <div class="campo-moeda">
+                                            <span aria-hidden="true">R$</span>
+                                            <input type="number" id="previsao-taxas" name="taxas" min="0" max="9999999999.99" step="0.01" placeholder="Não informado" aria-describedby="previsao-info-taxas">
+                                        </div>
+                                        <small id="previsao-info-taxas"></small>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="previsao-outros">Outros gastos</label>
+                                        <div class="campo-moeda">
+                                            <span aria-hidden="true">R$</span>
+                                            <input type="number" id="previsao-outros" name="outros" min="0" max="9999999999.99" step="0.01" placeholder="Não informado" aria-describedby="previsao-info-outros">
+                                        </div>
+                                        <small id="previsao-info-outros"></small>
+                                    </div>
+                                </div>
+                                <div class="previsao-resumo" aria-live="polite">
+                                    <span id="rotuloTotalPrevisao">Nova previsão de gastos</span>
+                                    <strong id="totalNovaPrevisao">--</strong>
+                                    <p id="pendenciasNovaPrevisao"></p>
+                                    <p id="margemNovaPrevisao"></p>
+                                </div>
+                                <p class="comparacao-nota-individual">A estimativa original será preservada no histórico. Seu orçamento e seus gastos reais não serão alterados.</p>
+                                <div id="mensagemPrevisao" role="status" aria-live="polite" hidden></div>
+                                <div class="acoes-formulario-despesa">
+                                    <button type="button" class="btn-secundario" id="cancelarPrevisao">Cancelar</button>
+                                    <button type="submit" class="btn-principal" id="salvarPrevisao">Salvar nova previsão</button>
+                                </div>
+                            </fieldset>
+                        </form>
+                    </section>
 
                     <!-- SEM ESTIMATIVA -->
 
@@ -2502,6 +2595,12 @@
 
                         </div>
 
+                        <details class="historico-previsoes" id="historicoPrevisoes" hidden>
+                            <summary>Histórico das previsões de gastos</summary>
+                            <p>Consulte as versões anteriores da sua previsão.</p>
+                            <ol id="listaHistoricoPrevisoes"></ol>
+                        </details>
+
                         <p class="comparacao-nota-individual"
                             id="notaComparacaoIndividual">
 
@@ -2597,8 +2696,7 @@
                         </div>
 
 
-                        <form id="formDespesa">
-
+                        <form id="formDespesa" novalidate>
                             <div class="campo">
 
                                 <label for="descricaoDespesa">
@@ -3038,79 +3136,6 @@
     </template>
 
 
-    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO -->
-
-    <dialog class="modal-dashboard modal-exclusao"
-        id="modalConfirmarExclusao"
-        aria-labelledby="tituloConfirmarExclusao"
-        aria-describedby="textoConfirmarExclusao">
-
-        <div class="exclusao-conteudo">
-
-            <div class="exclusao-icone">
-
-                <i class="fa-regular fa-trash-can"
-                    aria-hidden="true"></i>
-
-            </div>
-
-            <h2 id="tituloConfirmarExclusao">
-
-                Excluir planejamento?
-
-            </h2>
-
-            <p id="textoConfirmarExclusao">
-
-                Esta ação não poderá ser desfeita.
-
-            </p>
-
-            <div class="mensagem-exclusao"
-                id="mensagemExclusao"
-                role="alert"
-                hidden>
-
-            </div>
-
-            <div class="exclusao-acoes">
-
-                <button type="button"
-                    class="btn-secundario"
-                    id="cancelarExclusao">
-
-                    Cancelar
-
-                </button>
-
-                <button type="button"
-                    class="btn-perigo"
-                    id="confirmarExclusao">
-
-                    <i class="fa-regular fa-trash-can"
-                        aria-hidden="true"></i>
-
-                    Confirmar exclusão
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </dialog>
-
-
-    <!-- NOTIFICAÇÕES -->
-
-    <div class="notificacoes-dashboard"
-        id="notificacoesDashboard"
-        aria-live="polite"
-        aria-atomic="false">
-
-    </div>
-
-
     <!-- RODAPÉ -->
 
     <footer class="footer">
@@ -3142,8 +3167,15 @@
 
     <script src="../JS/header.js"></script>
 
+    <script src="../JS/avisos.js"></script>
+
     <script src="../JS/dashboard.js"></script>
+
+
 
 </body>
 
 </html>
+
+
+

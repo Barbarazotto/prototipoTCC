@@ -1,4 +1,11 @@
 
+
+
+
+
+
+
+
 const API_URL = "http://127.0.0.1:8000";
 
 
@@ -86,6 +93,60 @@ const favoritosEmProcessamento = new Set();
 const experienciasEmExclusao = new Set();
 
 const comentariosEmProcessamento = new Set();
+let confirmacaoExperienciasAberta = false;
+
+function avisoExperiencia(texto, tipo = "info", elemento = mensagemFormulario, classe = "mensagem") {
+    if (elemento) {
+        elemento.textContent = "";
+        elemento.className = classe;
+    }
+    if (!texto) return;
+    if (window.TripAvisos) {
+        window.TripAvisos.mostrar(texto, { tipo });
+    } else if (elemento && (elemento !== mensagemFormulario || areaFormulario.classList.contains("aberto"))) {
+        elemento.textContent = texto;
+        elemento.className = `${classe} ${tipo}`;
+    } else {
+        let aviso = document.getElementById("avisoExperienciasAlternativo");
+        if (!aviso) {
+            aviso = document.createElement("p");
+            aviso.id = "avisoExperienciasAlternativo";
+            listaExperiencias.before(aviso);
+        }
+        aviso.className = `mensagem ${tipo}`;
+        aviso.setAttribute("role", tipo === "erro" ? "alert" : "status");
+        aviso.textContent = texto;
+    }
+}
+
+async function confirmarExperiencias(titulo, mensagem, textoConfirmar) {
+    if (confirmacaoExperienciasAberta || !verificarSessao()) return false;
+    if (!window.TripAvisos) {
+        avisoExperiencia("Não foi possível abrir a confirmação. Atualize a página.", "erro");
+        return false;
+    }
+    confirmacaoExperienciasAberta = true;
+    try {
+        return await window.TripAvisos.confirmar({
+            titulo, mensagem, textoConfirmar, textoCancelar: "Cancelar", perigoso: true
+        }) && verificarSessao();
+    } catch (erro) {
+        avisoExperiencia("Não foi possível abrir a confirmação.", "erro");
+        return false;
+    } finally {
+        confirmacaoExperienciasAberta = false;
+    }
+}
+
+let estadoInicialFormulario = "";
+function estadoFormulario() {
+    return JSON.stringify([campoDestino.value, campoTitulo.value, campoRelato.value, campoGastoTotal.value, campoAvaliacao.value]);
+}
+async function confirmarDescarte() {
+    if (confirmacaoExperienciasAberta || salvandoExperiencia) return false;
+    if (!areaFormulario.classList.contains("aberto") || estadoFormulario() === estadoInicialFormulario) return true;
+    return confirmarExperiencias("Descartar alterações?", "As informações não salvas serão perdidas.", "Descartar alterações");
+}
 
 
 /* =====================================================
@@ -199,7 +260,8 @@ function abrirAreaFormulario() {
     });
 }
 
-abrirFormulario.addEventListener("click", () => {
+abrirFormulario.addEventListener("click", async () => {
+    if (!await confirmarDescarte() || !verificarSessao()) return;
 
     if (salvandoExperiencia) {
         return;
@@ -208,6 +270,7 @@ abrirFormulario.addEventListener("click", () => {
     limparModoEdicao();
 
     formExperiencia.reset();
+    estadoInicialFormulario = estadoFormulario();
 
     mostrarMensagem("", "");
 
@@ -265,12 +328,12 @@ function fecharAreaFormulario() {
 
 fecharFormulario.addEventListener(
     "click",
-    fecharAreaFormulario
+    async () => { if (await confirmarDescarte()) fecharAreaFormulario(); }
 );
 
 cancelarFormulario.addEventListener(
     "click",
-    fecharAreaFormulario
+    async () => { if (await confirmarDescarte()) fecharAreaFormulario(); }
 );
 
 
@@ -491,20 +554,8 @@ function atualizarBotoesFavoritos() {
    MENSAGEM DOS FAVORITOS
 ===================================================== */
 
-function mostrarMensagemFavorito(
-    elemento,
-    texto,
-    tipo = ""
-) {
-
-    if (!elemento) {
-        return;
-    }
-
-    elemento.textContent = texto;
-
-    elemento.className =
-        `mensagem-favorito-experiencia ${tipo}`.trim();
+function mostrarMensagemFavorito(elemento, texto, tipo = "") {
+    avisoExperiencia(texto, tipo || "info", elemento, "mensagem-favorito-experiencia");
 }
 
 
@@ -774,25 +825,8 @@ function atualizarContadorComentarios(
    COMENTÁRIOS - MENSAGENS
 ===================================================== */
 
-function mostrarMensagemComentario(
-    elemento,
-    texto,
-    tipo = ""
-) {
-
-    if (!elemento) {
-        return;
-    }
-
-    elemento.textContent = texto;
-
-    elemento.className =
-        `mensagem-comentario ${tipo}`.trim();
-
-    elemento.setAttribute(
-        "role",
-        tipo === "erro" ? "alert" : "status"
-    );
+function mostrarMensagemComentario(elemento, texto, tipo = "") {
+    avisoExperiencia(texto, tipo || "info", elemento, "mensagem-comentario");
 }
 
 
@@ -1229,7 +1263,10 @@ function configurarComentarios(
 
     campoComentario.addEventListener(
         "input",
-        atualizarLimiteComentario
+        () => {
+            campoComentario.removeAttribute("aria-invalid");
+            atualizarLimiteComentario();
+        }
     );
 
     atualizarLimiteComentario();
@@ -1475,6 +1512,7 @@ function configurarComentarios(
        PUBLICAR COMENTÁRIO
     ================================================= */
 
+    formComentario.noValidate = true;
     formComentario.addEventListener(
         "submit",
         async event => {
@@ -1500,6 +1538,7 @@ function configurarComentarios(
             /* VALIDAR COMENTÁRIO */
 
             if (!texto) {
+                campoComentario.setAttribute("aria-invalid", "true");
 
                 mostrarMensagemComentario(
                     mensagemComentario,
@@ -1513,6 +1552,8 @@ function configurarComentarios(
             }
 
             if (texto.length > 1000) {
+                campoComentario.setAttribute("aria-invalid", "true");
+                campoComentario.focus();
 
                 mostrarMensagemComentario(
                     mensagemComentario,
@@ -1652,11 +1693,9 @@ function configurarComentarios(
         const comentarioId =
             String(comentario.id);
 
-        const confirmar = confirm(
-            "Tem certeza de que deseja excluir este comentário?"
-        );
+        const confirmar = await confirmarExperiencias("Excluir comentário?", "Este comentário será removido permanentemente.", "Excluir comentário");
 
-        if (!confirmar) {
+        if (!confirmar || salvandoComentario || carregandoComentarios || carregandoExperiencias || salvandoExperiencia || experienciasEmExclusao.size || comentariosEmExclusao.size || !botao.isConnected) {
             return;
         }
 
@@ -1809,13 +1848,10 @@ function configurarInteracoesExperiencia(
 
         if (!favoritosCarregados) {
 
-            mostrarMensagemFavorito(
-                mensagemFavorito,
-
-                "Não foi possível consultar os favoritos. Clique no coração para tentar novamente.",
-
-                "erro"
-            );
+            if (mensagemFavorito) {
+                mensagemFavorito.textContent = "Não foi possível consultar os favoritos. Clique no coração para tentar novamente.";
+                mensagemFavorito.classList.add("erro");
+            }
         }
 
         botaoFavorito.addEventListener(
@@ -2443,7 +2479,7 @@ function criarCardExperiencia(experiencia) {
    EDITAR EXPERIÊNCIA
 ===================================================== */
 
-function editarExperiencia(experiencia) {
+async function editarExperiencia(experiencia) {
 
     if (
         !verificarSessao() ||
@@ -2462,6 +2498,7 @@ function editarExperiencia(experiencia) {
         return;
     }
 
+    if (!await confirmarDescarte() || !verificarSessao() || salvandoExperiencia || experienciasEmExclusao.has(String(experiencia.id))) return;
     experienciaEditandoId = experiencia.id;
 
     campoDestino.value =
@@ -2491,6 +2528,7 @@ function editarExperiencia(experiencia) {
             "Atualize as informações da sua publicação.";
     }
 
+    estadoInicialFormulario = estadoFormulario();
     botaoEnviar.innerText =
         "Salvar alterações";
 
@@ -2523,18 +2561,14 @@ async function excluirExperiencia(
         comentariosEmProcessamento.size > 0
     ) {
 
-        alert(
-            "Aguarde a conclusão da operação atual."
-        );
+        avisoExperiencia("Aguarde a conclusão da operação atual.", "atencao");
 
         return;
     }
 
-    const confirmar = confirm(
-        "Tem certeza de que deseja excluir esta experiência? Essa ação não poderá ser desfeita."
-    );
+    const confirmar = await confirmarExperiencias("Excluir experiência?", "Esta publicação será excluída permanentemente. Essa ação não poderá ser desfeita.", "Excluir experiência");
 
-    if (!confirmar) {
+    if (!confirmar || salvandoExperiencia || carregandoExperiencias || experienciasEmExclusao.size || favoritosEmProcessamento.size || comentariosEmProcessamento.size || (botao && !botao.isConnected)) {
         return;
     }
 
@@ -2571,9 +2605,7 @@ async function excluirExperiencia(
             fecharAreaFormulario();
         }
 
-        alert(
-            "Experiência excluída com sucesso!"
-        );
+        avisoExperiencia("Experiência excluída com sucesso!", "sucesso");
 
         await carregarExperiencias();
 
@@ -2584,10 +2616,7 @@ async function excluirExperiencia(
             erro
         );
 
-        alert(
-            erro.message ||
-            "Ocorreu um erro ao excluir a experiência."
-        );
+        avisoExperiencia(erro.message || "Ocorreu um erro ao excluir a experiência.", "erro");
 
     } finally {
 
@@ -2607,6 +2636,7 @@ async function excluirExperiencia(
    PUBLICAR OU ATUALIZAR EXPERIÊNCIA
 ===================================================== */
 
+formExperiencia.noValidate = true;
 formExperiencia.addEventListener(
     "submit",
 
@@ -2636,6 +2666,37 @@ formExperiencia.addEventListener(
             return;
         }
 
+        const camposPublicacao = [
+            campoDestino,
+            campoTitulo,
+            campoRelato,
+            campoGastoTotal,
+            campoAvaliacao
+        ];
+
+        camposPublicacao.forEach(campo => {
+            campo.removeAttribute("aria-invalid");
+        });
+
+        const invalido = camposPublicacao.find(campo =>
+            campo.willValidate && !campo.validity.valid
+        );
+
+        if (invalido) {
+
+            invalido.setAttribute("aria-invalid", "true");
+
+            mostrarMensagem(
+                invalido.validationMessage ||
+                "Confira os campos obrigatórios.",
+                "erro"
+            );
+
+            invalido.focus();
+
+            return;
+
+        }
         const destino =
             campoDestino.value.trim();
 
@@ -2656,12 +2717,23 @@ formExperiencia.addEventListener(
 
         if (!destino || !titulo || !relato) {
 
+            const campoInvalido = !destino
+                ? campoDestino
+                : !titulo
+                    ? campoTitulo
+                    : campoRelato;
+
+            campoInvalido.setAttribute("aria-invalid", "true");
+
             mostrarMensagem(
                 "Preencha os campos obrigatórios.",
                 "erro"
             );
 
+            campoInvalido.focus();
+
             return;
+
         }
 
         if (
@@ -2781,22 +2853,9 @@ formExperiencia.addEventListener(
 
             salvou = true;
 
-            mostrarMensagem(
-                estaEditando
-
-                    ? "Experiência atualizada com sucesso!"
-
-                    : "Experiência publicada com sucesso!",
-
-                "sucesso"
-            );
-
             await carregarExperiencias();
 
-            await new Promise(resolve => {
 
-                setTimeout(resolve, 1200);
-            });
 
         } catch (erro) {
 
@@ -2830,6 +2889,13 @@ formExperiencia.addEventListener(
 
                 fecharAreaFormulario();
 
+                avisoExperiencia(
+                    estaEditando
+                        ? "Experiência atualizada com sucesso!"
+                        : "Experiência publicada com sucesso!",
+                    "sucesso"
+                );
+
                 const secao = document.querySelector(
                     ".secao-experiencias"
                 );
@@ -2846,20 +2912,46 @@ formExperiencia.addEventListener(
     }
 );
 
+/* LIMPAR VALIDAÇÃO DOS CAMPOS */
+
+[
+    campoDestino,
+    campoTitulo,
+    campoRelato,
+    campoGastoTotal,
+    campoAvaliacao
+].forEach(campo => {
+
+    campo.addEventListener("input", () => {
+
+        campo.removeAttribute("aria-invalid");
+
+    });
+
+});
+
+formExperiencia.addEventListener("reset", () => {
+
+    [
+        campoDestino,
+        campoTitulo,
+        campoRelato,
+        campoGastoTotal,
+        campoAvaliacao
+    ].forEach(campo => {
+
+        campo.removeAttribute("aria-invalid");
+
+    });
+
+});
 
 /* =====================================================
    MENSAGENS DO FORMULÁRIO
 ===================================================== */
 
-function mostrarMensagem(
-    texto,
-    tipo
-) {
-
-    mensagemFormulario.textContent = texto;
-
-    mensagemFormulario.className =
-        `mensagem ${tipo}`.trim();
+function mostrarMensagem(texto, tipo = "info") {
+    avisoExperiencia(texto, tipo || "info");
 }
 
 
@@ -2926,6 +3018,7 @@ if (verificarSessao()) {
         "false"
     );
 
+    estadoInicialFormulario = estadoFormulario();
     verificarLinkPublicacao();
 
     carregarExperiencias();

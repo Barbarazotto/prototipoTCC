@@ -3,6 +3,16 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
 /* =========================================================
    TRIPINSIGHT | DASHBOARD
 ========================================================= */
@@ -122,10 +132,7 @@
     let processandoDespesa = false;
     let processandoExclusao = false;
 
-    let acaoExclusao = null;
-
     let modalGerenciamento = null;
-    let modalExclusao = null;
 
     let numeroRequisicaoGerenciamento = 0;
 
@@ -600,71 +607,60 @@
 
     }
 
+    function validarFormulario(formulario, mensagem) {
+
+        if (!formulario) return false;
+
+        if (formulario.checkValidity()) return true;
+
+        const campo = Array.from(formulario.elements).find(
+            item => item.willValidate && !item.validity.valid
+        );
+
+        const texto = campo?.validationMessage
+            || "Confira os campos do formulário.";
+
+        mostrarMensagem(mensagem, texto, "erro");
+
+        if (window.TripAvisos) {
+            window.TripAvisos.erro(texto);
+        }
+
+        campo?.focus();
+
+        return false;
+
+    }
 
     function notificar(texto, tipo = "sucesso") {
 
-        let container = $("notificacoesDashboard")
-            || document.querySelector(".notificacoes-dashboard");
-
-        if (!container) {
-
-            container = criarElemento(
-                "div",
-                "notificacoes-dashboard"
-            );
-
-            container.id = "notificacoesDashboard";
-
-            container.setAttribute("aria-live", "polite");
-
-            document.body.appendChild(container);
-
-        }
-
-        const notificacao = criarElemento(
-            "div",
-            `notificacao-dashboard ${tipo}`
-        );
-
-        notificacao.setAttribute(
-            "role",
-            tipo === "erro" ? "alert" : "status"
-        );
-
-        const icones = {
-            sucesso: "fa-circle-check",
-            erro: "fa-circle-exclamation",
-            alerta: "fa-triangle-exclamation",
-            info: "fa-circle-info"
+        const tipos = {
+            sucesso: "sucesso",
+            erro: "erro",
+            alerta: "atencao",
+            atencao: "atencao",
+            info: "info"
         };
 
-        notificacao.appendChild(
-            criarIcone(icones[tipo] || icones.info)
-        );
+        if (window.TripAvisos) {
 
-        notificacao.appendChild(
-            criarElemento("p", "", texto)
-        );
+            window.TripAvisos.mostrar(texto, {
+                tipo: tipos[tipo] || "info"
+            });
 
-        const fechar = criarBotao(
-            "",
-            "",
-            "fa-xmark",
-            () => notificacao.remove()
-        );
+        } else {
 
-        fechar.setAttribute(
-            "aria-label",
-            "Fechar notificação"
-        );
+            const destino = modalGerenciamento?.open
+                ? $("mensagemGerenciamento")
+                : $("mensagemDashboard");
 
-        notificacao.appendChild(fechar);
+            mostrarMensagem(
+                destino,
+                texto,
+                tipo === "atencao" ? "alerta" : tipo
+            );
 
-        container.appendChild(notificacao);
-
-        setTimeout(() => {
-            notificacao.remove();
-        }, tipo === "erro" ? 10000 : 5500);
+        }
 
     }
 
@@ -1906,6 +1902,119 @@ function formatarFaixaComparacao(
 }
 
 
+
+    /* ATUALIZAÇÃO DA PREVISÃO */
+    const categoriasPrevisao = ["hospedagem", "alimentacao", "transporte", "passeios", "passagens", "taxas", "outros"];
+    let processandoPrevisao = false;
+    let basePrevisao = null;
+
+    function fecharPrevisao() {
+        definirOculto($("areaFormularioPrevisao"), true);
+        $("abrirFormularioPrevisao")?.setAttribute("aria-expanded", "false");
+        basePrevisao = null;
+        mostrarMensagem($("mensagemPrevisao"), "");
+    }
+
+    function atualizarInterfacePrevisao(viagem, comparacao, url) {
+        const historico = Array.isArray(viagem.estimativas) ? [...viagem.estimativas].sort((a,b) => Number(a.versao)-Number(b.versao)) : [];
+        const atual = historico.at(-1) || viagem.estimativa_atual;
+        const pode = Boolean(url && atual?.custos_categorias && comparacao.estimativa_atual_compativel !== false && String(viagem.status).toLowerCase() !== "concluida");
+        definirOculto($("previsaoAcoes"), !pode);
+        if ($("abrirFormularioPrevisao")) $("abrirFormularioPrevisao").disabled = !pode || processandoPrevisao;
+        if (!pode) fecharPrevisao();
+        const lista = $("listaHistoricoPrevisoes");
+        if (lista) {
+            lista.replaceChildren();
+            for (const item of historico) {
+                const valor = item.estimativa_parcial ? `Subtotal conhecido: ${moedaComparacao(valorComparacao(item.total_minimo))}` : moedaComparacao(valorComparacao(item.total_referencia));
+                lista.appendChild(criarElemento("li", "", `${Number(item.versao) === 1 ? "Original" : "Versão " + item.versao} — ${valor} — ${formatarData(item.data_criacao)}`));
+            }
+        }
+        definirOculto($("historicoPrevisoes"), !historico.length);
+        $("linkRecalcularPrevisao")?.remove();
+    }
+
+    function abrirPrevisao() {
+        if (processandoPrevisao || !viagemSelecionada) return;
+        const historico = [...(viagemSelecionada.estimativas || [])].sort((a,b) => Number(a.versao)-Number(b.versao));
+        basePrevisao = historico.at(-1) || viagemSelecionada.estimativa_atual;
+        if (!basePrevisao?.custos_categorias) return;
+        for (const cat of categoriasPrevisao) {
+            const custo = basePrevisao.custos_categorias[cat];
+            const valor = valorComparacao(custo?.referencia);
+            $("previsao-"+cat).value = valor === null ? "" : valor.toFixed(2);
+            definirTexto("previsao-info-"+cat, valor === null ? "Sem valor de referência; em branco mantém o cálculo anterior." : "Referência anterior: " + formatarMoeda(valor));
+        }
+        $("instrucaoFormularioPrevisao").textContent = "Informe os totais para toda a viagem. Campos em branco mantêm o cálculo anterior da categoria; passagens em branco ficam sem valor informado. Zero indica ausência de custo. O servidor confirma o total ao salvar.";
+        $("camposPrevisao").disabled = false;
+        definirOculto($("areaFormularioPrevisao"), false);
+        $("abrirFormularioPrevisao").setAttribute("aria-expanded", "true");
+        atualizarTotalPrevisao();
+        $("previsao-hospedagem").focus();
+    }
+
+    function atualizarTotalPrevisao() {
+        let total = 0, faltam = [];
+        for (const cat of categoriasPrevisao) {
+            const campo = $("previsao-"+cat);
+            const valor = valorComparacao(campo.value);
+            if (valor === null || !campo.validity.valid) faltam.push(cat); else total += valor;
+        }
+        definirTexto("rotuloTotalPrevisao", faltam.length ? "Subtotal dos valores informados" : "Nova previsão de gastos");
+        definirTexto("totalNovaPrevisao", formatarMoeda(total));
+        definirTexto("pendenciasNovaPrevisao", faltam.length ? "Campos sem valor: " + faltam.join(", ") : "Todas as categorias informadas.");
+        const orcamento = valorComparacao(viagemSelecionada?.orcamento_planejado);
+        definirTexto("margemNovaPrevisao", !faltam.length && orcamento !== null ? "Orçamento menos previsão: " + formatarMoeda(orcamento-total) : "O total definitivo será calculado pelo servidor.");
+    }
+
+    async function salvarPrevisao(evento) {
+        evento.preventDefault();
+        if (
+            processandoPrevisao ||
+            !basePrevisao ||
+            !viagemSelecionada ||
+            !verificarSessao() ||
+            !validarFormulario(
+                $("formPrevisao"),
+                $("mensagemPrevisao")
+            ) ||
+            processandoExclusao ||
+            processandoDespesa
+        ) {
+            return;
+        }
+        const id = viagemSelecionada.id;
+        const base = basePrevisao;
+        const dados = {};
+        for (const chave of ["destino_slug","cidade_base","data_ida","data_volta","quantidade_dias","quantidade_noites","quantidade_adultos","quantidade_criancas","idades_criancas","perfil_viagem","estilo_viagem","temporada","quantidade_quartos","hospedagem_gratuita","alimentacao_inclusa","tipo_transporte","dias_passeios","valor_passagens","valor_outros"]) if (base[chave] !== undefined) dados[chave] = base[chave];
+        dados.passeios_selecionados = (base.passeios_selecionados || []).map(x => Object.fromEntries(["passeio_id","quantidade_visitas","quantidade_adultos","indices_criancas","quantidade_grupos","valor_personalizado"].filter(k=>x[k]!==undefined).map(k=>[k,x[k]])));
+        dados.transfers_selecionados = (base.transfers_selecionados || []).map(x => Object.fromEntries(["transfer_id","quantidade_trechos","quantidade_viajantes","quantidade_veiculos","valor_personalizado"].filter(k=>x[k]!==undefined).map(k=>[k,x[k]])));
+        dados.valores_personalizados = {...base.valores_personalizados};
+        for (const cat of categoriasPrevisao) {
+            const valor = valorComparacao($("previsao-"+cat).value);
+            if (cat === "passagens") dados.valor_passagens = valor;
+            else if (valor !== null) {
+                if (cat === "outros") dados.valor_outros = valor;
+                else dados.valores_personalizados[cat] = valor;
+                if (cat === "hospedagem" && valor > 0) { dados.hospedagem_gratuita = false; dados.quantidade_quartos = Math.max(1,dados.quantidade_quartos || 0); }
+                if (cat === "alimentacao" && valor > 0) dados.alimentacao_inclusa = false;
+                if (cat === "transporte" && valor > 0 && dados.tipo_transporte === "sem_custo") dados.tipo_transporte = "personalizado";
+            }
+        }
+        processandoPrevisao = true;
+        $("camposPrevisao").disabled = true;
+        $("abrirFormularioPrevisao").disabled = true;
+        mostrarMensagem($("mensagemPrevisao"), "Salvando previsão...");
+        try {
+            await requisitar(rotaViagem(id)+"/estimativas", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(dados)});
+            fecharPrevisao();
+            await sincronizarGerenciamento(id);
+            notificar("Nova previsão salva. A estimativa original foi preservada.");
+        } catch (erro) { mostrarMensagem($("mensagemPrevisao"), mensagemErro(erro), "erro"); }
+        finally { processandoPrevisao = false; $("camposPrevisao").disabled = false; $("abrirFormularioPrevisao").disabled = false; }
+    }
+
+
 /* COMPARAÇÃO INDIVIDUAL */
 
 function atualizarComparacaoIndividual() {
@@ -1948,37 +2057,7 @@ function atualizarComparacaoIndividual() {
         link.textContent = "Simular gastos desta viagem";
     }
 
-    const conteudo = $("conteudoComparacaoIndividual");
-    if (conteudo) {
-        let acoes = $("acoesEstimativasViagem");
-        if (!acoes) {
-            acoes = criarElemento("div", "comparacao-avisos-adicionais");
-            acoes.id = "acoesEstimativasViagem";
-            conteudo.prepend(acoes);
-        }
-        acoes.replaceChildren();
-        if (url) {
-            const recalcular = criarElemento("a", "btn-secundario", "Recalcular estimativa");
-            recalcular.href = url;
-            acoes.appendChild(recalcular);
-        }
-        const historico = Array.isArray(viagem.estimativas)
-            ? [...viagem.estimativas].sort((a, b) => Number(a.versao) - Number(b.versao))
-            : [];
-        const detalhes = criarElemento("details", "comparacao-avisos-adicionais");
-        detalhes.appendChild(criarElemento("summary", "", "Histórico das estimativas"));
-        const listaHistorico = criarElemento("ul");
-        for (const estimativa of historico) {
-            const valor = estimativa.estimativa_parcial
-                ? `Subtotal conhecido: ${moedaComparacao(valorComparacao(estimativa.total_minimo))}`
-                : moedaComparacao(valorComparacao(estimativa.total_referencia));
-            const tipo = Number(estimativa.versao) === 1 ? "Original" : `Versão ${estimativa.versao}`;
-            listaHistorico.appendChild(criarElemento("li", "", `${tipo} — ${valor} — ${formatarData(estimativa.data_criacao)}`));
-        }
-        if (!historico.length) listaHistorico.appendChild(criarElemento("li", "", "Histórico não disponível nesta consulta."));
-        detalhes.appendChild(listaHistorico);
-        acoes.appendChild(detalhes);
-    }
+    atualizarInterfacePrevisao(viagem, comparacao, url);
 
     if (!possuiEstimativa) return;
 
@@ -3814,6 +3893,7 @@ function atualizarComparacaoIndividual() {
     async function abrirGerenciamento(id) {
 
         if (
+            processandoPrevisao ||
             processandoDespesa ||
             processandoExclusao ||
             !verificarSessao()
@@ -3821,6 +3901,7 @@ function atualizarComparacaoIndividual() {
             return;
         }
 
+        fecharPrevisao();
         const requisicaoAtual =
             ++numeroRequisicaoGerenciamento;
 
@@ -3927,6 +4008,7 @@ function atualizarComparacaoIndividual() {
     function fecharGerenciamento() {
 
         if (
+            processandoPrevisao ||
             processandoDespesa ||
             processandoExclusao
         ) {
@@ -3943,6 +4025,20 @@ function atualizarComparacaoIndividual() {
 
 
     function configurarEventosGerenciamento() {
+        for (const id of ["formPrevisao", "formDespesa"]) {
+
+            const formulario = $(id);
+
+            if (formulario) {
+                formulario.noValidate = true;
+            }
+
+        }
+        $("abrirFormularioPrevisao")?.addEventListener("click", abrirPrevisao);
+        $("cancelarPrevisao")?.addEventListener("click", fecharPrevisao);
+        $("formPrevisao")?.addEventListener("input", atualizarTotalPrevisao);
+        $("formPrevisao")?.addEventListener("submit", salvarPrevisao);
+
 
         $("fecharGerenciamento").addEventListener(
             "click",
@@ -3957,7 +4053,8 @@ function atualizarComparacaoIndividual() {
         modalGerenciamento.addEventListener("cancel", (evento) => {
 
             if (
-                processandoDespesa ||
+                processandoPrevisao ||
+            processandoDespesa ||
                 processandoExclusao
             ) {
 
@@ -4368,6 +4465,7 @@ function atualizarComparacaoIndividual() {
 
         if (
             !viagemSelecionada ||
+            processandoPrevisao ||
             processandoDespesa ||
             processandoExclusao
         ) {
@@ -4572,13 +4670,20 @@ function atualizarComparacaoIndividual() {
 
         if (
             !viagemSelecionada ||
+            processandoPrevisao ||
             processandoDespesa ||
             processandoExclusao
         ) {
             return;
         }
 
-        if (!$("formDespesa").reportValidity()) {
+        if (
+            !verificarSessao() ||
+            !validarFormulario(
+                $("formDespesa"),
+                $("mensagemDespesa")
+            )
+        ) {
             return;
         }
 
@@ -5082,175 +5187,79 @@ function atualizarComparacaoIndividual() {
     }
 
 
-    /* =====================================================
-       MODAL DE CONFIRMAÇÃO DE EXCLUSÃO
-    ===================================================== */
 
-    function prepararModalExclusao() {
-
-        const existente = $("modalExclusao")
-            || $("modalConfirmarExclusao")
-            || document.querySelector(".modal-exclusao");
-
-        if (
-            existente &&
-            existente.tagName === "DIALOG"
-        ) {
-
-            modalExclusao = existente;
-
-        } else {
-
-            modalExclusao = criarElemento(
-                "dialog",
-                "modal-dashboard modal-exclusao"
-            );
-
-            modalExclusao.id = "modalExclusao";
-
-            document.body.appendChild(modalExclusao);
-
-        }
-
-        modalExclusao.classList.add(
-            "modal-dashboard",
-            "modal-exclusao"
-        );
-
-        modalExclusao.setAttribute(
-            "aria-labelledby",
-            "tituloExclusao"
-        );
-
-        modalExclusao.setAttribute(
-            "aria-describedby",
-            "descricaoExclusao"
-        );
-
-        modalExclusao.innerHTML = `
-
-            <div class="exclusao-conteudo">
-
-                <div class="exclusao-icone">
-
-                    <i class="fa-solid fa-trash"></i>
-
-                </div>
-
-                <h2 id="tituloExclusao">
-                    Confirmar exclusão
-                </h2>
-
-                <p id="descricaoExclusao"></p>
-
-                <div
-                    id="mensagemExclusao"
-                    class="mensagem-exclusao"
-                    role="alert"
-                    hidden
-                ></div>
-
-                <div class="exclusao-acoes">
-
-                    <button
-                        type="button"
-                        class="btn-secundario"
-                        id="cancelarExclusao"
-                        autofocus
-                    >
-                        Cancelar
-                    </button>
-
-                    <button
-                        type="button"
-                        class="btn-perigo"
-                        id="confirmarExclusao"
-                    >
-
-                        <i class="fa-solid fa-trash"></i>
-
-                        <span id="textoConfirmarExclusao">
-                            Excluir
-                        </span>
-
-                    </button>
-
-                </div>
-
-            </div>
-
-        `;
-
-        $("cancelarExclusao").addEventListener("click", () => {
-
-            if (!processandoExclusao) {
-
-                modalExclusao.close();
-
-            }
-
-        });
-
-        $("confirmarExclusao").addEventListener(
-            "click",
-            confirmarExclusao
-        );
-
-        modalExclusao.addEventListener("cancel", (evento) => {
-
-            if (processandoExclusao) {
-
-                evento.preventDefault();
-
-            }
-
-        });
-
-        modalExclusao.addEventListener("close", () => {
-
-            acaoExclusao = null;
-
-        });
-
-    }
-
-
-    function abrirConfirmacaoExclusao(titulo, descricao, acao) {
+    async function abrirConfirmacaoExclusao(titulo, descricao, acao) {
 
         if (
             processandoExclusao ||
-            processandoDespesa
+            processandoDespesa ||
+            processandoPrevisao
         ) {
             return;
         }
 
-        acaoExclusao = acao;
+        processandoExclusao = true;
 
-        definirTexto(
-            "tituloExclusao",
-            titulo
-        );
+        try {
+            if (!verificarSessao()) return;
 
-        definirTexto(
-            "descricaoExclusao",
-            descricao
-        );
+        if (!window.TripAvisos) {
 
-        mostrarMensagem(
-            $("mensagemExclusao"),
-            ""
-        );
+            notificar(
+                "Não foi possível abrir a confirmação. Atualize a página.",
+                "erro"
+            );
 
-        if (!modalExclusao.open) {
-
-            modalExclusao.showModal();
+            return;
 
         }
 
-        $("cancelarExclusao").focus();
+        const confirmado = await window.TripAvisos.confirmar({
+                titulo: titulo,
+                mensagem: descricao,
+                textoCancelar: "Cancelar",
+                textoConfirmar: "Excluir",
+                perigoso: true
+            });
+
+            if (!confirmado || !verificarSessao()) return;
+
+            const resultado = await acao();
+
+            if (resultado) {
+
+                if (resultado.tipo === "despesa") {
+
+                    if (despesaEditando !== null) {
+                        fecharFormularioDespesa();
+                    }
+
+                    await sincronizarGerenciamento(
+                        resultado.viagemId
+                    );
+
+                } else {
+
+                    await carregarDashboard();
+
+                }
+
+            }
+
+        } catch (erro) {
+
+            notificar(
+                mensagemErro(erro),
+                "erro"
+            );
+
+        } finally {
+
+            processandoExclusao = false;
+
+        }
 
     }
-
 
     function solicitarExclusaoViagem(viagem) {
 
@@ -5354,82 +5363,6 @@ function atualizarComparacaoIndividual() {
             }
 
         );
-
-    }
-
-
-    async function confirmarExclusao() {
-
-        if (
-            processandoExclusao ||
-            !acaoExclusao
-        ) {
-            return;
-        }
-
-        processandoExclusao = true;
-
-        $("confirmarExclusao").disabled = true;
-
-        $("cancelarExclusao").disabled = true;
-
-        definirTexto(
-            "textoConfirmarExclusao",
-            "Excluindo..."
-        );
-
-        let resultado = null;
-
-        try {
-
-            resultado = await acaoExclusao();
-
-        } catch (erro) {
-
-            mostrarMensagem(
-                $("mensagemExclusao"),
-                mensagemErro(erro),
-                "erro"
-            );
-
-        } finally {
-
-            processandoExclusao = false;
-
-            $("confirmarExclusao").disabled = false;
-
-            $("cancelarExclusao").disabled = false;
-
-            definirTexto(
-                "textoConfirmarExclusao",
-                "Excluir"
-            );
-
-        }
-
-        if (resultado) {
-
-            modalExclusao.close();
-
-            if (resultado.tipo === "despesa") {
-
-                if (despesaEditando !== null) {
-
-                    fecharFormularioDespesa();
-
-                }
-
-                await sincronizarGerenciamento(
-                    resultado.viagemId
-                );
-
-            } else {
-
-                await carregarDashboard();
-
-            }
-
-        }
 
     }
 
@@ -5582,8 +5515,6 @@ function atualizarComparacaoIndividual() {
         mostrarUsuario();
 
         prepararModalGerenciamento();
-
-        prepararModalExclusao();
 
         configurarFiltros();
 

@@ -1,124 +1,250 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Descubra destinos, compare experiências reais e planeje sua próxima viagem com o TripInsight.">
 
-    <title>TripInsight | Planeje sua próxima viagem</title>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Descubra destinos incríveis, planeje suas viagens e compartilhe experiências com a comunidade TripInsight.">
+
+    <meta name="theme-color" content="#2563eb">
+
+    <title>TripInsight | Sua próxima aventura começa aqui</title>
 
     <!-- PREFERÊNCIAS GLOBAIS -->
 
     <script src="../JS/preferencias.js"></script>
 
+    <!-- ÍCONES -->
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
     <!-- ESTILIZAÇÃO -->
 
     <link rel="stylesheet" href="../CSS/style.css">
+
     <link rel="stylesheet" href="../CSS/header.css">
+
     <link rel="stylesheet" href="../CSS/preferencias.css">
+
+    <link rel="stylesheet" href="../CSS/avisos.css">
 
 </head>
 
 <body>
 
-    <!-- CABEÇALHO PADRONIZADO -->
+    <!-- ACESSIBILIDADE -->
+
+    <a href="#conteudoPrincipal" class="pular-conteudo">
+        Ir para o conteúdo principal
+    </a>
+
+
+    <!-- CABEÇALHO COMPARTILHADO -->
 
     <div id="headerTripInsight"></div>
 
 
-    <main>
+    <main id="conteudoPrincipal">
 
-        <!-- BANNER PRINCIPAL -->
 
-        <section class="hero">
+        <!-- =============================================
+             BANNER PRINCIPAL
+        ============================================== -->
+
+        <section class="hero" id="inicio">
+
+            <div class="hero-overlay"></div>
 
             <div class="hero-conteudo">
 
                 <span class="hero-etiqueta">
-                    SUA PRÓXIMA VIAGEM COMEÇA AQUI
+
+                    <i class="fa-solid fa-compass"
+                       aria-hidden="true"></i>
+
+                    <span id="heroEtiqueta">
+                        SUA PRÓXIMA AVENTURA COMEÇA AQUI
+                    </span>
+
                 </span>
 
-                <h2>
-                    Viaje mais.
-                    <span>Planeje melhor.</span>
-                </h2>
+                <h1 id="heroTitulo">
 
-                <p>
-                    Descubra experiências reais de outros viajantes,
-                    conheça novos destinos e organize seus gastos
-                    antes de fazer as malas.
+                    Sua próxima história
+
+                    <span>começa com uma viagem.</span>
+
+                </h1>
+
+                <p id="heroDescricao">
+
+                    Descubra novos lugares, viva experiências
+                    inesquecíveis e transforme seus sonhos
+                    em destinos.
+
                 </p>
 
-                <a href="destinos.html"
-                   class="botao-principal"
-                   id="botaoExplorar">
+                <div class="hero-acoes">
 
-                    Explorar destinos
-                    <span>→</span>
+                    <a href="cadastro.html"
+                       class="botao-principal"
+                       id="heroBotaoPrincipal">
 
-                </a>
+                        <span>Comece sua jornada</span>
+
+                        <i class="fa-solid fa-arrow-right"
+                           aria-hidden="true"></i>
+
+                    </a>
+
+                    <a href="destinos.html"
+                       class="botao-secundario-hero"
+                       id="botaoExplorar">
+
+                        <i class="fa-regular fa-compass"
+                           aria-hidden="true"></i>
+
+                        <span>Explorar destinos</span>
+
+                    </a>
+
+                </div>
+
+                <div class="hero-beneficios">
+
+                    <span>
+                        <i class="fa-solid fa-check"
+                           aria-hidden="true"></i>
+                        Explore novos lugares
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-check"
+                           aria-hidden="true"></i>
+                        Planeje suas aventuras
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-check"
+                           aria-hidden="true"></i>
+                        Compartilhe histórias
+                    </span>
+
+                </div>
 
             </div>
+
+            <a href="#pesquisa"
+               class="hero-rolagem"
+               aria-label="Explorar o conteúdo da página">
+
+                <i class="fa-solid fa-chevron-down"
+                   aria-hidden="true"></i>
+
+            </a>
 
         </section>
 
 
-        <!-- PESQUISA -->
+        <!-- =============================================
+             PESQUISA DE DESTINOS
+        ============================================== -->
 
-        <section class="pesquisa">
+        <section class="pesquisa" id="pesquisa">
 
             <div class="pesquisa-conteudo">
 
                 <div class="pesquisa-texto">
 
                     <span class="subtitulo">
-                        ENCONTRE SEU PRÓXIMO DESTINO
+                        O BRASIL ESTÁ ESPERANDO POR VOCÊ
                     </span>
 
                     <h2>
-                        Para onde você quer viajar?
+                        Qual será seu próximo destino?
                     </h2>
 
                     <p>
-                        Pesquise um destino e descubra experiências
-                        compartilhadas por outros viajantes.
+                        Existem lugares incríveis esperando
+                        para fazer parte da sua história.
                     </p>
 
                 </div>
 
-                <form class="pesquisa-form" id="pesquisaForm">
+                <form class="pesquisa-form"
+                      id="pesquisaForm"
+                      role="search">
 
-                    <span class="icone-pesquisa" aria-hidden="true">
-                        ⌕
-                    </span>
+                    <i class="fa-solid fa-magnifying-glass icone-pesquisa"
+                       aria-hidden="true"></i>
 
                     <input
                         type="search"
                         id="campoPesquisa"
-                        placeholder="Digite um destino..."
+                        name="destino"
+                        placeholder="Para onde você quer viajar?"
                         aria-label="Pesquisar destino"
+                        autocomplete="off"
+                        maxlength="100"
                     >
 
                     <button type="submit">
-                        Pesquisar
+
+                        <span>Pesquisar</span>
+
+                        <i class="fa-solid fa-arrow-right"
+                           aria-hidden="true"></i>
+
                     </button>
 
                 </form>
 
+                <div class="pesquisa-sugestoes">
+
+                    <span>Inspire-se:</span>
+
+                    <button type="button"
+                            data-pesquisa="Gramado">
+                        Gramado
+                    </button>
+
+                    <button type="button"
+                            data-pesquisa="Porto de Galinhas">
+                        Porto de Galinhas
+                    </button>
+
+                    <button type="button"
+                            data-pesquisa="Salvador">
+                        Salvador
+                    </button>
+
+                    <button type="button"
+                            data-pesquisa="Rio de Janeiro">
+                        Rio de Janeiro
+                    </button>
+
+                </div>
+
                 <p id="mensagemPesquisa"
                    class="mensagem-pesquisa"
                    role="status"
-                   aria-live="polite">
-                </p>
+                   aria-live="polite"
+                   aria-atomic="true"></p>
 
             </div>
 
         </section>
 
 
-        <!-- DESTINOS EM DESTAQUE -->
+        <!-- =============================================
+             DESTINOS EM DESTAQUE
+        ============================================== -->
 
         <section class="experiencias" id="experiencias">
 
@@ -130,13 +256,11 @@
                         INSPIRE-SE PARA VIAJAR
                     </span>
 
-                    <h2>
-                        Destinos em destaque
-                    </h2>
+                    <h2>Destinos que encantam.</h2>
 
                     <p>
-                        Conheça alguns lugares que podem fazer
-                        parte da sua próxima viagem.
+                        Descubra lugares especiais e encontre
+                        o cenário perfeito para sua próxima aventura.
                     </p>
 
                 </div>
@@ -145,43 +269,65 @@
                    class="link-ver-mais"
                    id="linkVerMais">
 
-                    Ver destinos
-                    <span>→</span>
+                    Ver todos os destinos
+
+                    <i class="fa-solid fa-arrow-right"
+                       aria-hidden="true"></i>
 
                 </a>
 
             </div>
 
 
-            <div class="cards">
+            <div class="cards" id="cardsDestinos">
+
 
                 <!-- GRAMADO -->
 
-                <article class="card"
-                         data-destino="gramado rio grande do sul">
+                <article class="card card-destino"
+                         data-destino="gramado rio grande do sul serra natureza">
 
-                    <img
-                        src="../image/destinos/gramado.jpg"
-                        alt="Paisagem de Gramado, no Rio Grande do Sul"
-                        class="card-imagem"
-                        loading="lazy"
-                    >
+                    <div class="card-imagem-container">
+
+                        <img
+                            src="../image/destinos/gramado.jpg"
+                            alt="Paisagem da cidade de Gramado"
+                            class="card-imagem"
+                            loading="lazy"
+                        >
+
+                        <span class="card-etiqueta">
+                            Serra e charme
+                        </span>
+
+                    </div>
 
                     <div class="card-conteudo">
 
                         <span class="card-local">
-                            RIO GRANDE DO SUL
+
+                            <i class="fa-solid fa-location-dot"
+                               aria-hidden="true"></i>
+
+                            Rio Grande do Sul
+
                         </span>
 
                         <h3>Gramado</h3>
 
                         <p>
-                            Conheça o charme da Serra Gaúcha e suas
-                            experiências de viagem.
+                            Ruas encantadoras, paisagens de serra
+                            e experiências que aquecem o coração.
                         </p>
 
-                        <a href="destinos.html" class="card-link">
-                            Explorar destino →
+                        <a href="destino-detalhe.html?destino=gramado"
+                           class="card-link">
+
+                            Explorar destino
+
+                            <i class="fa-solid fa-arrow-right"
+                               aria-hidden="true"></i>
+
                         </a>
 
                     </div>
@@ -191,31 +337,50 @@
 
                 <!-- PORTO DE GALINHAS -->
 
-                <article class="card"
-                         data-destino="porto de galinhas pernambuco">
+                <article class="card card-destino"
+                         data-destino="porto de galinhas pernambuco praia litoral">
 
-                    <img
-                        src="../image/destinos/porto-de-galinhas.jpg"
-                        alt="Paisagem de Porto de Galinhas, em Pernambuco"
-                        class="card-imagem"
-                        loading="lazy"
-                    >
+                    <div class="card-imagem-container">
+
+                        <img
+                            src="../image/destinos/porto-de-galinhas.jpg"
+                            alt="Praias e piscinas naturais de Porto de Galinhas"
+                            class="card-imagem"
+                            loading="lazy"
+                        >
+
+                        <span class="card-etiqueta">
+                            Paraíso tropical
+                        </span>
+
+                    </div>
 
                     <div class="card-conteudo">
 
                         <span class="card-local">
-                            PERNAMBUCO
+
+                            <i class="fa-solid fa-location-dot"
+                               aria-hidden="true"></i>
+
+                            Pernambuco
+
                         </span>
 
                         <h3>Porto de Galinhas</h3>
 
                         <p>
-                            Descubra praias paradisíacas e paisagens
-                            incríveis no litoral pernambucano.
+                            Águas cristalinas, piscinas naturais
+                            e dias inesquecíveis à beira-mar.
                         </p>
 
-                        <a href="destinos.html" class="card-link">
-                            Explorar destino →
+                        <a href="destino-detalhe.html?destino=porto-de-galinhas"
+                           class="card-link">
+
+                            Explorar destino
+
+                            <i class="fa-solid fa-arrow-right"
+                               aria-hidden="true"></i>
+
                         </a>
 
                     </div>
@@ -225,31 +390,50 @@
 
                 <!-- SALVADOR -->
 
-                <article class="card"
-                         data-destino="salvador bahia">
+                <article class="card card-destino"
+                         data-destino="salvador bahia cultura historia praia">
 
-                    <img
-                        src="../image/destinos/salvador.jpg"
-                        alt="Paisagem de Salvador, na Bahia"
-                        class="card-imagem"
-                        loading="lazy"
-                    >
+                    <div class="card-imagem-container">
+
+                        <img
+                            src="../image/destinos/salvador.jpg"
+                            alt="Paisagem histórica e cultural de Salvador"
+                            class="card-imagem"
+                            loading="lazy"
+                        >
+
+                        <span class="card-etiqueta">
+                            Cultura e história
+                        </span>
+
+                    </div>
 
                     <div class="card-conteudo">
 
                         <span class="card-local">
-                            BAHIA
+
+                            <i class="fa-solid fa-location-dot"
+                               aria-hidden="true"></i>
+
+                            Bahia
+
                         </span>
 
                         <h3>Salvador</h3>
 
                         <p>
-                            Explore a cultura, a história e as paisagens
-                            de uma das cidades mais conhecidas do Brasil.
+                            Cores, sabores, tradições e paisagens
+                            que revelam a essência da Bahia.
                         </p>
 
-                        <a href="destinos.html" class="card-link">
-                            Explorar destino →
+                        <a href="destino-detalhe.html?destino=salvador"
+                           class="card-link">
+
+                            Explorar destino
+
+                            <i class="fa-solid fa-arrow-right"
+                               aria-hidden="true"></i>
+
                         </a>
 
                     </div>
@@ -258,54 +442,27 @@
 
             </div>
 
-            <p id="semResultados" class="sem-resultados">
-                Nenhum destino encontrado.
-            </p>
 
-        </section>
+            <!-- PESQUISA SEM RESULTADOS -->
 
+            <div id="semResultados"
+                 class="sem-resultados"
+                 hidden>
 
-        <!-- SOBRE O TRIPINSIGHT -->
+                <i class="fa-solid fa-map-location-dot"
+                   aria-hidden="true"></i>
 
-        <section class="sobre">
-
-            <div class="sobre-imagem">
-
-                <img
-                    src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=85"
-                    alt="Viajante observando uma paisagem durante uma viagem"
-                    loading="lazy"
-                >
-
-            </div>
-
-            <div class="sobre-conteudo">
-
-                <span class="subtitulo">
-                    MAIS INFORMAÇÃO, MELHORES ESCOLHAS
-                </span>
-
-                <h2>
-                    Planejar uma viagem pode ser mais simples.
-                </h2>
+                <h3>Seu destino pode estar em outro lugar.</h3>
 
                 <p>
-                    No TripInsight, você encontra relatos e informações
-                    compartilhadas por outros viajantes para ter uma
-                    visão mais clara sobre destinos, experiências e gastos.
+                    Explore nossa lista completa de destinos
+                    para encontrar sua próxima aventura.
                 </p>
 
-                <p>
-                    Nosso objetivo é ajudar você a planejar sua viagem
-                    com mais informação e confiança.
-                </p>
+                <a href="destinos.html"
+                   class="botao-principal">
 
-                <a href="cadastro.html"
-                   class="botao-principal"
-                   id="botaoCadastro">
-
-                    Faça parte do TripInsight
-                    <span>→</span>
+                    Conhecer todos os destinos
 
                 </a>
 
@@ -314,7 +471,357 @@
         </section>
 
 
-        <!-- DICAS -->
+        <!-- =============================================
+             ESTILOS DE VIAGEM
+        ============================================== -->
+
+        <section class="estilos-viagem" id="estilosViagem">
+
+            <div class="secao-centralizada">
+
+                <span class="subtitulo">
+                    CADA VIAGEM TEM SUA PRÓPRIA HISTÓRIA
+                </span>
+
+                <h2>
+                    Viaje do seu jeito.
+                </h2>
+
+                <p>
+                    Não importa qual seja seu estilo.
+                    Sempre existe um lugar esperando por você.
+                </p>
+
+            </div>
+
+            <div class="estilos-grid">
+
+
+                <!-- PRAIAS -->
+
+                <a href="destino-detalhe.html?destino=maragogi"
+                   class="estilo-card">
+
+                    <img
+                        src="../image/destinos/maragogi.jpg"
+                        alt="Mar cristalino de Maragogi"
+                        loading="lazy"
+                    >
+
+                    <div class="estilo-overlay"></div>
+
+                    <div class="estilo-conteudo">
+
+                        <i class="fa-solid fa-umbrella-beach"
+                           aria-hidden="true"></i>
+
+                        <h3>Praias e descanso</h3>
+
+                        <p>
+                            Sol, mar e momentos de tranquilidade.
+                        </p>
+
+                        <span>Descobrir →</span>
+
+                    </div>
+
+                </a>
+
+
+                <!-- NATUREZA -->
+
+                <a href="destino-detalhe.html?destino=bonito"
+                   class="estilo-card">
+
+                    <img
+                        src="../image/destinos/bonito.jpg"
+                        alt="Paisagens naturais de Bonito"
+                        loading="lazy"
+                    >
+
+                    <div class="estilo-overlay"></div>
+
+                    <div class="estilo-conteudo">
+
+                        <i class="fa-solid fa-mountain-sun"
+                           aria-hidden="true"></i>
+
+                        <h3>Natureza e aventura</h3>
+
+                        <p>
+                            Explore paisagens e viva novas descobertas.
+                        </p>
+
+                        <span>Descobrir →</span>
+
+                    </div>
+
+                </a>
+
+
+                <!-- ROMÂNTICO -->
+
+                <a href="destino-detalhe.html?destino=campos-do-jordao"
+                   class="estilo-card">
+
+                    <img
+                        src="../image/destinos/campos-do-jordao.jpg"
+                        alt="Paisagem de Campos do Jordão"
+                        loading="lazy"
+                    >
+
+                    <div class="estilo-overlay"></div>
+
+                    <div class="estilo-conteudo">
+
+                        <i class="fa-regular fa-heart"
+                           aria-hidden="true"></i>
+
+                        <h3>Viagens românticas</h3>
+
+                        <p>
+                            Momentos especiais para compartilhar.
+                        </p>
+
+                        <span>Descobrir →</span>
+
+                    </div>
+
+                </a>
+
+
+                <!-- FAMÍLIA -->
+
+                <a href="destino-detalhe.html?destino=foz-do-iguacu"
+                   class="estilo-card">
+
+                    <img
+                        src="../image/destinos/foz-do-iguacu.jpg"
+                        alt="Cataratas do Iguaçu"
+                        loading="lazy"
+                    >
+
+                    <div class="estilo-overlay"></div>
+
+                    <div class="estilo-conteudo">
+
+                        <i class="fa-solid fa-people-group"
+                           aria-hidden="true"></i>
+
+                        <h3>Viagens em família</h3>
+
+                        <p>
+                            Crie memórias com quem você ama.
+                        </p>
+
+                        <span>Descobrir →</span>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================
+             SOBRE O TRIPINSIGHT
+        ============================================== -->
+
+        <section class="sobre" id="sobre">
+
+            <div class="sobre-imagem">
+
+                <img
+                    src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=85"
+                    alt="Mapa e acessórios utilizados no planejamento de uma viagem"
+                    loading="lazy"
+                >
+
+                <div class="sobre-destaque">
+
+                    <i class="fa-solid fa-compass"
+                       aria-hidden="true"></i>
+
+                    <div>
+
+                        <strong>Descubra o novo.</strong>
+
+                        <span>Viva cada momento.</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="sobre-conteudo">
+
+                <span class="subtitulo">
+                    PRAZER, SOMOS O TRIPINSIGHT
+                </span>
+
+                <h2>
+                    Mais do que viajar,
+                    <span>viver histórias.</span>
+                </h2>
+
+                <p>
+                    Acreditamos que cada viagem é uma oportunidade
+                    de conhecer novos lugares, descobrir culturas
+                    e criar memórias que duram para sempre.
+                </p>
+
+                <p>
+                    O TripInsight nasceu para aproximar pessoas
+                    de novas experiências e tornar cada aventura
+                    mais simples, organizada e especial.
+                </p>
+
+                <a href="cadastro.html"
+                   class="botao-principal"
+                   id="botaoCadastro">
+
+                    <span>Faça parte dessa jornada</span>
+
+                    <i class="fa-solid fa-arrow-right"
+                       aria-hidden="true"></i>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================
+             FUNCIONALIDADES
+        ============================================== -->
+
+        <section class="funcionalidades" id="funcionalidades">
+
+            <div class="secao-centralizada">
+
+                <span class="subtitulo">
+                    SUA JORNADA EM UM SÓ LUGAR
+                </span>
+
+                <h2>
+                    Tudo começa com uma descoberta.
+                </h2>
+
+                <p>
+                    Encontre inspiração e organize suas aventuras
+                    de uma maneira mais simples.
+                </p>
+
+            </div>
+
+            <div class="funcionalidades-grid">
+
+                <article class="funcionalidade-card">
+
+                    <div class="funcionalidade-icone">
+
+                        <i class="fa-regular fa-compass"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                    <h3>Explore destinos</h3>
+
+                    <p>
+                        Conheça lugares incríveis e descubra
+                        o que cada destino tem de especial.
+                    </p>
+
+                    <a href="destinos.html">
+                        Explorar →
+                    </a>
+
+                </article>
+
+
+                <article class="funcionalidade-card">
+
+                    <div class="funcionalidade-icone">
+
+                        <i class="fa-regular fa-calendar-days"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                    <h3>Planeje aventuras</h3>
+
+                    <p>
+                        Organize suas próximas viagens
+                        e transforme ideias em realidade.
+                    </p>
+
+                    <a href="cadastro.html"
+                       data-requer-login="planejamento.html">
+                        Começar →
+                    </a>
+
+                </article>
+
+
+                <article class="funcionalidade-card">
+
+                    <div class="funcionalidade-icone">
+
+                        <i class="fa-regular fa-heart"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                    <h3>Guarde seus favoritos</h3>
+
+                    <p>
+                        Salve os lugares e as experiências
+                        que mais despertam sua curiosidade.
+                    </p>
+
+                    <a href="cadastro.html"
+                       data-requer-login="perfil.html">
+                        Meus favoritos →
+                    </a>
+
+                </article>
+
+
+                <article class="funcionalidade-card">
+
+                    <div class="funcionalidade-icone">
+
+                        <i class="fa-regular fa-comments"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                    <h3>Compartilhe histórias</h3>
+
+                    <p>
+                        Inspire outros viajantes contando
+                        suas descobertas e experiências.
+                    </p>
+
+                    <a href="cadastro.html"
+                       data-requer-login="experiencias.html">
+                        Conhecer comunidade →
+                    </a>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================
+             DICAS DE VIAGEM
+        ============================================== -->
 
         <section class="dicas" id="dicas">
 
@@ -323,16 +830,16 @@
                 <div>
 
                     <span class="subtitulo">
-                        VIAJE COM PLANEJAMENTO
+                        VIAJE COM MAIS CONFIANÇA
                     </span>
 
                     <h2>
-                        Dicas para sua viagem
+                        Pequenas dicas. Grandes aventuras.
                     </h2>
 
                     <p>
-                        Pequenos cuidados podem ajudar na organização
-                        da sua próxima aventura.
+                        Descubra como aproveitar cada etapa
+                        da sua próxima viagem.
                     </p>
 
                 </div>
@@ -342,53 +849,100 @@
                    id="linkDicas">
 
                     Ver todas as dicas
-                    <span>→</span>
+
+                    <i class="fa-solid fa-arrow-right"
+                       aria-hidden="true"></i>
 
                 </a>
 
             </div>
 
-
             <div class="dicas-cards">
 
+
                 <article class="dica-card">
 
-                    <div class="dica-numero">01</div>
+                    <div class="dica-icone">
 
-                    <h3>Organize seu orçamento</h3>
+                        <i class="fa-solid fa-suitcase-rolling"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                    <span class="dica-categoria">
+                        ORGANIZAÇÃO
+                    </span>
+
+                    <h3>
+                        Prepare sua mala sem complicações
+                    </h3>
 
                     <p>
-                        Defina quanto pretende gastar e acompanhe
-                        seus gastos durante o planejamento.
+                        Organize seus itens essenciais e
+                        prepare-se para viajar com tranquilidade.
                     </p>
+
+                    <a href="dicas.html" class="dica-link">
+                        Conhecer dicas →
+                    </a>
 
                 </article>
 
 
                 <article class="dica-card">
 
-                    <div class="dica-numero">02</div>
+                    <div class="dica-icone">
 
-                    <h3>Pesquise antes de reservar</h3>
+                        <i class="fa-solid fa-map-location-dot"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                    <span class="dica-categoria">
+                        PLANEJAMENTO
+                    </span>
+
+                    <h3>
+                        Crie um roteiro inesquecível
+                    </h3>
 
                     <p>
-                        Compare opções de transporte e hospedagem
-                        antes de tomar uma decisão.
+                        Descubra atrações, organize seus passeios
+                        e aproveite melhor cada destino.
                     </p>
+
+                    <a href="dicas.html" class="dica-link">
+                        Conhecer dicas →
+                    </a>
 
                 </article>
 
 
                 <article class="dica-card">
 
-                    <div class="dica-numero">03</div>
+                    <div class="dica-icone">
 
-                    <h3>Consulte experiências reais</h3>
+                        <i class="fa-solid fa-shield-heart"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                    <span class="dica-categoria">
+                        SEGURANÇA
+                    </span>
+
+                    <h3>
+                        Viaje com tranquilidade
+                    </h3>
 
                     <p>
-                        Conheça relatos de outros viajantes e
-                        considere diferentes perspectivas.
+                        Conheça cuidados importantes para
+                        aproveitar sua aventura com confiança.
                     </p>
+
+                    <a href="dicas.html" class="dica-link">
+                        Conhecer dicas →
+                    </a>
 
                 </article>
 
@@ -397,43 +951,331 @@
         </section>
 
 
-        <!-- CHAMADA FINAL -->
+        <!-- =============================================
+             COMUNIDADE
+        ============================================== -->
+
+        <section class="comunidade" id="comunidade">
+
+            <div class="comunidade-conteudo">
+
+                <span class="subtitulo">
+                    HISTÓRIAS QUE INSPIRAM
+                </span>
+
+                <h2>
+                    Sua história também merece ser contada.
+                </h2>
+
+                <p>
+                    Cada viajante tem uma experiência única.
+                    Compartilhe suas descobertas, seus momentos
+                    especiais e inspire outras pessoas a viajar.
+                </p>
+
+                <a href="cadastro.html"
+                   class="botao-principal"
+                   id="botaoCompartilharExperiencia"
+                   data-requer-login="experiencias.html#publicar">
+
+                    <i class="fa-regular fa-pen-to-square"
+                       aria-hidden="true"></i>
+
+                    Compartilhar minha experiência
+
+                </a>
+
+            </div>
+
+            <div class="comunidade-imagem">
+
+                <img
+                    src="../image/destinos/lencois-maranhenses.jpg"
+                    alt="Dunas e lagoas dos Lençóis Maranhenses"
+                    loading="lazy"
+                >
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================
+             CONTATO E FEEDBACK
+        ============================================== -->
+
+        <section class="contato" id="contato">
+
+            <div class="secao-centralizada">
+
+                <span class="subtitulo">
+                    QUEREMOS OUVIR VOCÊ
+                </span>
+
+                <h2>
+                    Vamos conversar?
+                </h2>
+
+                <p>
+                    Sua opinião faz parte da nossa jornada.
+                    Ajude-nos a construir um TripInsight
+                    cada vez melhor.
+                </p>
+
+            </div>
+
+            <div class="contato-grid">
+
+
+                <!-- SUGESTÕES -->
+
+                <button type="button"
+                        class="contato-card"
+                        data-abrir-contato="melhoria">
+
+                    <span class="contato-icone">
+
+                        <i class="fa-regular fa-lightbulb"
+                           aria-hidden="true"></i>
+
+                    </span>
+
+                    <span class="contato-titulo">
+                        Sugira uma melhoria
+                    </span>
+
+                    <span class="contato-descricao">
+                        Tem alguma ideia para tornar
+                        o TripInsight ainda melhor?
+                    </span>
+
+                    <span class="contato-link">
+                        Enviar sugestão →
+                    </span>
+
+                </button>
+
+
+                <!-- CONTATO -->
+
+                <button type="button"
+                        class="contato-card"
+                        data-abrir-contato="contato">
+
+                    <span class="contato-icone">
+
+                        <i class="fa-regular fa-envelope"
+                           aria-hidden="true"></i>
+
+                    </span>
+
+                    <span class="contato-titulo">
+                        Fale conosco
+                    </span>
+
+                    <span class="contato-descricao">
+                        Tire suas dúvidas, envie mensagens
+                        ou relate algum problema.
+                    </span>
+
+                    <span class="contato-link">
+                        Entrar em contato →
+                    </span>
+
+                </button>
+
+
+                <!-- AVALIAÇÃO DO SITE -->
+
+                <button type="button"
+                        class="contato-card"
+                        data-abrir-contato="feedback">
+
+                    <span class="contato-icone">
+
+                        <i class="fa-regular fa-star"
+                           aria-hidden="true"></i>
+
+                    </span>
+
+                    <span class="contato-titulo">
+                        Avalie sua experiência
+                    </span>
+
+                    <span class="contato-descricao">
+                        Conte como foi sua experiência
+                        utilizando nossa plataforma.
+                    </span>
+
+                    <span class="contato-link">
+                        Deixar avaliação →
+                    </span>
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================
+             CHAMADA FINAL PERSONALIZADA
+        ============================================== -->
 
         <section class="chamada-final" id="chamadaFinal">
 
-            <h2>
-                Sua próxima história começa com um planejamento.
-            </h2>
+            <div class="chamada-conteudo">
 
-            <p>
-                Descubra novos destinos e compartilhe suas experiências
-                com a comunidade TripInsight.
-            </p>
+                <span class="chamada-etiqueta"
+                      id="chamadaEtiqueta">
 
-            <a href="cadastro.html" class="botao-chamada">
+                    O PRÓXIMO CAPÍTULO É SEU
 
-                Criar minha conta
+                </span>
 
-            </a>
+                <h2 id="chamadaTitulo">
+                    Pronto para sua próxima aventura?
+                </h2>
+
+                <p id="chamadaDescricao">
+                    Grandes histórias começam com pequenos passos.
+                    Comece sua jornada com o TripInsight.
+                </p>
+
+                <a href="cadastro.html"
+                   class="botao-chamada"
+                   id="botaoChamadaFinal">
+
+                    <span>Crie sua conta gratuitamente</span>
+
+                    <i class="fa-solid fa-arrow-right"
+                       aria-hidden="true"></i>
+
+                </a>
+
+                <p class="chamada-login"
+                   id="chamadaLogin">
+
+                    Já possui uma conta?
+
+                    <a href="login.html">Entrar</a>
+
+                </p>
+
+            </div>
 
         </section>
 
     </main>
 
 
-    <!-- RODAPÉ -->
+    <!-- =============================================
+         RODAPÉ
+    ============================================== -->
 
     <footer class="footer">
 
         <div class="footer-conteudo">
 
+
+            <!-- IDENTIDADE -->
+
             <div class="footer-logo">
+
+                <a href="index.html"
+                   class="footer-marca">
+
+                    <i class="fa-solid fa-plane"
+                       aria-hidden="true"></i>
+
+                    <span>TripInsight</span>
+
+                </a>
+
+                <p>
+                    Descubra. Planeje. Explore. Viva.
+                </p>
+
+                <p class="footer-descricao">
+                    Sua próxima aventura começa aqui.
+                    Conectando pessoas, destinos e histórias.
+                </p>
+
+            </div>
+
+
+            <!-- EXPLORAR -->
+
+            <div class="footer-coluna">
+
+                <h2>Explore</h2>
+
+                <a href="index.html">Início</a>
+
+                <a href="destinos.html">Destinos</a>
+
+                <a href="dicas.html">Dicas de viagem</a>
+
+                <a href="cadastro.html"
+                   data-requer-login="experiencias.html">
+                    Experiências
+                </a>
+
+            </div>
+
+
+            <!-- INSTITUCIONAL -->
+
+            <div class="footer-coluna">
 
                 <h2>TripInsight</h2>
 
-                <p>
-                    Mais informação para viagens melhores.
-                </p>
+                <a href="#sobre">Sobre nós</a>
+
+                <a href="#funcionalidades">
+                    Como funciona
+                </a>
+
+                <a href="#comunidade">Comunidade</a>
+
+                <a href="#contato">Fale conosco</a>
+
+            </div>
+
+
+            <!-- SUPORTE -->
+
+            <div class="footer-coluna">
+
+                <h2>Ajuda e suporte</h2>
+
+                <button type="button"
+                        data-abrir-contato="melhoria">
+
+                    Enviar sugestão
+
+                </button>
+
+                <button type="button"
+                        data-abrir-contato="problema">
+
+                    Relatar um problema
+
+                </button>
+
+                <button type="button"
+                        data-abrir-contato="feedback">
+
+                    Avaliar o TripInsight
+
+                </button>
+
+                <button type="button"
+                        id="botaoPrivacidade">
+
+                    Privacidade
+
+                </button>
 
             </div>
 
@@ -442,255 +1284,411 @@
         <div class="footer-final">
 
             <p>
-                © 2026 TripInsight. Todos os direitos reservados.
+                © 2026 TripInsight.
+                Todos os direitos reservados.
             </p>
+
+            <span>
+
+                Feito para quem ama viajar
+
+                <i class="fa-solid fa-heart"
+                   aria-hidden="true"></i>
+
+            </span>
 
         </div>
 
     </footer>
 
 
-    <!-- CABEÇALHO COMPARTILHADO -->
+    <!-- =============================================
+         MODAL DE CONTATO
+    ============================================== -->
+
+    <dialog class="modal-contato"
+            id="modalContato"
+            aria-labelledby="tituloModalContato"
+            aria-describedby="descricaoModalContato">
+
+        <div class="modal-contato-cabecalho">
+
+            <div class="modal-contato-icone">
+
+                <i class="fa-regular fa-envelope"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <button type="button"
+                    class="fechar-modal-contato"
+                    id="fecharModalContato"
+                    aria-label="Fechar formulário de contato">
+
+                <i class="fa-solid fa-xmark"
+                   aria-hidden="true"></i>
+
+            </button>
+
+        </div>
+
+        <h2 id="tituloModalContato">
+            Sua opinião importa!
+        </h2>
+
+        <p id="descricaoModalContato">
+            Envie sua mensagem para nossa equipe.
+        </p>
+
+        <form id="formContato" novalidate>
+
+
+            <!-- TIPO DE MENSAGEM -->
+
+            <div class="campo-contato">
+
+                <label for="tipoContato">
+                    Como podemos ajudar?
+                </label>
+
+                <select id="tipoContato"
+                        name="tipo"
+                        required>
+
+                    <option value="melhoria">
+                        Sugerir uma melhoria
+                    </option>
+
+                    <option value="contato">
+                        Entrar em contato
+                    </option>
+
+                    <option value="problema">
+                        Relatar um problema
+                    </option>
+
+                    <option value="feedback">
+                        Avaliar minha experiência
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- NOME -->
+
+            <div class="campo-contato">
+
+                <label for="nomeContato">
+                    Seu nome
+                </label>
+
+                <input
+                    type="text"
+                    id="nomeContato"
+                    name="nome"
+                    placeholder="Como podemos chamar você?"
+                    autocomplete="name"
+                    maxlength="100"
+                    required
+                >
+
+            </div>
+
+
+            <!-- E-MAIL -->
+
+            <div class="campo-contato">
+
+                <label for="emailContato">
+                    Seu e-mail
+                </label>
+
+                <input
+                    type="email"
+                    id="emailContato"
+                    name="email"
+                    placeholder="exemplo@email.com"
+                    autocomplete="email"
+                    maxlength="254"
+                    required
+                >
+
+            </div>
+
+
+            <!-- AVALIAÇÃO -->
+
+            <fieldset class="campo-avaliacao-site"
+                      id="campoAvaliacaoSite"
+                      hidden>
+
+                <legend>
+                    Como foi sua experiência com o TripInsight?
+                </legend>
+
+                <div class="estrelas-avaliacao-site">
+
+                    <input type="radio"
+                           name="avaliacao"
+                           id="avaliacao1"
+                           value="1">
+
+                    <label for="avaliacao1"
+                           aria-label="1 estrela">★</label>
+
+
+                    <input type="radio"
+                           name="avaliacao"
+                           id="avaliacao2"
+                           value="2">
+
+                    <label for="avaliacao2"
+                           aria-label="2 estrelas">★</label>
+
+
+                    <input type="radio"
+                           name="avaliacao"
+                           id="avaliacao3"
+                           value="3">
+
+                    <label for="avaliacao3"
+                           aria-label="3 estrelas">★</label>
+
+
+                    <input type="radio"
+                           name="avaliacao"
+                           id="avaliacao4"
+                           value="4">
+
+                    <label for="avaliacao4"
+                           aria-label="4 estrelas">★</label>
+
+
+                    <input type="radio"
+                           name="avaliacao"
+                           id="avaliacao5"
+                           value="5">
+
+                    <label for="avaliacao5"
+                           aria-label="5 estrelas">★</label>
+
+                </div>
+
+                <p id="descricaoAvaliacaoSite"
+                   role="status"
+                   aria-live="polite">
+
+                    Selecione uma avaliação.
+
+                </p>
+
+            </fieldset>
+
+
+            <!-- ASSUNTO -->
+
+            <div class="campo-contato">
+
+                <label for="assuntoContato">
+                    Assunto
+                </label>
+
+                <input
+                    type="text"
+                    id="assuntoContato"
+                    name="assunto"
+                    placeholder="Sobre o que deseja falar?"
+                    maxlength="150"
+                    required
+                >
+
+            </div>
+
+
+            <!-- MENSAGEM -->
+
+            <div class="campo-contato">
+
+                <label for="mensagemContato">
+                    Sua mensagem
+                </label>
+
+                <textarea
+                    id="mensagemContato"
+                    name="mensagem"
+                    rows="5"
+                    maxlength="2000"
+                    placeholder="Conte-nos um pouco mais..."
+                    aria-describedby="contadorMensagemContato"
+                    required
+                ></textarea>
+
+                <span class="contador-mensagem"
+                      id="contadorMensagemContato">
+
+                    0 / 2000 caracteres
+
+                </span>
+
+            </div>
+
+
+            <!-- CAMPO ANTISPAM -->
+
+            <div class="campo-antispam"
+                 aria-hidden="true"
+                 hidden>
+
+                <label for="websiteContato">
+                    Website
+                </label>
+
+                <input type="text"
+                       id="websiteContato"
+                       name="website"
+                       tabindex="-1"
+                       autocomplete="off">
+
+            </div>
+
+
+            <!-- CONSENTIMENTO -->
+
+            <label class="consentimento-contato">
+
+                <input type="checkbox"
+                       id="consentimentoContato"
+                       name="consentimento"
+                       required>
+
+                <span>
+
+                    Autorizo o uso das informações fornecidas
+                    para o atendimento desta mensagem.
+
+                </span>
+
+            </label>
+
+
+            <!-- MENSAGENS -->
+
+            <p class="mensagem-form-contato"
+               id="mensagemFormContato"
+               role="status"
+               aria-live="polite"
+               aria-atomic="true"></p>
+
+
+            <!-- BOTÃO DE ENVIO -->
+
+            <button type="submit"
+                    class="botao-enviar-contato"
+                    id="botaoEnviarContato"
+                    disabled>
+
+                <i class="fa-regular fa-paper-plane"
+                   aria-hidden="true"></i>
+
+                <span>Enviar mensagem</span>
+
+            </button>
+
+            <p class="contato-seguranca">
+
+                <i class="fa-solid fa-lock"
+                   aria-hidden="true"></i>
+
+                Não informe senhas ou dados bancários
+                em sua mensagem.
+
+            </p>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- =============================================
+         MODAL DE PRIVACIDADE
+    ============================================== -->
+
+    <dialog class="modal-privacidade"
+            id="modalPrivacidade"
+            aria-labelledby="tituloPrivacidade">
+
+        <div class="modal-privacidade-cabecalho">
+
+            <h2 id="tituloPrivacidade">
+                Privacidade
+            </h2>
+
+            <button type="button"
+                    id="fecharModalPrivacidade"
+                    aria-label="Fechar informações de privacidade">
+
+                <i class="fa-solid fa-xmark"
+                   aria-hidden="true"></i>
+
+            </button>
+
+        </div>
+
+        <div class="modal-privacidade-conteudo">
+
+            <p>
+                O TripInsight utiliza informações fornecidas
+                pelos usuários para disponibilizar suas
+                funcionalidades.
+            </p>
+
+            <h3>Preferências</h3>
+
+            <p>
+                Configurações de aparência e acessibilidade
+                são armazenadas localmente no navegador.
+            </p>
+
+            <h3>Formulário de contato</h3>
+
+            <p>
+                As informações enviadas pelo formulário
+                destinam-se ao atendimento de dúvidas,
+                sugestões, avaliações e relatos de problemas.
+            </p>
+
+            <h3>Dúvidas sobre seus dados</h3>
+
+            <p>
+                Utilize a seção Fale conosco para entrar
+                em contato com a equipe responsável.
+            </p>
+
+            <p>
+                Estas são informações resumidas sobre
+                privacidade e não substituem uma política
+                completa de tratamento de dados.
+            </p>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- =============================================
+         SCRIPTS COMPARTILHADOS
+    ============================================== -->
 
     <script src="../JS/header.js"></script>
 
+    <script src="../JS/avisos.js"></script>
 
-    <!-- PESQUISA DOS DESTINOS EM DESTAQUE -->
 
-    <script>
+    <!-- JAVASCRIPT DA PÁGINA INICIAL -->
 
-        const formularioPesquisa =
-            document.getElementById("pesquisaForm");
-
-        const campoPesquisa =
-            document.getElementById("campoPesquisa");
-
-        const mensagemPesquisa =
-            document.getElementById("mensagemPesquisa");
-
-        const cards =
-            document.querySelectorAll(".card[data-destino]");
-
-        const semResultados =
-            document.getElementById("semResultados");
-
-
-        /* NORMALIZAR TEXTO DA PESQUISA */
-
-        function normalizarPesquisa(texto) {
-
-            return texto
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .trim()
-                .toLowerCase();
-
-        }
-
-
-        /* REALIZAR PESQUISA */
-
-        formularioPesquisa.addEventListener(
-            "submit",
-            function (event) {
-
-                event.preventDefault();
-
-                const pesquisa = normalizarPesquisa(
-                    campoPesquisa.value
-                );
-
-                if (!pesquisa) {
-
-                    mensagemPesquisa.textContent =
-                        "Digite o nome de um destino.";
-
-                    return;
-
-                }
-
-                let encontrados = 0;
-
-                cards.forEach(function (card) {
-
-                    const destino = normalizarPesquisa(
-                        card.dataset.destino
-                    );
-
-                    if (destino.includes(pesquisa)) {
-
-                        card.style.display = "";
-
-                        encontrados++;
-
-                    } else {
-
-                        card.style.display = "none";
-
-                    }
-
-                });
-
-                mensagemPesquisa.textContent = encontrados
-                    ? encontrados + (
-                        encontrados === 1
-                            ? " destino encontrado."
-                            : " destinos encontrados."
-                    )
-                    : "Não encontramos esse destino entre os destaques.";
-
-                semResultados.style.display =
-                    encontrados === 0
-                        ? "block"
-                        : "none";
-
-
-                /* RESPEITAR PREFERÊNCIAS DE ACESSIBILIDADE */
-
-                const reduzirAnimacoes =
-                    document.documentElement.getAttribute(
-                        "data-reduzir-animacoes"
-                    ) === "true" ||
-
-                    window.matchMedia(
-                        "(prefers-reduced-motion: reduce)"
-                    ).matches;
-
-
-                document
-                    .getElementById("experiencias")
-                    .scrollIntoView({
-
-                        behavior: reduzirAnimacoes
-                            ? "instant"
-                            : "smooth",
-
-                        block: "start"
-
-                    });
-
-            }
-        );
-
-
-        /* RESTAURAR DESTINOS AO LIMPAR PESQUISA */
-
-        campoPesquisa.addEventListener(
-            "input",
-            function () {
-
-                if (!campoPesquisa.value.trim()) {
-
-                    cards.forEach(function (card) {
-
-                        card.style.display = "";
-
-                    });
-
-                    mensagemPesquisa.textContent = "";
-
-                    semResultados.style.display = "none";
-
-                }
-
-            }
-        );
-
-    </script>
-
-
-    <!-- CONTROLE DO CONTEÚDO PARA USUÁRIOS E VISITANTES -->
-
-    <script>
-
-        function atualizarConteudoInicio() {
-
-            let usuarioLogado = null;
-
-            try {
-
-                usuarioLogado = JSON.parse(
-                    localStorage.getItem("usuario")
-                );
-
-            } catch (erro) {
-
-                console.error(
-                    "Erro ao identificar usuário:",
-                    erro
-                );
-
-            }
-
-
-            const usuarioEstaLogado = Boolean(
-                usuarioLogado &&
-                usuarioLogado.id
-            );
-
-
-            const botaoCadastro =
-                document.getElementById("botaoCadastro");
-
-            const chamadaFinal =
-                document.getElementById("chamadaFinal");
-
-
-            if (usuarioEstaLogado) {
-
-                // Esconde as chamadas de cadastro
-                // para usuários que já possuem conta.
-
-                botaoCadastro.style.display = "none";
-
-                chamadaFinal.style.display = "none";
-
-            } else {
-
-                // Exibe as chamadas de cadastro
-                // para visitantes do site.
-
-                botaoCadastro.style.display = "inline-flex";
-
-                chamadaFinal.style.display = "block";
-
-            }
-
-        }
-
-
-        /* INICIALIZAR CONTEÚDO */
-
-        atualizarConteudoInicio();
-
-
-        /* ATUALIZAR AO RETORNAR À PÁGINA */
-
-        window.addEventListener(
-            "pageshow",
-            atualizarConteudoInicio
-        );
-
-
-        /* ATUALIZAR QUANDO O LOGIN MUDAR EM OUTRA ABA */
-
-        window.addEventListener(
-            "storage",
-            function (evento) {
-
-                if (
-                    evento.key === "usuario" ||
-                    evento.key === null
-                ) {
-
-                    atualizarConteudoInicio();
-
-                }
-
-            }
-        );
-
-    </script>
+    <script src="../JS/index.js"></script>
 
 </body>
 

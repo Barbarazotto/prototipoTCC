@@ -1,0 +1,860 @@
+/* =========================================================
+   TRIPINSIGHT | AVISOS COMPARTILHADOS
+========================================================= */
+
+
+/* =========================================================
+   VARIÁVEIS VISUAIS
+========================================================= */
+
+:root {
+
+    --trip-aviso-fundo: var(--superficie, #ffffff);
+    --trip-aviso-texto: var(--texto, #253047);
+    --trip-aviso-borda: var(--borda, #dbe3ee);
+
+    --trip-aviso-azul: #2563eb;
+    --trip-aviso-verde: #15803d;
+    --trip-aviso-vermelho: #b91c1c;
+    --trip-aviso-amarelo: #b45309;
+
+    --trip-aviso-sombra:
+        0 8px 30px rgba(15, 23, 42, 0.14);
+
+}
+
+
+/* =========================================================
+   ÁREA DE NOTIFICAÇÕES
+========================================================= */
+
+.trip-avisos-area {
+
+    box-sizing: border-box;
+
+    position: fixed;
+
+    top: max(20px, env(safe-area-inset-top));
+    right: max(20px, env(safe-area-inset-right));
+
+    bottom: auto;
+    left: auto;
+
+    z-index: 10000;
+
+    display: grid;
+
+    align-content: start;
+
+    gap: 12px;
+
+    width: min(400px, calc(100vw - 40px));
+
+    max-height: calc(100dvh - 40px);
+
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+
+    pointer-events: none;
+
+    scrollbar-width: thin;
+
+}
+
+
+.trip-avisos-area:empty {
+
+    display: none;
+
+}
+
+
+/* =========================================================
+   NOTIFICAÇÕES DENTRO DE MODAIS
+========================================================= */
+
+dialog[open] > .trip-avisos-area {
+
+    position: sticky;
+
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: auto;
+
+    width: 100%;
+
+    max-width: 400px;
+
+    max-height: min(45dvh, 360px);
+
+    margin: 12px 0 0 auto;
+
+    z-index: 10000;
+
+}
+
+
+dialog[open] > .trip-avisos-area:not(:empty) {
+
+    pointer-events: auto;
+
+}
+
+
+/* =========================================================
+   NOTIFICAÇÃO
+========================================================= */
+
+.trip-aviso {
+
+    box-sizing: border-box;
+
+    position: relative;
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 12px;
+
+    width: 100%;
+
+    padding: 16px;
+
+    border: 1px solid var(--trip-aviso-borda);
+
+    border-left: 4px solid var(--trip-aviso-azul);
+
+    border-radius: 14px;
+
+    background: var(--trip-aviso-fundo);
+
+    color: var(--trip-aviso-texto);
+
+    box-shadow: var(--trip-aviso-sombra);
+
+    pointer-events: auto;
+
+    font: inherit;
+
+    text-align: left;
+
+    animation: tripAvisoEntrada 0.25s ease-out;
+
+}
+
+
+/* =========================================================
+   TIPOS DE NOTIFICAÇÕES
+========================================================= */
+
+.trip-aviso--sucesso {
+
+    border-left-color: var(--trip-aviso-verde);
+
+}
+
+
+.trip-aviso--erro {
+
+    border-left-color: var(--trip-aviso-vermelho);
+
+}
+
+
+.trip-aviso--atencao {
+
+    border-left-color: var(--trip-aviso-amarelo);
+
+}
+
+
+.trip-aviso--info {
+
+    border-left-color: var(--trip-aviso-azul);
+
+}
+
+
+/* =========================================================
+   ÍCONE DA NOTIFICAÇÃO
+========================================================= */
+
+.trip-aviso-icone {
+
+    flex: 0 0 36px;
+
+    width: 36px;
+
+    height: 36px;
+
+    display: grid;
+
+    place-items: center;
+
+    border-radius: 10px;
+
+    font-size: 18px;
+
+    font-weight: 800;
+
+    background: #dbeafe;
+
+    color: #1d4ed8;
+
+}
+
+
+.trip-aviso--sucesso .trip-aviso-icone {
+
+    background: #dcfce7;
+
+    color: #166534;
+
+}
+
+
+.trip-aviso--erro .trip-aviso-icone {
+
+    background: #fee2e2;
+
+    color: #b91c1c;
+
+}
+
+
+.trip-aviso--atencao .trip-aviso-icone {
+
+    background: #fef3c7;
+
+    color: #92400e;
+
+}
+
+
+/* =========================================================
+   TEXTO DA NOTIFICAÇÃO
+========================================================= */
+
+.trip-aviso-texto {
+
+    flex: 1;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+.trip-aviso-texto strong {
+
+    display: block;
+
+    margin: 0;
+
+    font-size: 0.95em;
+
+    font-weight: 700;
+
+    line-height: 1.4;
+
+    color: inherit;
+
+}
+
+
+.trip-aviso-texto p {
+
+    margin: 5px 0 0;
+
+    padding: 0;
+
+    line-height: 1.55;
+
+    font-size: 0.9em;
+
+    color: inherit;
+
+}
+
+
+/* =========================================================
+   BOTÃO FECHAR NOTIFICAÇÃO
+========================================================= */
+
+.trip-aviso-fechar {
+
+    box-sizing: border-box;
+
+    flex: 0 0 36px;
+
+    display: grid;
+
+    place-items: center;
+
+    width: 36px;
+
+    min-width: 36px;
+
+    height: 36px;
+
+    min-height: 36px;
+
+    padding: 0;
+
+    border: 0;
+
+    border-radius: 8px;
+
+    background: transparent;
+
+    color: inherit;
+
+    font: inherit;
+
+    font-size: 24px;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+
+}
+
+
+.trip-aviso-fechar:hover {
+
+    background: rgba(127, 127, 127, 0.12);
+
+}
+
+
+/* =========================================================
+   JANELA DE CONFIRMAÇÃO
+========================================================= */
+
+dialog.trip-confirmacao {
+
+    box-sizing: border-box;
+
+    position: fixed;
+
+    inset: 0;
+
+    margin: auto;
+
+    width: min(540px, calc(100vw - 32px));
+
+    max-width: calc(100vw - 32px);
+
+    max-height: calc(100dvh - 32px);
+
+    overflow: auto;
+
+    overscroll-behavior: contain;
+
+    padding: 28px;
+
+    border: 1px solid var(--trip-aviso-borda);
+
+    border-radius: 22px;
+
+    background: var(--trip-aviso-fundo);
+
+    color: var(--trip-aviso-texto);
+
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.20);
+
+    font: inherit;
+
+    text-align: left;
+
+}
+
+
+dialog.trip-confirmacao[open] {
+
+    animation: tripConfirmacaoEntrada 0.2s ease-out;
+
+}
+
+
+dialog.trip-confirmacao:not([open]) {
+
+    display: none;
+
+}
+
+
+/* =========================================================
+   FUNDO ESCURECIDO
+========================================================= */
+
+.trip-confirmacao::backdrop {
+
+    background: rgba(15, 23, 42, 0.62);
+
+}
+
+
+/* =========================================================
+   TÍTULO
+========================================================= */
+
+.trip-confirmacao > h2 {
+
+    margin: 0 0 16px;
+
+    padding: 0;
+
+    font-size: 1.45em;
+
+    font-weight: 700;
+
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+
+    color: inherit;
+
+}
+
+
+/* =========================================================
+   DESCRIÇÃO
+========================================================= */
+
+.trip-confirmacao > p {
+
+    margin: 0 0 18px;
+
+    padding: 0;
+
+    line-height: 1.65;
+
+    overflow-wrap: anywhere;
+
+    color: inherit;
+
+}
+
+
+/* =========================================================
+   INFORMAÇÕES COMPLEMENTARES
+========================================================= */
+
+.trip-confirmacao-detalhes {
+
+    padding: 16px 16px 16px 34px;
+
+    margin: 0 0 20px;
+
+    border: 1px solid var(--trip-aviso-borda);
+
+    border-radius: 12px;
+
+    background: rgba(127, 127, 127, 0.05);
+
+    line-height: 1.65;
+
+    list-style: disc;
+
+}
+
+
+.trip-confirmacao-detalhes li {
+
+    padding-left: 2px;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+.trip-confirmacao-detalhes li + li {
+
+    margin-top: 8px;
+
+}
+
+
+/* =========================================================
+   BOTÕES DA CONFIRMAÇÃO
+========================================================= */
+
+.trip-confirmacao-acoes {
+
+    display: flex;
+
+    align-items: stretch;
+
+    gap: 12px;
+
+}
+
+
+.trip-confirmacao-acoes button {
+
+    box-sizing: border-box;
+
+    flex: 1;
+
+    min-width: 0;
+
+    min-height: 44px;
+
+    padding: 14px;
+
+    border-radius: 10px;
+
+    font: inherit;
+
+    font-weight: 700;
+
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+
+    cursor: pointer;
+
+    transition:
+
+        background 0.2s ease,
+
+        border-color 0.2s ease;
+
+}
+
+
+/* =========================================================
+   BOTÃO CANCELAR
+========================================================= */
+
+.trip-confirmacao-cancelar {
+
+    border: 1px solid var(--trip-aviso-borda);
+
+    background: var(--trip-aviso-fundo);
+
+    color: var(--trip-aviso-texto);
+
+}
+
+
+.trip-confirmacao-cancelar:hover {
+
+    background: rgba(127, 127, 127, 0.10);
+
+}
+
+
+/* =========================================================
+   BOTÃO CONFIRMAR
+========================================================= */
+
+.trip-confirmacao-aceitar {
+
+    border: 1px solid #2563eb;
+
+    background: #2563eb;
+
+    color: #ffffff;
+
+}
+
+
+.trip-confirmacao-aceitar:hover {
+
+    border-color: #1d4ed8;
+
+    background: #1d4ed8;
+
+}
+
+
+/* =========================================================
+   BOTÃO DE AÇÕES DESTRUTIVAS
+========================================================= */
+
+.trip-confirmacao-aceitar.trip-confirmacao-perigo {
+
+    border-color: #b91c1c;
+
+    background: #b91c1c;
+
+    color: #ffffff;
+
+}
+
+
+.trip-confirmacao-aceitar.trip-confirmacao-perigo:hover {
+
+    border-color: #991b1b;
+
+    background: #991b1b;
+
+}
+
+
+/* =========================================================
+   BOTÕES DESABILITADOS
+========================================================= */
+
+.trip-confirmacao button:disabled,
+.trip-aviso button:disabled {
+
+    opacity: 0.55;
+
+    cursor: not-allowed;
+
+}
+
+
+/* =========================================================
+   TEMA ESCURO
+========================================================= */
+
+[data-theme="dark"],
+[data-tema="escuro"],
+[data-tema="dark"],
+.tema-escuro,
+.dark-mode {
+
+    --trip-aviso-fundo: var(--superficie, #1e293b);
+
+    --trip-aviso-texto: var(--texto, #f1f5f9);
+
+    --trip-aviso-borda: var(--borda, #475569);
+
+    --trip-aviso-sombra:
+        0 8px 30px rgba(0, 0, 0, 0.35);
+
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE
+========================================================= */
+
+.trip-confirmacao button:focus-visible,
+.trip-aviso button:focus-visible {
+
+    outline: 3px solid #2563eb;
+
+    outline-offset: 3px;
+
+}
+
+
+@media (forced-colors: active) {
+
+    .trip-aviso,
+    .trip-confirmacao,
+    .trip-confirmacao-acoes button {
+
+        border: 2px solid ButtonText;
+
+    }
+
+    .trip-confirmacao button:focus-visible,
+    .trip-aviso button:focus-visible {
+
+        outline-color: Highlight;
+
+    }
+
+}
+
+
+/* =========================================================
+   ANIMAÇÕES
+========================================================= */
+
+@keyframes tripAvisoEntrada {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(-8px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+
+@keyframes tripConfirmacaoEntrada {
+
+    from {
+
+        opacity: 0;
+
+        transform: scale(0.98);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: scale(1);
+
+    }
+
+}
+
+
+/* =========================================================
+   REDUÇÃO DE MOVIMENTO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .trip-aviso,
+    .trip-confirmacao,
+    .trip-aviso-fechar,
+    .trip-confirmacao-acoes button {
+
+        animation: none !important;
+
+        transition: none !important;
+
+    }
+
+}
+
+
+[data-reduced-motion="true"] .trip-aviso,
+[data-reduced-motion="true"] .trip-confirmacao,
+[data-reduced-motion="true"] .trip-aviso-fechar,
+[data-reduced-motion="true"] .trip-confirmacao-acoes button {
+
+    animation: none !important;
+
+    transition: none !important;
+
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .trip-avisos-area {
+
+        top: max(12px, env(safe-area-inset-top));
+
+        right: 12px;
+
+        width: calc(100vw - 24px);
+
+        max-height: calc(100dvh - 24px);
+
+        gap: 10px;
+
+    }
+
+
+    dialog[open] > .trip-avisos-area {
+
+        top: 0;
+
+        right: auto;
+
+        width: 100%;
+
+        max-height: 40dvh;
+
+    }
+
+
+    .trip-aviso {
+
+        padding: 12px;
+
+        gap: 10px;
+
+        border-radius: 12px;
+
+    }
+
+
+    .trip-aviso-icone {
+
+        flex-basis: 32px;
+
+        width: 32px;
+
+        height: 32px;
+
+        font-size: 16px;
+
+    }
+
+
+    .trip-aviso-fechar {
+
+        flex-basis: 44px;
+
+        width: 44px;
+
+        min-width: 44px;
+
+        height: 44px;
+
+        min-height: 44px;
+
+    }
+
+
+    dialog.trip-confirmacao {
+
+        padding: 20px;
+
+        border-radius: 18px;
+
+    }
+
+
+    .trip-confirmacao > h2 {
+
+        font-size: 1.3em;
+
+    }
+
+
+    .trip-confirmacao-acoes {
+
+        flex-direction: column;
+
+        gap: 10px;
+
+    }
+
+
+    .trip-confirmacao-acoes button {
+
+        width: 100%;
+
+    }
+
+}
+
+
+/* =========================================================
+   FIM | AVISOS COMPARTILHADOS
+========================================================= */

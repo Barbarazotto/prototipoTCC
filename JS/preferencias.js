@@ -690,11 +690,101 @@
 
     });
 
+        /* =====================================================
+       CARREGAR SISTEMA GLOBAL DE ANIMAÇÕES
+    ===================================================== */
+
+    function carregarSistemaAnimacoes() {
+
+        const scriptPreferencias = document.currentScript;
+
+        if (!scriptPreferencias || !scriptPreferencias.src) {
+
+            console.warn(
+                "Não foi possível localizar o sistema de animações."
+            );
+
+            return;
+
+        }
+
+        const urlCSS = new URL(
+            "../CSS/animacoes.css",
+            scriptPreferencias.src
+        ).href;
+
+        const urlJS = new URL(
+            "animacoes.js",
+            scriptPreferencias.src
+        ).href;
+
+
+        /* CARREGAR CSS */
+
+        const cssExistente = Array.from(
+            document.querySelectorAll('link[rel="stylesheet"]')
+        ).some(link => link.href === urlCSS);
+
+        if (!cssExistente) {
+
+            const estilo = document.createElement("link");
+
+            estilo.id = "tripInsightAnimacoesCSS";
+
+            estilo.rel = "stylesheet";
+
+            estilo.href = urlCSS;
+
+            estilo.addEventListener("error", () => {
+
+                console.warn(
+                    "Não foi possível carregar animacoes.css."
+                );
+
+            });
+
+            document.head.appendChild(estilo);
+
+        }
+
+
+        /* CARREGAR JAVASCRIPT */
+
+        const jsExistente = Array.from(
+            document.querySelectorAll("script[src]")
+        ).some(script => script.src === urlJS);
+
+        if (!window.TripAnimacoes && !jsExistente) {
+
+            const script = document.createElement("script");
+
+            script.id = "tripInsightAnimacoesJS";
+
+            script.src = urlJS;
+
+            script.async = true;
+
+            script.addEventListener("error", () => {
+
+                console.warn(
+                    "Não foi possível carregar animacoes.js."
+                );
+
+            });
+
+            document.head.appendChild(script);
+
+        }
+
+    }
+
 
     /* =====================================================
        APLICAR PREFERÊNCIAS IMEDIATAMENTE
     ===================================================== */
 
     aplicarPreferencias();
+
+    carregarSistemaAnimacoes();
 
 })();
