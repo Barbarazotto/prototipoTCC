@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -13,98 +12,141 @@
 
     <title>Cadastro | TripInsight</title>
 
-
     <!-- PREFERÊNCIAS GLOBAIS -->
 
     <script src="../JS/preferencias.js"></script>
-
+    <script src="../JS/auth.js"></script>
 
     <!-- ESTILIZAÇÃO -->
 
-    <link rel="stylesheet" href="../CSS/cadastro.css">
-    <link rel="stylesheet" href="../CSS/preferencias.css">
-    <link rel="stylesheet" href="../CSS/avisos.css">
-
+    <link rel="stylesheet" href="../css/preferencias.css">
+    <link rel="stylesheet" href="../css/avisos.css">
+    <link rel="stylesheet" href="../css/social-auth.css">
+    <link rel="stylesheet" href="../css/cadastro.css?v=3">
 </head>
 
 <body>
 
-    <!-- CONTEÚDO PRINCIPAL -->
-
     <main class="container">
+
+        <!-- VOLTAR -->
+
+        <a href="index.html" class="voltar-inicio">
+            <span aria-hidden="true">←</span>
+            Voltar ao início
+        </a>
 
         <!-- LOGO -->
 
         <div class="logo">
-
             <span aria-hidden="true">✈</span>
-
             <h1>TripInsight</h1>
-
         </div>
-
 
         <!-- APRESENTAÇÃO -->
 
-        <h2>Crie sua conta</h2>
+        <div class="apresentacao">
 
-        <p class="subtitulo">
-            Comece a planejar suas próximas viagens
-        </p>
+            <span class="etiqueta-cadastro">
+                SUA PRÓXIMA AVENTURA COMEÇA AQUI
+            </span>
 
+            <h2>Crie sua conta</h2>
 
-        <!-- FORMULÁRIO DE CADASTRO -->
+            <p class="subtitulo">
+                Descubra novos destinos, planeje suas viagens
+                e compartilhe suas melhores experiências.
+            </p>
+
+        </div>
+
+        <!-- FORMULÁRIO -->
 
         <form id="cadastroForm" novalidate>
 
-            <!-- NOME COMPLETO -->
+            <!-- NOME -->
 
-            <label for="nome">
-                Nome completo
-            </label>
+            <label for="nome">Nome completo</label>
 
-            <input
-                type="text"
-                id="nome"
-                placeholder="Seu nome"
-                autocomplete="name"
-                required
-            >
+            <div class="campo-input">
 
+                <svg class="icone-campo"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                </svg>
+
+                <input
+                    type="text"
+                    id="nome"
+                    placeholder="Seu nome completo"
+                    autocomplete="name"
+                    required
+                >
+
+            </div>
 
             <!-- E-MAIL -->
 
-            <label for="email">
-                E-mail
-            </label>
+            <label for="email">E-mail</label>
 
-            <input
-                type="email"
-                id="email"
-                placeholder="seu@email.com"
-                autocomplete="email"
-                required
-            >
+            <div class="campo-input">
 
+                <svg class="icone-campo"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                    <path d="m3 7 9 6 9-6"/>
+                </svg>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="seu@email.com"
+                    autocomplete="email"
+                    required
+                >
+
+            </div>
 
             <!-- SENHA -->
 
-            <label for="senha">
-                Senha
-            </label>
+            <label for="senha">Senha</label>
 
-            <div class="senha-box">
+            <div class="campo-input senha-box">
+
+                <svg class="icone-campo"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <rect x="5" y="10" width="14" height="11" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    <path d="M12 14v3"/>
+                </svg>
 
                 <input
                     type="password"
                     id="senha"
-                    placeholder="Digite sua senha"
+                    placeholder="Crie uma senha"
                     autocomplete="new-password"
+                    aria-describedby="dicaSenha"
                     required
                 >
-
-
-                <!-- MOSTRAR OU OCULTAR SENHA -->
 
                 <button
                     type="button"
@@ -114,7 +156,6 @@
                     aria-pressed="false"
                     title="Mostrar ou ocultar senha"
                 >
-
                     <img
                         src="https://img.icons8.com/ios-glyphs/30/000000/visible.png"
                         id="toggleSenha"
@@ -122,11 +163,14 @@
                         alt=""
                         aria-hidden="true"
                     >
-
                 </button>
 
             </div>
 
+            <p class="dica-senha" id="dicaSenha">
+                Prefira uma senha longa, com letras,
+                números e caracteres especiais.
+            </p>
 
             <!-- CONFIRMAR SENHA -->
 
@@ -134,28 +178,69 @@
                 Confirmar senha
             </label>
 
-            <input
-                type="password"
-                id="confirmarSenha"
-                placeholder="Confirme sua senha"
-                autocomplete="new-password"
-                required
-            >
+            <div class="campo-input">
 
+                <svg class="icone-campo"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <rect x="5" y="10" width="14" height="11" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    <path d="m9 15 2 2 4-4"/>
+                </svg>
 
-            <!-- BOTÃO CADASTRAR -->
+                <input
+                    type="password"
+                    id="confirmarSenha"
+                    placeholder="Confirme sua senha"
+                    autocomplete="new-password"
+                    required
+                >
+
+            </div>
+
+            <!-- CADASTRAR -->
 
             <button
                 type="submit"
                 class="botao-cadastro"
             >
-                Cadastrar
+                Criar minha conta
             </button>
 
         </form>
 
+        <!-- GOOGLE -->
 
-        <!-- MENSAGENS DO SISTEMA -->
+        <div class="social-divisor">
+            ou continue com
+        </div>
+
+        <div class="social-acoes">
+
+            <button
+                type="button"
+                class="botao-social botao-social-google"
+                id="btnGoogleAuth"
+                disabled
+            >
+                Continuar com Google
+            </button>
+
+        </div>
+
+        <p
+            id="avisoSocialConfig"
+            class="aviso-social-config"
+            role="status"
+            hidden
+        ></p>
+
+        <!-- MENSAGENS -->
 
         <p
             id="mensagem"
@@ -164,30 +249,27 @@
             aria-atomic="true"
         ></p>
 
-
-        <!-- ACESSAR CONTA EXISTENTE -->
+        <!-- LOGIN -->
 
         <p class="login-text">
-
             Já tem uma conta?
-
-            <a href="login.html">
-                Entre
-            </a>
-
+            <a href="login.html">Entrar</a>
         </p>
+
+        <!-- RODAPÉ -->
+
+        <div class="rodape-cadastro">
+            Descubra. Planeje. Explore. Viva.
+        </div>
 
     </main>
 
-
-    <!-- AVISOS COMPARTILHADOS -->
+    <!-- FUNCIONALIDADES -->
 
     <script src="../JS/avisos.js"></script>
-
-
-    <!-- FUNCIONALIDADES DO CADASTRO -->
-
     <script src="../JS/cadastro.js"></script>
+    <script src="../JS/social-auth.js"></script>
+    <script src="../JS/social-init.js"></script>
 
 </body>
 

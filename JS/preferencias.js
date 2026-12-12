@@ -709,7 +709,7 @@
         }
 
         const urlCSS = new URL(
-            "../CSS/animacoes.css",
+            "../css/animacoes.css",
             scriptPreferencias.src
         ).href;
 

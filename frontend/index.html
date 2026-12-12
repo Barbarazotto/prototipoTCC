@@ -2,15 +2,9 @@
 <html lang="pt-BR">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <meta name="description"
-          content="Descubra destinos incríveis, planeje suas viagens e compartilhe experiências com a comunidade TripInsight.">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Descubra destinos incríveis, planeje suas viagens e compartilhe experiências com a comunidade TripInsight.">
     <meta name="theme-color" content="#2563eb">
 
     <title>TripInsight | Sua próxima aventura começa aqui</title>
@@ -18,21 +12,20 @@
     <!-- PREFERÊNCIAS GLOBAIS -->
 
     <script src="../JS/preferencias.js"></script>
+    <script src="../JS/auth.js"></script>
 
     <!-- ÍCONES -->
 
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <!-- ESTILIZAÇÃO -->
 
-    <link rel="stylesheet" href="../CSS/style.css">
-
-    <link rel="stylesheet" href="../CSS/header.css">
-
-    <link rel="stylesheet" href="../CSS/preferencias.css">
-
-    <link rel="stylesheet" href="../CSS/avisos.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/preferencias.css">
+    <link rel="stylesheet" href="../css/avisos.css">
+    <link rel="stylesheet" href="../css/home-jornada.css">
+    <link rel="stylesheet" href="../css/home-cinema.css">
 
 </head>
 
@@ -44,22 +37,59 @@
         Ir para o conteúdo principal
     </a>
 
-
     <!-- CABEÇALHO COMPARTILHADO -->
 
     <div id="headerTripInsight"></div>
 
-
     <main id="conteudoPrincipal">
 
-
         <!-- =============================================
-             BANNER PRINCIPAL
+             BANNER PRINCIPAL ANIMADO
         ============================================== -->
 
         <section class="hero" id="inicio">
 
             <div class="hero-overlay"></div>
+
+            <!-- CÉU ANIMADO -->
+
+            <div class="home-ceu" aria-hidden="true">
+
+                <span class="home-nuvem home-nuvem-1"></span>
+
+                <span class="home-nuvem home-nuvem-2"></span>
+
+                <svg class="home-rota"
+                     viewBox="0 0 500 220"
+                     fill="none">
+
+                    <path
+                        d="M10 210 Q160 15 490 25"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-dasharray="5 9"
+                    />
+
+                </svg>
+
+                <span class="home-aviao">
+                    <i class="fa-solid fa-plane"></i>
+                </span>
+
+            </div>
+
+            <!-- CONTROLE DAS ANIMAÇÕES -->
+
+            <button
+                type="button"
+                class="home-pausar"
+                aria-pressed="false"
+                aria-label="Pausar animações decorativas">
+
+                <i class="fa-solid fa-pause"
+                   aria-hidden="true"></i>
+
+            </button>
 
             <div class="hero-conteudo">
 
@@ -166,9 +196,7 @@
                         O BRASIL ESTÁ ESPERANDO POR VOCÊ
                     </span>
 
-                    <h2>
-                        Qual será seu próximo destino?
-                    </h2>
+                    <h2>Qual será seu próximo destino?</h2>
 
                     <p>
                         Existem lugares incríveis esperando
@@ -191,8 +219,7 @@
                         placeholder="Para onde você quer viajar?"
                         aria-label="Pesquisar destino"
                         autocomplete="off"
-                        maxlength="100"
-                    >
+                        maxlength="100">
 
                     <button type="submit">
 
@@ -209,23 +236,19 @@
 
                     <span>Inspire-se:</span>
 
-                    <button type="button"
-                            data-pesquisa="Gramado">
+                    <button type="button" data-pesquisa="Gramado">
                         Gramado
                     </button>
 
-                    <button type="button"
-                            data-pesquisa="Porto de Galinhas">
+                    <button type="button" data-pesquisa="Porto de Galinhas">
                         Porto de Galinhas
                     </button>
 
-                    <button type="button"
-                            data-pesquisa="Salvador">
+                    <button type="button" data-pesquisa="Salvador">
                         Salvador
                     </button>
 
-                    <button type="button"
-                            data-pesquisa="Rio de Janeiro">
+                    <button type="button" data-pesquisa="Rio de Janeiro">
                         Rio de Janeiro
                     </button>
 
@@ -278,9 +301,7 @@
 
             </div>
 
-
             <div class="cards" id="cardsDestinos">
-
 
                 <!-- GRAMADO -->
 
@@ -293,8 +314,7 @@
                             src="../image/destinos/gramado.jpg"
                             alt="Paisagem da cidade de Gramado"
                             class="card-imagem"
-                            loading="lazy"
-                        >
+                            loading="lazy">
 
                         <span class="card-etiqueta">
                             Serra e charme
@@ -346,8 +366,7 @@
                             src="../image/destinos/porto-de-galinhas.jpg"
                             alt="Praias e piscinas naturais de Porto de Galinhas"
                             class="card-imagem"
-                            loading="lazy"
-                        >
+                            loading="lazy">
 
                         <span class="card-etiqueta">
                             Paraíso tropical
@@ -399,8 +418,7 @@
                             src="../image/destinos/salvador.jpg"
                             alt="Paisagem histórica e cultural de Salvador"
                             class="card-imagem"
-                            loading="lazy"
-                        >
+                            loading="lazy">
 
                         <span class="card-etiqueta">
                             Cultura e história
@@ -442,7 +460,6 @@
 
             </div>
 
-
             <!-- PESQUISA SEM RESULTADOS -->
 
             <div id="semResultados"
@@ -483,9 +500,7 @@
                     CADA VIAGEM TEM SUA PRÓPRIA HISTÓRIA
                 </span>
 
-                <h2>
-                    Viaje do seu jeito.
-                </h2>
+                <h2>Viaje do seu jeito.</h2>
 
                 <p>
                     Não importa qual seja seu estilo.
@@ -496,7 +511,6 @@
 
             <div class="estilos-grid">
 
-
                 <!-- PRAIAS -->
 
                 <a href="destino-detalhe.html?destino=maragogi"
@@ -505,8 +519,7 @@
                     <img
                         src="../image/destinos/maragogi.jpg"
                         alt="Mar cristalino de Maragogi"
-                        loading="lazy"
-                    >
+                        loading="lazy">
 
                     <div class="estilo-overlay"></div>
 
@@ -536,8 +549,7 @@
                     <img
                         src="../image/destinos/bonito.jpg"
                         alt="Paisagens naturais de Bonito"
-                        loading="lazy"
-                    >
+                        loading="lazy">
 
                     <div class="estilo-overlay"></div>
 
@@ -567,8 +579,7 @@
                     <img
                         src="../image/destinos/campos-do-jordao.jpg"
                         alt="Paisagem de Campos do Jordão"
-                        loading="lazy"
-                    >
+                        loading="lazy">
 
                     <div class="estilo-overlay"></div>
 
@@ -598,8 +609,7 @@
                     <img
                         src="../image/destinos/foz-do-iguacu.jpg"
                         alt="Cataratas do Iguaçu"
-                        loading="lazy"
-                    >
+                        loading="lazy">
 
                     <div class="estilo-overlay"></div>
 
@@ -636,8 +646,7 @@
                 <img
                     src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=85"
                     alt="Mapa e acessórios utilizados no planejamento de uma viagem"
-                    loading="lazy"
-                >
+                    loading="lazy">
 
                 <div class="sobre-destaque">
 
@@ -663,8 +672,11 @@
                 </span>
 
                 <h2>
+
                     Mais do que viajar,
+
                     <span>viver histórias.</span>
+
                 </h2>
 
                 <p>
@@ -707,9 +719,7 @@
                     SUA JORNADA EM UM SÓ LUGAR
                 </span>
 
-                <h2>
-                    Tudo começa com uma descoberta.
-                </h2>
+                <h2>Tudo começa com uma descoberta.</h2>
 
                 <p>
                     Encontre inspiração e organize suas aventuras
@@ -761,7 +771,9 @@
 
                     <a href="cadastro.html"
                        data-requer-login="planejamento.html">
+
                         Começar →
+
                     </a>
 
                 </article>
@@ -785,7 +797,9 @@
 
                     <a href="cadastro.html"
                        data-requer-login="perfil.html">
+
                         Meus favoritos →
+
                     </a>
 
                 </article>
@@ -809,7 +823,9 @@
 
                     <a href="cadastro.html"
                        data-requer-login="experiencias.html">
+
                         Conhecer comunidade →
+
                     </a>
 
                 </article>
@@ -833,9 +849,7 @@
                         VIAJE COM MAIS CONFIANÇA
                     </span>
 
-                    <h2>
-                        Pequenas dicas. Grandes aventuras.
-                    </h2>
+                    <h2>Pequenas dicas. Grandes aventuras.</h2>
 
                     <p>
                         Descubra como aproveitar cada etapa
@@ -859,7 +873,6 @@
 
             <div class="dicas-cards">
 
-
                 <article class="dica-card">
 
                     <div class="dica-icone">
@@ -873,9 +886,7 @@
                         ORGANIZAÇÃO
                     </span>
 
-                    <h3>
-                        Prepare sua mala sem complicações
-                    </h3>
+                    <h3>Prepare sua mala sem complicações</h3>
 
                     <p>
                         Organize seus itens essenciais e
@@ -902,9 +913,7 @@
                         PLANEJAMENTO
                     </span>
 
-                    <h3>
-                        Crie um roteiro inesquecível
-                    </h3>
+                    <h3>Crie um roteiro inesquecível</h3>
 
                     <p>
                         Descubra atrações, organize seus passeios
@@ -931,9 +940,7 @@
                         SEGURANÇA
                     </span>
 
-                    <h3>
-                        Viaje com tranquilidade
-                    </h3>
+                    <h3>Viaje com tranquilidade</h3>
 
                     <p>
                         Conheça cuidados importantes para
@@ -963,9 +970,7 @@
                     HISTÓRIAS QUE INSPIRAM
                 </span>
 
-                <h2>
-                    Sua história também merece ser contada.
-                </h2>
+                <h2>Sua história também merece ser contada.</h2>
 
                 <p>
                     Cada viajante tem uma experiência única.
@@ -992,8 +997,7 @@
                 <img
                     src="../image/destinos/lencois-maranhenses.jpg"
                     alt="Dunas e lagoas dos Lençóis Maranhenses"
-                    loading="lazy"
-                >
+                    loading="lazy">
 
             </div>
 
@@ -1012,9 +1016,7 @@
                     QUEREMOS OUVIR VOCÊ
                 </span>
 
-                <h2>
-                    Vamos conversar?
-                </h2>
+                <h2>Vamos conversar?</h2>
 
                 <p>
                     Sua opinião faz parte da nossa jornada.
@@ -1025,9 +1027,6 @@
             </div>
 
             <div class="contato-grid">
-
-
-                <!-- SUGESTÕES -->
 
                 <button type="button"
                         class="contato-card"
@@ -1056,8 +1055,6 @@
                 </button>
 
 
-                <!-- CONTATO -->
-
                 <button type="button"
                         class="contato-card"
                         data-abrir-contato="contato">
@@ -1084,8 +1081,6 @@
 
                 </button>
 
-
-                <!-- AVALIAÇÃO DO SITE -->
 
                 <button type="button"
                         class="contato-card"
@@ -1119,7 +1114,7 @@
 
 
         <!-- =============================================
-             CHAMADA FINAL PERSONALIZADA
+             CHAMADA FINAL
         ============================================== -->
 
         <section class="chamada-final" id="chamadaFinal">
@@ -1138,8 +1133,10 @@
                 </h2>
 
                 <p id="chamadaDescricao">
+
                     Grandes histórias começam com pequenos passos.
                     Comece sua jornada com o TripInsight.
+
                 </p>
 
                 <a href="cadastro.html"
@@ -1153,8 +1150,7 @@
 
                 </a>
 
-                <p class="chamada-login"
-                   id="chamadaLogin">
+                <p class="chamada-login" id="chamadaLogin">
 
                     Já possui uma conta?
 
@@ -1177,13 +1173,9 @@
 
         <div class="footer-conteudo">
 
-
-            <!-- IDENTIDADE -->
-
             <div class="footer-logo">
 
-                <a href="index.html"
-                   class="footer-marca">
+                <a href="index.html" class="footer-marca">
 
                     <i class="fa-solid fa-plane"
                        aria-hidden="true"></i>
@@ -1204,8 +1196,6 @@
             </div>
 
 
-            <!-- EXPLORAR -->
-
             <div class="footer-coluna">
 
                 <h2>Explore</h2>
@@ -1218,13 +1208,13 @@
 
                 <a href="cadastro.html"
                    data-requer-login="experiencias.html">
+
                     Experiências
+
                 </a>
 
             </div>
 
-
-            <!-- INSTITUCIONAL -->
 
             <div class="footer-coluna">
 
@@ -1232,9 +1222,7 @@
 
                 <a href="#sobre">Sobre nós</a>
 
-                <a href="#funcionalidades">
-                    Como funciona
-                </a>
+                <a href="#funcionalidades">Como funciona</a>
 
                 <a href="#comunidade">Comunidade</a>
 
@@ -1242,8 +1230,6 @@
 
             </div>
 
-
-            <!-- SUPORTE -->
 
             <div class="footer-coluna">
 
@@ -1342,7 +1328,6 @@
 
         <form id="formContato" novalidate>
 
-
             <!-- TIPO DE MENSAGEM -->
 
             <div class="campo-contato">
@@ -1391,8 +1376,7 @@
                     placeholder="Como podemos chamar você?"
                     autocomplete="name"
                     maxlength="100"
-                    required
-                >
+                    required>
 
             </div>
 
@@ -1412,8 +1396,7 @@
                     placeholder="exemplo@email.com"
                     autocomplete="email"
                     maxlength="254"
-                    required
-                >
+                    required>
 
             </div>
 
@@ -1438,7 +1421,6 @@
                     <label for="avaliacao1"
                            aria-label="1 estrela">★</label>
 
-
                     <input type="radio"
                            name="avaliacao"
                            id="avaliacao2"
@@ -1446,7 +1428,6 @@
 
                     <label for="avaliacao2"
                            aria-label="2 estrelas">★</label>
-
 
                     <input type="radio"
                            name="avaliacao"
@@ -1456,7 +1437,6 @@
                     <label for="avaliacao3"
                            aria-label="3 estrelas">★</label>
 
-
                     <input type="radio"
                            name="avaliacao"
                            id="avaliacao4"
@@ -1464,7 +1444,6 @@
 
                     <label for="avaliacao4"
                            aria-label="4 estrelas">★</label>
-
 
                     <input type="radio"
                            name="avaliacao"
@@ -1501,8 +1480,7 @@
                     name="assunto"
                     placeholder="Sobre o que deseja falar?"
                     maxlength="150"
-                    required
-                >
+                    required>
 
             </div>
 
@@ -1522,8 +1500,7 @@
                     maxlength="2000"
                     placeholder="Conte-nos um pouco mais..."
                     aria-describedby="contadorMensagemContato"
-                    required
-                ></textarea>
+                    required></textarea>
 
                 <span class="contador-mensagem"
                       id="contadorMensagemContato">
@@ -1545,11 +1522,12 @@
                     Website
                 </label>
 
-                <input type="text"
-                       id="websiteContato"
-                       name="website"
-                       tabindex="-1"
-                       autocomplete="off">
+                <input
+                    type="text"
+                    id="websiteContato"
+                    name="website"
+                    tabindex="-1"
+                    autocomplete="off">
 
             </div>
 
@@ -1558,10 +1536,11 @@
 
             <label class="consentimento-contato">
 
-                <input type="checkbox"
-                       id="consentimentoContato"
-                       name="consentimento"
-                       required>
+                <input
+                    type="checkbox"
+                    id="consentimentoContato"
+                    name="consentimento"
+                    required>
 
                 <span>
 
@@ -1685,10 +1664,15 @@
 
     <script src="../JS/avisos.js"></script>
 
-
     <!-- JAVASCRIPT DA PÁGINA INICIAL -->
 
     <script src="../JS/index.js"></script>
+
+    <script src="../JS/modelo-aviao.js"></script>
+
+    <script src="../JS/home-jornada.js"></script>
+
+    <script src="../JS/home-cinema.js"></script>
 
 </body>
 

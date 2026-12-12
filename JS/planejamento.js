@@ -9,7 +9,7 @@
 
     "use strict";
 
-    const API_URL = "http://127.0.0.1:8000";
+    const API_URL = window.TripAuth.API_URL;
 
 
     /* =====================================================
@@ -225,8 +225,15 @@
 
             imagem: "../image/destinos/campos-do-jordao.jpg"
 
-        }
-
+        },
+        "São Paulo": {"slug": "sao-paulo", "imagem": "../image/destinos/sao-paulo.jpg"},
+        "Florianópolis": {"slug": "florianopolis", "imagem": "../image/destinos/florianopolis.jpg"},
+        "Fortaleza": {"slug": "fortaleza", "imagem": "../image/destinos/fortaleza.jpg"},
+        "Natal": {"slug": "natal", "imagem": "../image/destinos/natal.jpg"},
+        "Recife e Olinda": {"slug": "recife-e-olinda", "imagem": "../image/destinos/recife-e-olinda.jpg"},
+        "Brasília": {"slug": "brasilia", "imagem": "../image/destinos/brasilia.jpg"},
+        "Búzios": {"slug": "buzios", "imagem": "../image/destinos/buzios.jpg"},
+        "Manaus": {"slug": "manaus", "imagem": "../image/destinos/manaus.jpg"}
     };
 
 
@@ -495,7 +502,7 @@
 
         try {
 
-            resposta = await fetch(url, {
+            resposta = await window.TripAuth.apiFetch(url, {
 
                 cache: "no-store",
 

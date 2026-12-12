@@ -10,13 +10,17 @@
     <title>Meu perfil | TripInsight</title>
 
     <script src="../JS/preferencias.js"></script>
+    <script src="../JS/auth.js"></script>
 
-    <link rel="stylesheet" href="../CSS/perfil.css">
-    <link rel="stylesheet" href="../CSS/header.css">
-    <link rel="stylesheet" href="../CSS/preferencias.css">
-    <link rel="stylesheet" href="../CSS/avisos.css">
+    <link rel="stylesheet" href="../css/perfil.css">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/preferencias.css">
+    <link rel="stylesheet" href="../css/avisos.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
+<link rel="stylesheet" href="../css/social-auth.css">
+<link rel="stylesheet" href="../css/rodape.css">
+<link rel="stylesheet" href="../css/perfil-final.css">
 </head>
 
 <body>
@@ -1288,6 +1292,7 @@
 
                         <!-- EXCLUSÃO DA CONTA -->
 
+                        <section class="grupo-configuracoes contas-conectadas"><h4>Contas conectadas</h4><p>Vincule uma conta social para entrar com segurança.</p><div class="social-acoes"><button class="botao-social botao-social-google" id="vincularGoogle" type="button" disabled>Vincular Google</button><button class="botao-social botao-social-facebook" id="vincularFacebook" type="button" disabled>Vincular Facebook</button></div><p id="statusVinculos" role="status"></p></section>
                         <section class="grupo-configuracoes zona-perigo">
 
                             <h4>
@@ -1327,7 +1332,7 @@
                             </div>
 
                             <p class="aviso-configuracao">
-                                Funcionalidade em desenvolvimento.
+                                Para excluir a conta, confirme sua senha local.
                             </p>
 
                         </section>
@@ -1788,7 +1793,7 @@
          MODAL DE EXCLUSÃO DA CONTA
     ====================================== -->
 
-    <div id="modalExcluirConta" class="modal">
+    <dialog id="modalExcluirConta" class="modal-conta-dialog">
 
         <div
             class="modal-conteudo modal-excluir-conta"
@@ -1897,7 +1902,7 @@
 
         </div>
 
-    </div>
+    </dialog>
 
 
     <!-- CABEÇALHO COMPARTILHADO -->
@@ -1914,6 +1919,10 @@
 
     <script src="../JS/perfil.js"></script>
 
+<script src="../JS/social-auth.js"></script>
+<script src="../JS/social-perfil.js"></script>
+<script src="../JS/rodape.js"></script>
+<script src="../JS/perfil-final.js"></script>
 </body>
 
 </html>

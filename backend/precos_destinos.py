@@ -1,4 +1,5 @@
 
+
 # ==========================================================
 # TRIPINSIGHT - BASE CENTRALIZADA DE PREÇOS DOS DESTINOS
 # ==========================================================
@@ -2104,3 +2105,500 @@ def obter_transfer_destino(slug, transfer_id):
             return deepcopy(item)
 
     return None
+
+
+# Novos destinos: hipóteses de simulação, não preços pesquisados.
+PRECOS_DESTINOS['sao-paulo'] = {"slug": 'sao-paulo', "nome": 'São Paulo', "estado": 'São Paulo', "uf": 'SP', "imagem": "../image/destinos/sao-paulo.jpg", "moeda": MOEDA, "data_referencia": DATA_REFERENCIA, "status_verificacao": "preliminar", "hospedagem": {"unidade": "quarto_noite", "capacidade_referencia": 2, "economico": faixa(180,320), "intermediario": None, "confortavel": None}, "alimentacao": {"unidade": "pessoa_dia", "economico": faixa(65,110), "intermediario": None, "confortavel": None}, "transporte": {"unidade": "pessoa_dia", "economico": faixa(15,35), "intermediario": None, "confortavel": None}, "passeios": [], "transfers": [], "taxas": [], "passagens": {"unidade": "valor_total", "preco": None, "informado_pelo_usuario": True}, "fontes_referencia": [], "relatos_reais": [], "permite_hospedagem_gratuita": True, "permite_alimentacao_inclusa": True, "permite_valores_personalizados": True, "aviso": "Simulação com hipóteses não verificadas, sem cotação ou relatos reais. Informe preços de ingressos, passagens e outros gastos manualmente."}
+PRECOS_DESTINOS['florianopolis'] = {"slug": 'florianopolis', "nome": 'Florianópolis', "estado": 'Santa Catarina', "uf": 'SC', "imagem": "../image/destinos/florianopolis.jpg", "moeda": MOEDA, "data_referencia": DATA_REFERENCIA, "status_verificacao": "preliminar", "hospedagem": {"unidade": "quarto_noite", "capacidade_referencia": 2, "economico": faixa(180,350), "intermediario": None, "confortavel": None}, "alimentacao": {"unidade": "pessoa_dia", "economico": faixa(70,120), "intermediario": None, "confortavel": None}, "transporte": {"unidade": "pessoa_dia", "economico": faixa(20,50), "intermediario": None, "confortavel": None}, "passeios": [], "transfers": [], "taxas": [], "passagens": {"unidade": "valor_total", "preco": None, "informado_pelo_usuario": True}, "fontes_referencia": [], "relatos_reais": [], "permite_hospedagem_gratuita": True, "permite_alimentacao_inclusa": True, "permite_valores_personalizados": True, "aviso": "Simulação com hipóteses não verificadas, sem cotação ou relatos reais. Informe preços de ingressos, passagens e outros gastos manualmente."}
+PRECOS_DESTINOS['fortaleza'] = {"slug": 'fortaleza', "nome": 'Fortaleza', "estado": 'Ceará', "uf": 'CE', "imagem": "../image/destinos/fortaleza.jpg", "moeda": MOEDA, "data_referencia": DATA_REFERENCIA, "status_verificacao": "preliminar", "hospedagem": {"unidade": "quarto_noite", "capacidade_referencia": 2, "economico": faixa(150,300), "intermediario": None, "confortavel": None}, "alimentacao": {"unidade": "pessoa_dia", "economico": faixa(60,105), "intermediario": None, "confortavel": None}, "transporte": {"unidade": "pessoa_dia", "economico": faixa(15,40), "intermediario": None, "confortavel": None}, "passeios": [], "transfers": [], "taxas": [], "passagens": {"unidade": "valor_total", "preco": None, "informado_pelo_usuario": True}, "fontes_referencia": [], "relatos_reais": [], "permite_hospedagem_gratuita": True, "permite_alimentacao_inclusa": True, "permite_valores_personalizados": True, "aviso": "Simulação com hipóteses não verificadas, sem cotação ou relatos reais. Informe preços de ingressos, passagens e outros gastos manualmente."}
+PRECOS_DESTINOS['natal'] = {"slug": 'natal', "nome": 'Natal', "estado": 'Rio Grande do Norte', "uf": 'RN', "imagem": "../image/destinos/natal.jpg", "moeda": MOEDA, "data_referencia": DATA_REFERENCIA, "status_verificacao": "preliminar", "hospedagem": {"unidade": "quarto_noite", "capacidade_referencia": 2, "economico": faixa(150,300), "intermediario": None, "confortavel": None}, "alimentacao": {"unidade": "pessoa_dia", "economico": faixa(60,105), "intermediario": None, "confortavel": None}, "transporte": {"unidade": "pessoa_dia", "economico": faixa(20,45), "intermediario": None, "confortavel": None}, "passeios": [], "transfers": [], "taxas": [], "passagens": {"unidade": "valor_total", "preco": None, "informado_pelo_usuario": True}, "fontes_referencia": [], "relatos_reais": [], "permite_hospedagem_gratuita": True, "permite_alimentacao_inclusa": True, "permite_valores_personalizados": True, "aviso": "Simulação com hipóteses não verificadas, sem cotação ou relatos reais. Informe preços de ingressos, passagens e outros gastos manualmente."}
+PRECOS_DESTINOS['recife-e-olinda'] = {"slug": 'recife-e-olinda', "nome": 'Recife e Olinda', "estado": 'Pernambuco', "uf": 'PE', "imagem": "../image/destinos/recife-e-olinda.jpg", "moeda": MOEDA, "data_referencia": DATA_REFERENCIA, "status_verificacao": "preliminar", "hospedagem": {"unidade": "quarto_noite", "capacidade_referencia": 2, "economico": faixa(160,320), "intermediario": None, "confortavel": None}, "alimentacao": {"unidade": "pessoa_dia", "economico": faixa(65,110), "intermediario": None, "confortavel": None}, "transporte": {"unidade": "pessoa_dia", "economico": faixa(15,40), "intermediario": None, "confortavel": None}, "passeios": [], "transfers": [], "taxas": [], "passagens": {"unidade": "valor_total", "preco": None, "informado_pelo_usuario": True}, "fontes_referencia": [], "relatos_reais": [], "permite_hospedagem_gratuita": True, "permite_alimentacao_inclusa": True, "permite_valores_personalizados": True, "aviso": "Simulação com hipóteses não verificadas, sem cotação ou relatos reais. Informe preços de ingressos, passagens e outros gastos manualmente."}
+PRECOS_DESTINOS['brasilia'] = {"slug": 'brasilia', "nome": 'Brasília', "estado": 'Distrito Federal', "uf": 'DF', "imagem": "../image/destinos/brasilia.jpg", "moeda": MOEDA, "data_referencia": DATA_REFERENCIA, "status_verificacao": "preliminar", "hospedagem": {"unidade": "quarto_noite", "capacidade_referencia": 2, "economico": faixa(180,340), "intermediario": None, "confortavel": None}, "alimentacao": {"unidade": "pessoa_dia", "economico": faixa(70,120), "intermediario": None, "confortavel": None}, "transporte": {"unidade": "pessoa_dia", "economico": faixa(20,45), "intermediario": None, "confortavel": None}, "passeios": [], "transfers": [], "taxas": [], "passagens": {"unidade": "valor_total", "preco": None, "informado_pelo_usuario": True}, "fontes_referencia": [], "relatos_reais": [], "permite_hospedagem_gratuita": True, "permite_alimentacao_inclusa": True, "permite_valores_personalizados": True, "aviso": "Simulação com hipóteses não verificadas, sem cotação ou relatos reais. Informe preços de ingressos, passagens e outros gastos manualmente."}
+PRECOS_DESTINOS['buzios'] = {"slug": 'buzios', "nome": 'Búzios', "estado": 'Rio de Janeiro', "uf": 'RJ', "imagem": "../image/destinos/buzios.jpg", "moeda": MOEDA, "data_referencia": DATA_REFERENCIA, "status_verificacao": "preliminar", "hospedagem": {"unidade": "quarto_noite", "capacidade_referencia": 2, "economico": faixa(200,400), "intermediario": None, "confortavel": None}, "alimentacao": {"unidade": "pessoa_dia", "economico": faixa(75,130), "intermediario": None, "confortavel": None}, "transporte": {"unidade": "pessoa_dia", "economico": faixa(20,50), "intermediario": None, "confortavel": None}, "passeios": [], "transfers": [], "taxas": [], "passagens": {"unidade": "valor_total", "preco": None, "informado_pelo_usuario": True}, "fontes_referencia": [], "relatos_reais": [], "permite_hospedagem_gratuita": True, "permite_alimentacao_inclusa": True, "permite_valores_personalizados": True, "aviso": "Simulação com hipóteses não verificadas, sem cotação ou relatos reais. Informe preços de ingressos, passagens e outros gastos manualmente."}
+PRECOS_DESTINOS['manaus'] = {"slug": 'manaus', "nome": 'Manaus', "estado": 'Amazonas', "uf": 'AM', "imagem": "../image/destinos/manaus.jpg", "moeda": MOEDA, "data_referencia": DATA_REFERENCIA, "status_verificacao": "preliminar", "hospedagem": {"unidade": "quarto_noite", "capacidade_referencia": 2, "economico": faixa(160,320), "intermediario": None, "confortavel": None}, "alimentacao": {"unidade": "pessoa_dia", "economico": faixa(65,115), "intermediario": None, "confortavel": None}, "transporte": {"unidade": "pessoa_dia", "economico": faixa(20,45), "intermediario": None, "confortavel": None}, "passeios": [], "transfers": [], "taxas": [], "passagens": {"unidade": "valor_total", "preco": None, "informado_pelo_usuario": True}, "fontes_referencia": [], "relatos_reais": [], "permite_hospedagem_gratuita": True, "permite_alimentacao_inclusa": True, "permite_valores_personalizados": True, "aviso": "Simulação com hipóteses não verificadas, sem cotação ou relatos reais. Informe preços de ingressos, passagens e outros gastos manualmente."}
+
+# ==========================================================
+# PASSEIOS DOS OITO NOVOS DESTINOS
+# ==========================================================
+
+NOVOS_PASSEIOS = {
+
+    # ======================================================
+    # SÃO PAULO
+    # ======================================================
+
+    "sao-paulo": [
+        (
+            "masp",
+            "MASP",
+            85, 85,
+            "Museu de arte localizado na Avenida Paulista.",
+            "https://masp.com.br/pt-br/visite",
+            "Possui períodos de visitação gratuita. Confirmar programação."
+        ),
+        (
+            "aquario",
+            "Aquário de São Paulo",
+            300, 300,
+            "Aquário com animais de diferentes ecossistemas.",
+            "https://aquariodesp.com.br/site/preco-e-horarios/",
+            "Ingresso integral. Atividades extras não incluídas."
+        ),
+        (
+            "ibirapuera",
+            "Parque Ibirapuera",
+            0, 0,
+            "Parque urbano com lagos, jardins e áreas verdes.",
+            "",
+            "Entrada gratuita. Serviços adicionais podem ser cobrados."
+        ),
+        (
+            "pinacoteca",
+            "Pinacoteca",
+            40, 40,
+            "Museu dedicado à arte brasileira.",
+            "https://pinacoteca.org.br/visita/ingresso/",
+            "Possui dias gratuitos. Compra online pode incluir taxa."
+        ),
+        (
+            "museu-futebol",
+            "Museu do Futebol",
+            25, 25,
+            "Exposições interativas sobre a história do futebol.",
+            "https://museudofutebol.org.br/horarios-e-ingressos/",
+            "Confirmar dias gratuitos e descontos."
+        )
+    ],
+
+    # ======================================================
+    # FLORIANÓPOLIS
+    # ======================================================
+
+    "florianopolis": [
+        (
+            "ilha-campeche",
+            "Ilha do Campeche - Travessia",
+            250, 380,
+            "Travessia de barco até a Ilha do Campeche.",
+            "https://discoverflorianopolis.org/ilha-do-campeche/",
+            "Valor varia conforme temporada e operador. Verificar autorização de acesso."
+        ),
+        (
+            "joaquina",
+            "Praia da Joaquina",
+            0, 0,
+            "Praia conhecida pelas dunas e pela prática de surfe.",
+            "",
+            "Acesso gratuito. Aluguel de equipamentos não incluído."
+        ),
+        (
+            "lagoa-conceicao",
+            "Lagoa da Conceição",
+            0, 0,
+            "Passeio pela orla, com paisagens naturais e comércio.",
+            "",
+            "Atividades náuticas podem ser cobradas."
+        ),
+        (
+            "projeto-tamar",
+            "Projeto Tamar",
+            44, 44,
+            "Centro dedicado à conservação das tartarugas marinhas.",
+            "https://tamar.com.br/centros_visitantes.php?cod=8",
+            "Confirmar tarifas infantis e meia-entrada."
+        ),
+        (
+            "jurere",
+            "Praia de Jurerê",
+            0, 0,
+            "Praia conhecida pela paisagem e estrutura turística.",
+            "",
+            "Acesso à praia gratuito. Clubes e serviços são pagos."
+        )
+    ],
+
+    # ======================================================
+    # FORTALEZA
+    # ======================================================
+
+    "fortaleza": [
+        (
+            "beach-park",
+            "Beach Park - Aqua Park",
+            250, 325,
+            "Parque aquático localizado em Aquiraz, com piscinas e toboáguas.",
+            "https://ingresso.beachpark.com.br/aqua-park/p",
+            "Preço varia conforme a data. Transporte não incluído."
+        ),
+        (
+            "cumbuco",
+            "Praia do Cumbuco",
+            0, 0,
+            "Praia conhecida pelas dunas e paisagens naturais.",
+            "",
+            "Passeios de buggy e transporte não incluídos."
+        ),
+        (
+            "iracema",
+            "Praia de Iracema",
+            0, 0,
+            "Praia urbana com calçadão e espaços turísticos.",
+            "",
+            "Acesso gratuito."
+        ),
+        (
+            "dragao-mar",
+            "Centro Dragão do Mar - Áreas abertas",
+            0, 0,
+            "Complexo cultural com espaços de convivência.",
+            "",
+            "Museus, exposições e espetáculos podem cobrar ingresso."
+        ),
+        (
+            "mercado-central",
+            "Mercado Central de Fortaleza",
+            0, 0,
+            "Mercado com artesanato e produtos regionais.",
+            "",
+            "Entrada gratuita. Compras não incluídas."
+        )
+    ],
+
+    # ======================================================
+    # NATAL
+    # ======================================================
+
+    "natal": [
+        (
+            "genipabu",
+            "Praia de Genipabu",
+            0, 0,
+            "Praia conhecida pelas dunas e paisagens naturais.",
+            "",
+            "Não inclui buggy ou acesso a áreas pagas."
+        ),
+        (
+            "buggy-genipabu",
+            "Passeio de Buggy Compartilhado",
+            150, 190,
+            "Circuito turístico pelo litoral norte de Natal.",
+            "https://passeiosabertos.com/passeios/buggy-litoral-norte",
+            "Valor por pessoa. Taxas e opcionais podem ser cobrados."
+        ),
+        (
+            "ponta-negra",
+            "Praia de Ponta Negra",
+            0, 0,
+            "Praia conhecida pela vista do Morro do Careca.",
+            "",
+            "Acesso gratuito."
+        ),
+        (
+            "forte-reis-magos",
+            "Forte dos Reis Magos - Vista externa",
+            0, 0,
+            "Fortificação histórica localizada próxima ao litoral.",
+            "",
+            "Não inclui ingresso para visitação interna."
+        ),
+        (
+            "praia-artistas",
+            "Praia dos Artistas",
+            0, 0,
+            "Praia urbana com paisagens e comércio local.",
+            "",
+            "Acesso gratuito."
+        )
+    ],
+
+    # ======================================================
+    # RECIFE E OLINDA
+    # ======================================================
+
+    "recife-e-olinda": [
+        (
+            "marco-zero",
+            "Marco Zero",
+            0, 0,
+            "Praça histórica localizada no Recife Antigo.",
+            "",
+            "Acesso gratuito."
+        ),
+        (
+            "ricardo-brennand",
+            "Instituto Ricardo Brennand",
+            60, 60,
+            "Museu com obras de arte, esculturas e acervo histórico.",
+            "https://www.institutoricardobrennand.org.br/index.php/horarioseingressos",
+            "Ingresso básico. Algumas áreas podem possuir cobrança adicional."
+        ),
+        (
+            "alto-se",
+            "Alto da Sé",
+            0, 0,
+            "Mirante e centro histórico de Olinda.",
+            "",
+            "Acesso gratuito. Serviços turísticos não incluídos."
+        ),
+        (
+            "oficina-brennand",
+            "Oficina Francisco Brennand",
+            50, 50,
+            "Museu dedicado à arte e às obras em cerâmica.",
+            "https://oficinafranciscobrennand.org.br/visite/",
+            "Referência de ingresso inteiro."
+        ),
+        (
+            "boa-viagem",
+            "Praia de Boa Viagem",
+            0, 0,
+            "Praia urbana com extensa orla e calçadão.",
+            "",
+            "Respeitar os avisos de segurança marítima."
+        )
+    ],
+
+    # ======================================================
+    # BRASÍLIA
+    # ======================================================
+
+    "brasilia": [
+        (
+            "congresso",
+            "Congresso Nacional - Área externa",
+            0, 0,
+            "Conjunto arquitetônico representativo da capital federal.",
+            "",
+            "Visitação interna sujeita a regras e agendamento."
+        ),
+        (
+            "catedral",
+            "Catedral Metropolitana - Área externa",
+            0, 0,
+            "Construção projetada por Oscar Niemeyer.",
+            "",
+            "Confirmar horários de visitação."
+        ),
+        (
+            "memorial-jk",
+            "Memorial JK",
+            10, 10,
+            "Museu dedicado à história de Juscelino Kubitschek.",
+            "https://cadastro.museus.gov.br/museus/memorial-jk/",
+            "Referência do cadastro público. Confirmar tarifa vigente."
+        ),
+        (
+            "torre-tv",
+            "Torre de TV - Área externa",
+            0, 0,
+            "Espaço turístico com praça e paisagens do Eixo Monumental.",
+            "",
+            "Não inclui atrações ou serviços pagos."
+        ),
+        (
+            "pontao",
+            "Pontão do Lago Sul",
+            0, 0,
+            "Complexo de lazer localizado às margens do Lago Paranoá.",
+            "",
+            "Alimentação e consumo não incluídos."
+        )
+    ],
+
+    # ======================================================
+    # BÚZIOS
+    # ======================================================
+
+    "buzios": [
+        (
+            "escuna",
+            "Passeio de Escuna",
+            75, 80,
+            "Passeio de barco com paradas para banho e paisagens naturais.",
+            "https://agenciabuzios.com.br/passeio-escuna-tradicional",
+            "Taxas de embarque podem ser cobradas separadamente."
+        ),
+        (
+            "rua-pedras",
+            "Rua das Pedras",
+            0, 0,
+            "Rua turística com lojas, restaurantes e atrações noturnas.",
+            "",
+            "Acesso gratuito. Consumo não incluído."
+        ),
+        (
+            "orla-bardot",
+            "Orla Bardot",
+            0, 0,
+            "Caminhada à beira-mar com paisagens e esculturas.",
+            "",
+            "Acesso gratuito."
+        ),
+        (
+            "joao-fernandes",
+            "Praia de João Fernandes",
+            0, 0,
+            "Praia conhecida pelas águas geralmente tranquilas.",
+            "",
+            "Equipamentos e serviços não incluídos."
+        ),
+        (
+            "geriba",
+            "Praia de Geribá",
+            0, 0,
+            "Praia conhecida pela extensão de areia e prática de surfe.",
+            "",
+            "Acesso gratuito."
+        )
+    ],
+
+    # ======================================================
+    # MANAUS
+    # ======================================================
+
+    "manaus": [
+        (
+            "teatro-amazonas",
+            "Teatro Amazonas",
+            20, 20,
+            "Visita turística ao teatro histórico de Manaus.",
+            "https://teatroamazonas.com.br/horarios/",
+            "Não inclui ingressos para espetáculos."
+        ),
+        (
+            "musa",
+            "Museu da Amazônia - MUSA",
+            50, 50,
+            "Museu localizado em uma área de floresta amazônica.",
+            "https://museudaamazonia.org.br/visita/",
+            "Uso de calçado fechado obrigatório."
+        ),
+        (
+            "trilha-musa",
+            "Trilha Guiada no MUSA",
+            70, 70,
+            "Atividade guiada pela floresta amazônica.",
+            "https://museudaamazonia.org.br/visita/",
+            "Confirmar agendamento e serviços incluídos."
+        ),
+        (
+            "ponta-negra",
+            "Praia da Ponta Negra",
+            0, 0,
+            "Complexo turístico localizado às margens do Rio Negro.",
+            "",
+            "Acesso gratuito. Respeitar condições de banho."
+        ),
+        (
+            "largo-sao-sebastiao",
+            "Largo de São Sebastião",
+            0, 0,
+            "Praça histórica localizada em frente ao Teatro Amazonas.",
+            "",
+            "Acesso gratuito."
+        )
+    ]
+}
+
+
+# ==========================================================
+# INTEGRAR OS NOVOS PASSEIOS À BASE CENTRALIZADA
+# ==========================================================
+
+for slug, atracoes in NOVOS_PASSEIOS.items():
+
+    destino = PRECOS_DESTINOS.get(slug)
+
+    if destino is None:
+        continue
+
+    destino["passeios"] = []
+
+    DESCRICOES_PASSEIOS[slug] = {}
+
+    FONTES_DESTINOS[slug] = []
+
+    for (
+        identificador,
+        nome,
+        minimo,
+        maximo,
+        descricao,
+        url,
+        nota
+    ) in atracoes:
+
+        gratuito = minimo == 0 and maximo == 0
+
+        observacao = nota or (
+            "Acesso público gratuito. "
+            "Serviços adicionais podem ser cobrados."
+        )
+
+        item = passeio(
+            identificador,
+            nome,
+            minimo,
+            maximo,
+            unidade="pessoa",
+            gratuito=gratuito,
+            observacao=observacao
+        )
+
+        item["descricao"] = descricao
+
+        destino["passeios"].append(item)
+
+        DESCRICOES_PASSEIOS[slug][identificador] = (
+            descricao
+        )
+
+        if url:
+
+            fonte = fonte_preco(
+                nome,
+                url,
+                observacao
+            )
+
+            fonte["data_consulta"] = "2026-12-11"
+
+            FONTES_DESTINOS[slug].append(fonte)
+
+    destino["fontes_referencia"] = deepcopy(
+        FONTES_DESTINOS[slug]
+    )
+
+    destino["status_verificacao"] = "preliminar"
+
+    destino["aviso"] = (
+        "Os preços dos passeios são referências "
+        "para planejamento financeiro e podem variar "
+        "conforme a temporada, disponibilidade, "
+        "idade dos viajantes e fornecedores. "
+        "Confirme os valores antes de reservar. "
+        "As estimativas de hospedagem, alimentação "
+        "e transporte ainda não foram verificadas."
+    )
+
+
+# ==========================================================
+# FONTE COMPLEMENTAR - PASSEIO DE ESCUNA EM BÚZIOS
+# ==========================================================
+
+fonte_escuna = fonte_preco(
+    "Nomades - Passeio de Escuna",
+    "https://www.nomades.com/pt/buzios/passeio-escuna-id1595",
+    "Referência de R$ 75 por pessoa. "
+    "O roteiro pode variar conforme o fornecedor."
+)
+
+fonte_escuna["data_consulta"] = "2026-12-11"
+
+FONTES_DESTINOS["buzios"].append(
+    fonte_escuna
+)
+
+PRECOS_DESTINOS["buzios"]["fontes_referencia"].append(
+    deepcopy(fonte_escuna)
+)

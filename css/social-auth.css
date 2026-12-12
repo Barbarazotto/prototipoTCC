@@ -1,0 +1,434 @@
+/* =========================================================
+   TRIPINSIGHT | AUTENTICAÇÃO SOCIAL E CONSENTIMENTO LGPD
+========================================================= */
+
+/* DIVISOR */
+
+.social-divisor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 25px 0 20px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.social-divisor::before,
+.social-divisor::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #dbe3ef;
+}
+
+
+/* ÁREA DE AUTENTICAÇÃO SOCIAL */
+
+.social-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+
+/* CONFIGURAÇÕES DOS BOTÕES */
+
+.botao-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 50px;
+    padding: 13px 18px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    box-sizing: border-box;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.botao-social svg,
+.botao-social img {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.botao-social:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 4px;
+}
+
+.botao-social:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+
+/* BOTÃO GOOGLE */
+
+.botao-social-google {
+    background: #ffffff;
+    color: #3c4043;
+    border: 1px solid #dadce0;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+}
+
+.botao-social-google:hover:not(:disabled):not(.social-aguardando) {
+    background: #f8faff;
+    border-color: #a8c7fa;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.09);
+    transform: translateY(-1px);
+}
+
+
+/* ÍCONE COLORIDO DO GOOGLE */
+
+.botao-social-google::before {
+    content: "";
+    display: inline-block;
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%234285F4' d='M43.61 24.46c0-1.36-.12-2.67-.35-3.93H24v7.44h11.03c-.48 2.43-1.86 4.49-3.93 5.87v4.88h6.36c3.72-3.43 6.15-8.48 6.15-14.26z'/%3E%3Cpath fill='%2334A853' d='M24 44c5.51 0 10.13-1.83 13.51-4.96l-6.36-4.88c-1.83 1.22-4.17 1.95-7.15 1.95-5.33 0-9.85-3.6-11.47-8.44H5.97v5.03C9.33 39.4 16.13 44 24 44z'/%3E%3Cpath fill='%23FBBC05' d='M12.53 27.67A12 12 0 0 1 12 24c0-1.27.2-2.5.53-3.67V15.3H5.97A20 20 0 0 0 4 24c0 3.23.78 6.28 1.97 8.7l6.56-5.03z'/%3E%3Cpath fill='%23EA4335' d='M24 11.89c3 0 5.69 1.03 7.81 3.05l5.85-5.85C34.12 5.78 29.51 4 24 4 16.13 4 9.33 8.6 5.97 15.3l6.56 5.03c1.62-4.84 6.14-8.44 11.47-8.44z'/%3E%3C/svg%3E");
+
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+/* Evita duplicar o ícone caso já exista no HTML */
+
+.botao-social-google:has(svg)::before,
+.botao-social-google:has(img)::before {
+    display: none;
+}
+
+
+/* FACEBOOK — IMPLEMENTAÇÃO FUTURA */
+
+.botao-social-facebook {
+    display: none !important;
+}
+
+
+/* ESTADOS DESABILITADOS */
+
+.botao-social:disabled,
+.botao-social.social-aguardando,
+.botao-social[aria-disabled="true"] {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none;
+}
+
+
+/* INDICADOR DE CARREGAMENTO */
+
+.botao-social[aria-busy="true"] {
+    cursor: wait;
+    pointer-events: none;
+}
+
+.botao-social[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    right: 16px;
+    width: 15px;
+    height: 15px;
+    border: 2px solid #dbe3ef;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: social-carregando 0.8s linear infinite;
+}
+
+@keyframes social-carregando {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* STATUS DOS PROVEDORES */
+
+.social-badge-status {
+    margin-left: auto;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* AVISO DE CONFIGURAÇÃO */
+
+.aviso-social-config {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    color: #475569;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.aviso-social-config[hidden] {
+    display: none !important;
+}
+
+
+/* CONSENTIMENTO LGPD NO CADASTRO */
+
+.grupo-consentimento {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 18px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #334155;
+}
+
+.grupo-consentimento input[type="checkbox"] {
+    width: 18px !important;
+    min-width: 18px;
+    height: 18px;
+    margin: 2px 0 0 !important;
+    padding: 0 !important;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.grupo-consentimento input[type="checkbox"]:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+.grupo-consentimento label {
+    margin: 0 !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    cursor: pointer;
+}
+
+.grupo-consentimento a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.grupo-consentimento a:hover {
+    color: #1d4ed8;
+}
+
+
+/* DICA DE SENHA */
+
+.dica-senha {
+    display: block;
+    margin-top: 7px;
+    font-size: 12px;
+    color: #64748b;
+    text-align: left;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   TEMA ESCURO
+========================================================= */
+
+html[data-tema="escuro"] .social-divisor {
+    color: var(--pref-texto-secundario, #94a3b8);
+}
+
+html[data-tema="escuro"] .social-divisor::before,
+html[data-tema="escuro"] .social-divisor::after {
+    background: var(--pref-borda, #334155);
+}
+
+html[data-tema="escuro"] .botao-social-google {
+    background: #131314;
+    color: #e3e3e3;
+    border-color: #8e918f;
+    box-shadow: none;
+}
+
+html[data-tema="escuro"] .botao-social-google:hover:not(:disabled) {
+    background: #242426;
+    border-color: #a8c7fa;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+html[data-tema="escuro"] .botao-social:focus-visible {
+    outline-color: #93c5fd;
+}
+
+html[data-tema="escuro"] .social-badge-status {
+    background: rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+}
+
+html[data-tema="escuro"] .aviso-social-config {
+    background: rgba(30, 41, 59, 0.7);
+    border-color: var(--pref-borda, #334155);
+    color: var(--pref-texto-secundario, #94a3b8);
+}
+
+html[data-tema="escuro"] .grupo-consentimento,
+html[data-tema="escuro"] .dica-senha {
+    color: var(--pref-texto-secundario, #94a3b8);
+}
+
+html[data-tema="escuro"] .grupo-consentimento a {
+    color: var(--pref-azul, #93c5fd);
+}
+
+
+/* =========================================================
+   ALTO CONTRASTE
+========================================================= */
+
+html[data-alto-contraste="true"] .botao-social {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+    box-shadow: none !important;
+}
+
+html[data-alto-contraste="true"] .botao-social:focus-visible {
+    outline: 3px solid #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .social-divisor {
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .social-divisor::before,
+html[data-alto-contraste="true"] .social-divisor::after {
+    background: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .aviso-social-config {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .social-badge-status {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 1px solid #ffff00;
+}
+
+html[data-alto-contraste="true"] .grupo-consentimento,
+html[data-alto-contraste="true"] .dica-senha {
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .grupo-consentimento a {
+    color: #ffff00 !important;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .social-divisor {
+        gap: 10px;
+        margin: 22px 0 16px;
+        font-size: 12px;
+    }
+
+    .botao-social {
+        min-height: 48px;
+        padding: 12px;
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .botao-social-google::before {
+        width: 20px;
+        height: 20px;
+    }
+
+    .social-badge-status {
+        margin-left: 0;
+    }
+
+    .grupo-consentimento {
+        font-size: 12px;
+    }
+
+    .grupo-consentimento label {
+        font-size: 12px !important;
+    }
+}
+
+@media (max-width: 350px) {
+
+    .botao-social {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 10px;
+    }
+
+    .social-divisor {
+        gap: 8px;
+    }
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE — REDUÇÃO DE MOVIMENTO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .botao-social {
+        transition: none !important;
+        transform: none !important;
+    }
+
+    .botao-social[aria-busy="true"]::after {
+        animation: none !important;
+    }
+}
+
+html[data-reduzir-animacoes="true"] .botao-social {
+    transition: none !important;
+    transform: none !important;
+}
+
+html[data-reduzir-animacoes="true"]
+.botao-social[aria-busy="true"]::after {
+    animation: none !important;
+}

@@ -33,7 +33,15 @@ DestinoSlug = Literal[
     "maragogi",
     "lencois-maranhenses",
     "bonito",
-    "campos-do-jordao"
+    "campos-do-jordao",
+    "sao-paulo",
+    "florianopolis",
+    "fortaleza",
+    "natal",
+    "recife-e-olinda",
+    "brasilia",
+    "buzios",
+    "manaus",
 ]
 
 
@@ -136,25 +144,66 @@ IdadeCrianca = Annotated[
 
 class UsuarioCreate(BaseModel):
 
-    nome: str
-    email: str
-    senha: str = Field(min_length=8)
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    nome: str = Field(min_length=2, max_length=100)
+    email: str = Field(min_length=5, max_length=150)
+    senha: str = Field(min_length=8, max_length=256)
+    consentimento_privacidade: bool = True
+
+    @field_validator("email")
+    @classmethod
+    def validar_email_cadastro(cls, valor):
+        import re
+        valor = valor.strip().lower()
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", valor):
+            raise ValueError("Informe um e-mail válido.")
+        return valor
+
+    @field_validator("consentimento_privacidade")
+    @classmethod
+    def validar_consentimento_cadastro(cls, valor):
+        if not valor:
+            raise ValueError(
+                "É necessário aceitar a Política de Privacidade e os Termos de Uso."
+            )
+        return valor
 
 
 class UsuarioResponse(SchemaBase):
 
     id: int
     nome: str
-    email: str
+    email: Optional[str] = None
 
     foto_perfil: Optional[str] = None
     data_cadastro: Optional[datetime] = None
+    tem_senha_local: bool = True
 
 
 class LoginSchema(BaseModel):
 
-    email: str
-    senha: str
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    email: str = Field(min_length=3, max_length=150)
+    senha: str = Field(min_length=1, max_length=256)
+
+    @field_validator("email")
+    @classmethod
+    def normalizar_email_login(cls, valor):
+        return valor.strip().lower()
+
+
+class AlterarSenhaSchema(BaseModel):
+
+    senha_atual: Optional[str] = Field(default=None, max_length=256)
+    nova_senha: str = Field(min_length=8, max_length=256)
+
+
+class ExcluirContaSchema(BaseModel):
+
+    confirmacao: str = Field(min_length=2, max_length=50)
+    senha_atual: Optional[str] = Field(default=None, max_length=256)
 
 
 # =====================================================
@@ -163,26 +212,46 @@ class LoginSchema(BaseModel):
 
 class RecuperarSenhaSchema(BaseModel):
 
-    email: str
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    email: str = Field(min_length=5, max_length=150)
+
+    @field_validator("email")
+    @classmethod
+    def normalizar_email_rec(cls, valor):
+        return valor.strip().lower()
 
 
 class RedefinirSenhaSchema(BaseModel):
 
-    token: str
-    nova_senha: str = Field(min_length=8)
+    token: str = Field(min_length=10, max_length=256)
+    nova_senha: str = Field(min_length=8, max_length=256)
 
 
 # =====================================================
 # EXPERIÊNCIAS
 # =====================================================
 
+TipoViagemExperiencia = Literal[
+    "sozinho",
+    "casal",
+    "familia",
+    "amigos",
+    "grupo",
+    "negocios"
+]
+
+
 class ExperienciaCreate(BaseModel):
 
-    destino: str
-    titulo: str
-    relato: str
+    model_config = ConfigDict(str_strip_whitespace=True)
 
-    gasto_total: Optional[Decimal] = None
+    destino: str = Field(min_length=2, max_length=100)
+    destino_slug: Optional[str] = Field(default=None, max_length=100)
+    titulo: str = Field(min_length=3, max_length=150)
+    relato: str = Field(min_length=10, max_length=5000)
+
+    gasto_total: Optional[Decimal] = Field(default=None, ge=0, max_digits=10, decimal_places=2)
 
     avaliacao: Optional[int] = Field(
         default=None,
@@ -190,18 +259,48 @@ class ExperienciaCreate(BaseModel):
         le=5
     )
 
+    periodo_viagem: Optional[str] = Field(default=None, max_length=60)
+    duracao_dias: Optional[int] = Field(default=None, ge=1, le=365)
+    quantidade_viajantes: Optional[int] = Field(default=None, ge=1, le=100)
+    tipo_viagem: Optional[TipoViagemExperiencia] = None
+    categorias_despesas: list[str] = Field(default_factory=list, max_length=10)
+    o_que_inclui: Optional[str] = Field(default=None, max_length=500)
+
 
 class ExperienciaResponse(SchemaBase):
 
     id: int
     usuario_id: int
     destino: str
+    destino_slug: Optional[str] = None
     titulo: str
     relato: str
 
     gasto_total: Optional[Decimal] = None
     avaliacao: Optional[int] = None
+    periodo_viagem: Optional[str] = None
+    duracao_dias: Optional[int] = None
+    quantidade_viajantes: Optional[int] = None
+    tipo_viagem: Optional[str] = None
+    categorias_despesas: Optional[list[str]] = None
+    o_que_inclui: Optional[str] = None
+    imagem_url: Optional[str] = None
     data_publicacao: Optional[datetime] = None
+    data_atualizacao: Optional[datetime] = None
+
+
+class DenunciaExperienciaCreate(BaseModel):
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    motivo: Literal[
+        "spam",
+        "conteudo_ofensivo",
+        "informacao_falsa",
+        "dados_sensiveis",
+        "outro"
+    ]
+    detalhes: Optional[str] = Field(default=None, max_length=500)
 
 
 # =====================================================
@@ -2523,3 +2622,158 @@ class ResumoPlanejamentosResponse(BaseModel):
     )
 
     diferenca_estimativas_total: Optional[Decimal] = None
+
+# =====================================================
+# TRIPINSIGHT - CONTATO, SUPORTE E FEEDBACK
+# =====================================================
+
+TipoContato = Literal[
+    "melhoria",
+    "contato",
+    "problema",
+    "feedback"
+]
+
+
+class ContatoCreate(BaseModel):
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True
+    )
+
+    tipo: TipoContato
+
+    nome: str = Field(
+        min_length=2,
+        max_length=100
+    )
+
+    email: str = Field(
+        min_length=5,
+        max_length=254
+    )
+
+    assunto: str = Field(
+        min_length=3,
+        max_length=150
+    )
+
+    mensagem: str = Field(
+        min_length=5,
+        max_length=2000
+    )
+
+    avaliacao: Optional[int] = Field(
+        default=None,
+        ge=1,
+        le=5,
+        strict=True
+    )
+
+    consentimento: bool = Field(
+        strict=True
+    )
+
+    website: str = Field(
+        default="",
+        max_length=500
+    )
+
+
+    # VALIDAR E-MAIL
+
+    @field_validator("email")
+    @classmethod
+    def validar_email(cls, valor):
+
+        import re
+
+        valor = valor.strip()
+
+        padrao = r"[^@\s]+@[^@\s]+\.[^@\s]+"
+
+        if not re.fullmatch(padrao, valor):
+
+            raise ValueError(
+                "Informe um e-mail válido."
+            )
+
+        return valor
+
+
+    # PROTEGER CAMPOS DE CABEÇALHO DO E-MAIL
+
+    @field_validator("nome", "email", "assunto")
+    @classmethod
+    def validar_cabecalho(cls, valor):
+
+        if any(
+            ord(caractere) < 32 or ord(caractere) == 127
+            for caractere in valor
+        ):
+
+            raise ValueError(
+                "O campo contém caracteres inválidos."
+            )
+
+        return valor
+
+
+    # VALIDAR CONSENTIMENTO
+
+    @field_validator("consentimento")
+    @classmethod
+    def validar_consentimento(cls, valor):
+
+        if not valor:
+
+            raise ValueError(
+                "É necessário autorizar o uso dos "
+                "dados para responder à mensagem."
+            )
+
+        return valor
+
+
+    # PROTEÇÃO BÁSICA CONTRA ROBÔS
+
+    @field_validator("website")
+    @classmethod
+    def validar_antispam(cls, valor):
+
+        if valor:
+
+            raise ValueError(
+                "Não foi possível validar o envio."
+            )
+
+        return valor
+
+
+    # VALIDAR AVALIAÇÃO DO SITE
+
+    @model_validator(mode="after")
+    def validar_avaliacao(self):
+
+        if self.tipo != "feedback":
+
+            self.avaliacao = None
+
+        return self
+
+
+# =====================================================
+# RESPOSTA DO ENVIO DE CONTATO
+# =====================================================
+
+class ContatoResponse(BaseModel):
+
+    sucesso: bool
+
+    mensagem: str
+
+
+# =====================================================
+# FIM DO SCHEMAS.PY
+# =====================================================

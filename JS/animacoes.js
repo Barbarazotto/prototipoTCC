@@ -1,9 +1,8 @@
 /* =========================================================
    TRIPINSIGHT | SISTEMA GLOBAL DE ANIMAÇÕES
-   FADE + SLIDE RESPONSIVO
 ========================================================= */
 
-(function () {
+(() => {
 
     "use strict";
 
@@ -15,40 +14,61 @@
         "(prefers-reduced-motion: reduce)"
     );
 
+    const elementosAnimados = new WeakSet();
+
     let inicializado = false;
-
     let atualizacaoAgendada = false;
-
-    let observadorConteudo = null;
-
-    let observadorPreferencias = null;
-
-    let conteudoAnimado = null;
-
-    let temporizadorEntrada = null;
+    let conteudoPrincipal = null;
 
 
-    /* =====================================================
-       SELETORES DOS CARDS
-    ===================================================== */
+/* =========================================================
+   SELETORES DOS CARDS
+========================================================= */
 
     const seletoresCards = [
 
+        /* DESTINOS */
+
         ".card-destino",
         ".destino-card",
+
+        /* EXPERIÊNCIAS */
+
         ".card-experiencia",
         ".experiencia-card",
-        ".card-viagem",
-        ".viagem-card",
+
+        /* DICAS */
+
         ".card-dica",
         ".dica-card",
+
+        /* VIAGENS */
+
+        ".card-viagem",
+        ".viagem-card",
+
+        /* DASHBOARD */
+
+        ".boas-vindas",
+        ".indicador",
         ".card-estatistica",
         ".estatistica-card",
         ".card-resumo",
         ".resumo-card",
         ".card-financeiro",
+        ".card-categorias",
+        ".comparacao-indicador",
+        ".secao-comparacao-financeira",
+        ".experiencias-banner",
+        ".dicas-banner",
+
+        /* PERFIL */
+
         ".card-favorito",
         ".card-avaliacao",
+
+        /* PÁGINA INICIAL */
+
         ".card-recurso",
         ".recurso-card",
         ".feature-card",
@@ -57,34 +77,38 @@
     ].join(", ");
 
 
-    /* =====================================================
-       SELETORES DOS BOTÕES
-    ===================================================== */
+/* =========================================================
+   SELETORES DOS BOTÕES
+========================================================= */
 
     const seletoresBotoes = [
 
         ".botao",
         ".btn",
+        ".btn-principal",
+        ".btn-primario",
+        ".btn-secundario",
         ".botao-publicar",
         ".botao-explorar",
         ".botao-destino",
         ".botao-planejar",
         ".botao-login",
         ".botao-cadastro",
-        ".btn-primario",
-        ".btn-secundario",
-        "a[role='button']"
+        ".btn-gerenciar-viagem",
+        ".btn-comunidade",
+        ".btn-hero-secundario"
 
     ].join(", ");
 
 
-    /* =====================================================
-       SELETORES DOS INDICADORES
-    ===================================================== */
+/* =========================================================
+   BARRAS DE PROGRESSO
+========================================================= */
 
     const seletoresProgresso = [
 
         ".barra-progresso-preenchimento",
+        ".barra-financeira-preenchimento",
         ".progresso-preenchimento",
         ".preenchimento-progresso",
         ".progresso-fill",
@@ -94,26 +118,23 @@
     ].join(", ");
 
 
-    /* =====================================================
-       ACESSIBILIDADE
-    ===================================================== */
+/* =========================================================
+   ACESSIBILIDADE
+========================================================= */
 
     function deveReduzirAnimacoes() {
 
         return (
-
             html.dataset.reduzirAnimacoes === "true" ||
-
             preferenciaSistema.matches
-
         );
 
     }
 
 
-    /* =====================================================
-       IDENTIFICAR CONTEÚDO PRINCIPAL
-    ===================================================== */
+/* =========================================================
+   CONTEÚDO PRINCIPAL
+========================================================= */
 
     function obterConteudoPrincipal() {
 
@@ -136,30 +157,16 @@
 
         for (const seletor of seletores) {
 
-            const elemento = document.querySelector(
-                seletor
-            );
+            const elemento = document.querySelector(seletor);
 
             if (!elemento) continue;
 
-            if (!elemento.getClientRects().length) {
-
+            if (elemento.closest("header, nav, dialog")) {
                 continue;
-
             }
 
-            if (
-
-                elemento.closest("header, nav, dialog") ||
-
-                elemento.querySelector(
-                    "#headerTripInsight, header"
-                )
-
-            ) {
-
+            if (elemento.querySelector("#headerTripInsight")) {
                 continue;
-
             }
 
             return elemento;
@@ -171,130 +178,101 @@
     }
 
 
-    /* =====================================================
-       FINALIZAR ANIMAÇÃO
-    ===================================================== */
-
-    function finalizarEntradaPagina() {
-
-        window.clearTimeout(
-            temporizadorEntrada
-        );
-
-        if (!conteudoAnimado) return;
-
-        conteudoAnimado.classList.remove(
-            "trip-entrada-pagina"
-        );
-
-        conteudoAnimado.removeEventListener(
-
-            "animationend",
-
-            verificarFimAnimacao
-
-        );
-
-        conteudoAnimado = null;
-
-    }
-
-
-    function verificarFimAnimacao(evento) {
-
-        if (evento.target !== conteudoAnimado) {
-
-            return;
-
-        }
-
-        if (
-
-            evento.animationName !== "tripEntradaDesktop" &&
-
-            evento.animationName !== "tripEntradaMobile"
-
-        ) {
-
-            return;
-
-        }
-
-        finalizarEntradaPagina();
-
-    }
-
-
-    /* =====================================================
-       ANIMAR ENTRADA DA PÁGINA
-    ===================================================== */
+/* =========================================================
+   TRANSIÇÃO ENTRE PÁGINAS
+========================================================= */
 
     function animarEntradaPagina() {
 
         if (deveReduzirAnimacoes()) return;
 
-        finalizarEntradaPagina();
+        conteudoPrincipal = obterConteudoPrincipal();
 
-        const conteudo = obterConteudoPrincipal();
+        if (!conteudoPrincipal) return;
 
-        if (!conteudo) return;
-
-        conteudoAnimado = conteudo;
-
-        conteudo.addEventListener(
-
-            "animationend",
-
-            verificarFimAnimacao
-
-        );
-
-        conteudo.classList.add(
+        conteudoPrincipal.classList.add(
             "trip-entrada-pagina"
         );
 
-        temporizadorEntrada = window.setTimeout(
+        const elemento = conteudoPrincipal;
 
-            finalizarEntradaPagina,
+        window.setTimeout(() => {
 
-            450
+            elemento.classList.remove(
+                "trip-entrada-pagina"
+            );
 
-        );
+        }, 350);
 
     }
 
 
-    /* =====================================================
-       CONFIGURAR CARDS
-    ===================================================== */
+/* =========================================================
+   ANIMAÇÃO INDIVIDUAL DOS CARDS
+========================================================= */
 
     function configurarCards() {
 
-        document.querySelectorAll(
+        if (deveReduzirAnimacoes()) return;
 
+        const cards = document.querySelectorAll(
             seletoresCards
+        );
 
-        ).forEach(card => {
+        const indicesPorGrupo = new Map();
 
-            card.classList.add(
-                "trip-card-animado"
+        cards.forEach(card => {
+
+            if (elementosAnimados.has(card)) return;
+
+            if (card.closest("header, nav, footer, dialog")) {
+                return;
+            }
+
+            if (card.closest("[hidden]")) return;
+
+            if (!card.getClientRects().length) return;
+
+            elementosAnimados.add(card);
+
+            const grupo = card.parentElement;
+
+            const indice = indicesPorGrupo.get(grupo) || 0;
+
+            indicesPorGrupo.set(grupo, indice + 1);
+
+            const atraso = Math.min(indice * 65, 195);
+
+            card.style.setProperty(
+                "--trip-delay",
+                `${atraso}ms`
             );
+
+            card.classList.add("trip-card-animado");
+
+            window.setTimeout(() => {
+
+                card.classList.remove(
+                    "trip-card-animado"
+                );
+
+                card.style.removeProperty("--trip-delay");
+
+            }, 500 + atraso);
 
         });
 
     }
 
 
-    /* =====================================================
-       CONFIGURAR BOTÕES
-    ===================================================== */
+/* =========================================================
+   BOTÕES
+========================================================= */
 
     function configurarBotoes() {
 
         document.querySelectorAll(
-
             seletoresBotoes
-
         ).forEach(botao => {
 
             botao.classList.add(
@@ -306,16 +284,14 @@
     }
 
 
-    /* =====================================================
-       CONFIGURAR INDICADORES
-    ===================================================== */
+/* =========================================================
+   INDICADORES FINANCEIROS
+========================================================= */
 
     function configurarIndicadores() {
 
         document.querySelectorAll(
-
             seletoresProgresso
-
         ).forEach(barra => {
 
             barra.classList.add(
@@ -327,20 +303,17 @@
     }
 
 
-    /* =====================================================
-       ATUALIZAR MICROINTERAÇÕES
-    ===================================================== */
+/* =========================================================
+   ATUALIZAR ANIMAÇÕES
+========================================================= */
 
     function atualizarAnimacoes() {
 
         configurarCards();
-
         configurarBotoes();
-
         configurarIndicadores();
 
     }
-
 
     function agendarAtualizacao() {
 
@@ -359,122 +332,97 @@
     }
 
 
-    /* =====================================================
-       MONITORAR CONTEÚDO DINÂMICO
-    ===================================================== */
+/* =========================================================
+   CONTEÚDO CARREGADO PELA API
+========================================================= */
 
     function monitorarConteudo() {
 
         if (!("MutationObserver" in window)) return;
 
-        observadorConteudo = new MutationObserver(
+        const observador = new MutationObserver(registros => {
 
-            registros => {
+            const houveAlteracao = registros.some(registro => {
 
-                const houveAlteracao = registros.some(
-
-                    registro =>
-
-                        Array.from(registro.addedNodes)
-
-                            .some(no => no.nodeType === 1)
-
-                );
-
-                if (houveAlteracao) {
-
-                    agendarAtualizacao();
-
+                if (registro.type === "attributes") {
+                    return true;
                 }
+
+                return Array.from(
+                    registro.addedNodes
+                ).some(no => no.nodeType === 1);
+
+            });
+
+            if (houveAlteracao) {
+
+                agendarAtualizacao();
 
             }
 
-        );
+        });
 
-        observadorConteudo.observe(document.body, {
+        observador.observe(document.body, {
 
             childList: true,
-
-            subtree: true
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["hidden"]
 
         });
 
     }
 
 
-    /* =====================================================
-       ATUALIZAR PREFERÊNCIAS DE ACESSIBILIDADE
-    ===================================================== */
+/* =========================================================
+   PREFERÊNCIAS
+========================================================= */
 
     function atualizarPreferencias() {
 
         if (deveReduzirAnimacoes()) {
 
-            finalizarEntradaPagina();
+            document.querySelectorAll(
 
-        }
+                ".trip-entrada-pagina, .trip-card-animado"
 
-    }
+            ).forEach(elemento => {
 
+                elemento.classList.remove(
+                    "trip-entrada-pagina",
+                    "trip-card-animado"
+                );
 
-    function monitorarPreferencias() {
-
-        window.addEventListener(
-
-            "tripinsight:preferencias-alteradas",
-
-            atualizarPreferencias
-
-        );
-
-        if ("MutationObserver" in window) {
-
-            observadorPreferencias = new MutationObserver(
-
-                atualizarPreferencias
-
-            );
-
-            observadorPreferencias.observe(html, {
-
-                attributes: true,
-
-                attributeFilter: [
-
-                    "data-reduzir-animacoes"
-
-                ]
+                elemento.style.removeProperty(
+                    "--trip-delay"
+                );
 
             });
 
         }
 
-        if (preferenciaSistema.addEventListener) {
-
-            preferenciaSistema.addEventListener(
-
-                "change",
-
-                atualizarPreferencias
-
-            );
-
-        } else if (preferenciaSistema.addListener) {
-
-            preferenciaSistema.addListener(
-
-                atualizarPreferencias
-
-            );
-
-        }
-
     }
 
+    window.addEventListener(
 
-    /* =====================================================
-       NAVEGAÇÃO SEM ATRASOS ARTIFICIAIS
-    ===================================================== */
+        "tripinsight:preferencias-alteradas",
+
+        atualizarPreferencias
+
+    );
+
+    preferenciaSistema.addEventListener(
+
+        "change",
+
+        atualizarPreferencias
+
+    );
+
+
+/* =========================================================
+   NAVEGAÇÃO
+========================================================= */
 
     function navegar(destino) {
 
@@ -483,11 +431,19 @@
     }
 
 
-    /* =====================================================
-       LIMPAR TRANSIÇÃO ANTIGA
-    ===================================================== */
+/* =========================================================
+   REMOVER TRANSIÇÕES ANTIGAS
+========================================================= */
 
-    function limparTransicaoAntiga() {
+    function limparTransicoesAntigas() {
+
+        document.querySelectorAll(
+            ".trip-cortina-pagina"
+        ).forEach(elemento => {
+
+            elemento.remove();
+
+        });
 
         try {
 
@@ -495,45 +451,18 @@
                 "tripinsight_transicao_pagina"
             );
 
-        } catch (erro) {
+        } catch {
 
-            // A navegação continua normalmente.
+            // Mantém a navegação funcionando.
 
         }
-
-        document.querySelectorAll(
-
-            ".trip-cortina-pagina"
-
-        ).forEach(elemento => {
-
-            elemento.remove();
-
-        });
 
     }
 
 
-    /* =====================================================
-       RESTAURAR PÁGINA AO VOLTAR
-    ===================================================== */
-
-    window.addEventListener("pageshow", evento => {
-
-        if (!evento.persisted) return;
-
-        finalizarEntradaPagina();
-
-        agendarAtualizacao();
-
-        animarEntradaPagina();
-
-    });
-
-
-    /* =====================================================
-       INICIALIZAÇÃO
-    ===================================================== */
+/* =========================================================
+   INICIALIZAÇÃO
+========================================================= */
 
     function inicializar() {
 
@@ -541,22 +470,20 @@
 
         inicializado = true;
 
-        limparTransicaoAntiga();
+        limparTransicoesAntigas();
+
+        animarEntradaPagina();
 
         atualizarAnimacoes();
 
         monitorarConteudo();
 
-        monitorarPreferencias();
-
-        animarEntradaPagina();
-
     }
 
 
-    /* =====================================================
-       API GLOBAL
-    ===================================================== */
+/* =========================================================
+   API GLOBAL
+========================================================= */
 
     window.TripAnimacoes = Object.freeze({
 

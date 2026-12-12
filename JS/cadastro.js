@@ -2,7 +2,7 @@
    CONFIGURAÇÕES GERAIS
 ===================================================== */
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = window.TripAuth.API_URL;
 
 const form = document.getElementById("cadastroForm");
 
@@ -542,13 +542,14 @@ form.addEventListener("submit", async (event) => {
 
         /* ENVIAR CADASTRO AO BACKEND */
 
-        const resposta = await fetch(
+        const resposta = await window.TripAuth.apiFetch(
 
             `${API_URL}/usuarios`,
 
             {
 
                 method: "POST",
+                ignorar401: true,
 
                 headers: {
 

@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');
+const store=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
+const calls=[];const location={origin:'http://127.0.0.1:5500',hostname:'127.0.0.1',port:'5500',protocol:'http:',pathname:'/frontend/login.html',replace:()=>{}};
+const window={location,dispatchEvent:()=>{}};
+const ctx={window,location,document:{cookie:''},localStorage:store(),sessionStorage:store(),CustomEvent:class{},Headers,URL,fetch:async(url,config)=>{calls.push({url,config});return {ok:true,status:200}}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../JS/auth.js'),'utf8'),ctx);
+(async()=>{const auth=window.TripAuth;await auth.apiFetch('/login',{method:'POST',ignorar401:true});assert.equal(calls[0].config.credentials,'include');auth.salvarSessaoLocal({id:5,nome:'Teste'},'csrf-test');await auth.apiFetch('/usuarios/5/dashboard');assert.equal(calls[1].config.credentials,'include');await auth.apiFetch('/usuarios/5',{method:'PUT'});assert.equal(calls[2].config.headers.get('X-CSRF-Token'),'csrf-test');await assert.rejects(auth.apiFetch('https://example.org/',{method:'POST'}));await auth.logout({redirecionar:false});assert.equal(auth.obterUsuarioLocal(),null);assert.equal(calls[3].url,'http://127.0.0.1:8000/logout');console.log('5 verificações do cliente de autenticação: OK (fetch simulado)');})().catch(e=>{console.error(e);process.exitCode=1});

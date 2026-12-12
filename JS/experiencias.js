@@ -6,7 +6,7 @@
 
 
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = window.TripAuth.API_URL;
 
 
 /* =====================================================
@@ -196,7 +196,7 @@ function obterComportamentoRolagem() {
 
 async function requisitarAPI(url, opcoes = {}) {
 
-    const resposta = await fetch(url, {
+    const resposta = await window.TripAuth.apiFetch(url, {
         cache: "no-store",
         ...opcoes
     });

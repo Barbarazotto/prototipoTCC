@@ -1,42 +1,19 @@
 /* =========================================================
-   TRIPINSIGHT | SISTEMA GLOBAL DE ANIMAÇÕES
-   FADE + SLIDE RESPONSIVO
+   TRIPINSIGHT | ANIMAÇÕES GLOBAIS
 ========================================================= */
 
-:root {
-    --trip-animacao-rapida: 180ms;
-    --trip-animacao-pagina: 300ms;
-    --trip-animacao-curva: cubic-bezier(0.22, 1, 0.36, 1);
+html {
+    background-color: var(--pref-fundo, #f5f7fb);
 }
 
 
-/* =========================================================
-   TRANSIÇÃO DE PÁGINAS
-========================================================= */
+/* TRANSIÇÃO ENTRE PÁGINAS */
 
-@view-transition {
-    navigation: none;
-}
-
-@keyframes tripEntradaDesktop {
+@keyframes tripEntradaPagina {
 
     from {
-        opacity: 0;
-        translate: 0 12px;
-    }
-
-    to {
-        opacity: 1;
-        translate: 0 0;
-    }
-
-}
-
-@keyframes tripEntradaMobile {
-
-    from {
-        opacity: 0;
-        translate: 18px 0;
+        opacity: 0.85;
+        translate: 0 8px;
     }
 
     to {
@@ -47,271 +24,99 @@
 }
 
 .trip-entrada-pagina {
-    animation:
-        tripEntradaDesktop
-        var(--trip-animacao-pagina)
-        var(--trip-animacao-curva);
+    animation: tripEntradaPagina 300ms ease-out;
 }
 
 
-/* =========================================================
-   TRANSIÇÃO RESPONSIVA — CELULAR
-========================================================= */
+/* ENTRADA DOS CARDS */
 
-@media (max-width: 767px) {
-
-    .trip-entrada-pagina {
-        animation:
-            tripEntradaMobile
-            250ms
-            var(--trip-animacao-curva);
-    }
-
-}
-
-
-/* =========================================================
-   MICROINTERAÇÕES DOS BOTÕES
-========================================================= */
-
-button,
-a[role="button"],
-.trip-botao-animado {
-
-    transition:
-        background-color 180ms ease,
-        border-color 180ms ease,
-        color 180ms ease,
-        box-shadow 180ms ease,
-        scale 180ms ease;
-
-}
-
-button:not(:disabled):active,
-a[role="button"]:active,
-.trip-botao-animado:active {
-
-    scale: 0.97;
-
-}
-
-button:disabled,
-[aria-disabled="true"] {
-
-    scale: 1;
-
-}
-
-
-/* =========================================================
-   CARDS
-========================================================= */
-
-.trip-card-animado {
-
-    transition:
-        translate 200ms ease,
-        box-shadow 200ms ease,
-        border-color 200ms ease;
-
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-    .trip-card-animado:hover {
-
-        translate: 0 -3px;
-
-        box-shadow:
-            0 8px 20px rgba(15, 23, 42, 0.10);
-
-    }
-
-}
-
-
-/* =========================================================
-   CAMPOS DE FORMULÁRIOS
-========================================================= */
-
-input,
-textarea,
-select {
-
-    transition:
-        border-color 180ms ease,
-        background-color 180ms ease,
-        box-shadow 180ms ease;
-
-}
-
-
-/* =========================================================
-   MODAIS
-========================================================= */
-
-@keyframes tripAbrirModal {
+@keyframes tripEntradaCard {
 
     from {
-        opacity: 0;
-        scale: 0.97;
+        opacity: 0.65;
+        translate: 0 22px;
     }
 
     to {
         opacity: 1;
-        scale: 1;
+        translate: 0 0;
     }
 
 }
 
-dialog[open]:not(.trip-confirmacao) {
+.trip-card-animado {
+    animation: tripEntradaCard 420ms
+        cubic-bezier(0.22, 1, 0.36, 1) backwards;
 
-    animation:
-        tripAbrirModal
-        220ms
-        var(--trip-animacao-curva);
-
+    animation-delay: var(--trip-delay, 0ms);
 }
 
 
-/* =========================================================
-   BARRAS DE PROGRESSO
-========================================================= */
+/* MICROINTERAÇÕES */
+
+.trip-botao-animado {
+    transition:
+        background-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease,
+        color 180ms ease;
+}
+
+.trip-botao-animado:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+
+/* BARRAS DE PROGRESSO */
 
 .trip-progresso-animado {
+    transition: width 450ms ease-out;
+}
 
-    transition:
-        width 400ms var(--trip-animacao-curva),
-        background-color 200ms ease;
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
+
+    .trip-entrada-pagina {
+        animation-duration: 220ms;
+    }
+
+    .trip-card-animado {
+        animation-duration: 320ms;
+    }
 
 }
 
 
-/* =========================================================
-   TEMA ESCURO
-========================================================= */
+/* ACESSIBILIDADE */
 
-html[data-tema="escuro"] .trip-card-animado:hover {
+html[data-reduzir-animacoes="true"]
+.trip-entrada-pagina,
 
-    box-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.25);
+html[data-reduzir-animacoes="true"]
+.trip-card-animado,
 
-}
+html[data-reduzir-animacoes="true"]
+.trip-botao-animado,
 
-
-/* =========================================================
-   ALTO CONTRASTE
-========================================================= */
-
-html[data-alto-contraste="true"] .trip-card-animado:hover {
-
-    box-shadow: none;
-
-}
-
-
-/* =========================================================
-   REDUÇÃO DE ANIMAÇÕES — CONFIGURAÇÕES DO TRIPINSIGHT
-========================================================= */
-
-html[data-reduzir-animacoes="true"] {
-
-    scroll-behavior: auto !important;
-
-}
-
-html[data-reduzir-animacoes="true"] *,
-html[data-reduzir-animacoes="true"] *::before,
-html[data-reduzir-animacoes="true"] *::after {
-
-    animation-duration: 0.01ms !important;
-
-    animation-delay: 0ms !important;
-
-    animation-iteration-count: 1 !important;
-
-    transition-duration: 0.01ms !important;
-
-    transition-delay: 0ms !important;
-
-    scroll-behavior: auto !important;
-
-}
-
-html[data-reduzir-animacoes="true"] .trip-entrada-pagina {
-
+html[data-reduzir-animacoes="true"]
+.trip-progresso-animado {
     animation: none !important;
-
+    transition: none !important;
 }
-
-html[data-reduzir-animacoes="true"] .trip-card-animado:hover {
-
-    translate: none !important;
-
-}
-
-html[data-reduzir-animacoes="true"] button:active,
-html[data-reduzir-animacoes="true"] a[role="button"]:active,
-html[data-reduzir-animacoes="true"] .trip-botao-animado:active {
-
-    scale: 1 !important;
-
-}
-
-
-/* =========================================================
-   REDUÇÃO DE ANIMAÇÕES — PREFERÊNCIA DO DISPOSITIVO
-========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
-    html {
-
-        scroll-behavior: auto !important;
-
-    }
-
-    *,
-    *::before,
-    *::after {
-
-        animation-duration: 0.01ms !important;
-
-        animation-delay: 0ms !important;
-
-        animation-iteration-count: 1 !important;
-
-        transition-duration: 0.01ms !important;
-
-        transition-delay: 0ms !important;
-
-        scroll-behavior: auto !important;
-
-    }
-
-    .trip-entrada-pagina {
-
+    .trip-entrada-pagina,
+    .trip-card-animado,
+    .trip-botao-animado,
+    .trip-progresso-animado {
         animation: none !important;
-
-    }
-
-    .trip-card-animado:hover {
-
-        translate: none !important;
-
-    }
-
-    button:active,
-    a[role="button"]:active,
-    .trip-botao-animado:active {
-
-        scale: 1 !important;
-
+        transition: none !important;
     }
 
 }
 
 
-/* =========================================================
-   FIM DO SISTEMA GLOBAL DE ANIMAÇÕES
-========================================================= */
+/* FIM DAS ANIMAÇÕES | TRIPINSIGHT */

@@ -1,0 +1,11 @@
+(function(){
+ const $=id=>document.getElementById(id), preview=document.querySelector('.preview-acessibilidade');
+ function atualizar(){if(!preview)return;const alto=$('altoContraste').checked,escuro=document.documentElement.dataset.tema==='escuro';preview.style.setProperty('--preview-bg',alto?'#000':escuro?'#1e293b':'#f8fafc');preview.style.setProperty('--preview-fg',alto?'#fff':escuro?'#e2e8f0':'#334155');preview.style.setProperty('--preview-size',({pequeno:'13px',normal:'16px',grande:'19px','extra-grande':'22px'})[$('tamanhoFonte').value]||'16px');}
+ document.addEventListener('change',atualizar);window.addEventListener('tripinsight:preferencias-alteradas',()=>requestAnimationFrame(atualizar));requestAnimationFrame(atualizar);
+ const modal=$('modalExcluirConta'),abrir=$('abrirExcluirConta'),senha=$('senhaExcluirConta'),texto=$('confirmacaoExcluirConta'),confirmar=$('confirmarExcluirConta'),msg=$('mensagemExcluirConta');if(!modal||!abrir)return;
+ let ocupado=false;function validar(){confirmar.disabled=ocupado||!senha.value||texto.value.trim().toUpperCase()!=='EXCLUIR';}
+ TripAuth.apiFetch('/auth/identidades').then(async r=>{if(!r.ok)return;const d=await r.json();abrir.disabled=!d.tem_senha_local;if(!d.tem_senha_local)document.querySelector('.zona-perigo .aviso-configuracao').textContent='Defina uma senha local pela recuperação de senha antes de excluir a conta.';}).catch(()=>{});
+ abrir.onclick=()=>{senha.value='';texto.value='';msg.textContent='';validar();modal.showModal();senha.focus();};
+ for(const id of ['fecharExcluirConta','cancelarExcluirConta'])$(id).onclick=()=>{if(!ocupado)modal.close();};modal.addEventListener('cancel',e=>{if(ocupado)e.preventDefault();});senha.oninput=texto.oninput=validar;
+ confirmar.onclick=async()=>{if(confirmar.disabled)return;ocupado=true;validar();try{const r=await TripAuth.apiFetch('/auth/conta',{method:'DELETE',ignorar401:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({senha_atual:senha.value,confirmacao:texto.value})});if(!r.ok){const d=await r.json();throw Error(typeof d.detail==='string'?d.detail:'Não foi possível excluir a conta.');}TripAuth.limparSessaoLocal();location.replace('login.html');}catch(e){msg.textContent=e.message;}finally{ocupado=false;validar();}};
+})();

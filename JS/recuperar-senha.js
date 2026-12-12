@@ -7,7 +7,7 @@
    CONFIGURAÇÕES
 ========================================================= */
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = window.TripAuth.API_URL;
 
 const TEMPO_LIMITE = 30000;
 
@@ -368,13 +368,14 @@ form.addEventListener("submit", async function (event) {
 
         /* ENVIAR SOLICITAÇÃO AO BACKEND */
 
-        const resposta = await fetch(
+        const resposta = await window.TripAuth.apiFetch(
 
             `${API_URL}/recuperar-senha`,
 
             {
 
                 method: "POST",
+                ignorar401: true,
 
                 headers: {
 

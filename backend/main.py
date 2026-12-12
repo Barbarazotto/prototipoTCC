@@ -5,9 +5,13 @@ from fastapi import (
     HTTPException,
     UploadFile,
     File,
-    Form
+    Form,
+    Query,
+    Request,
+    Response
 )
 
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -15,7 +19,6 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
-from pwdlib import PasswordHash
 from dotenv import load_dotenv
 
 from email.message import EmailMessage
@@ -29,10 +32,10 @@ import hashlib
 import secrets
 import ssl
 import os
-import shutil
 
 from database import Base, engine, SessionLocal
 import models
+from migracoes import executar_migracoes
 
 from models import (
     Usuario,
@@ -44,15 +47,20 @@ from models import (
     ControleFinanceiro,
     RecuperacaoSenha,
     PlanejamentoViagem,
-    DespesaViagem
+    DespesaViagem,
+    IdentidadeSocial,
+    DenunciaExperiencia
 )
 
 from schemas import (
     UsuarioCreate,
     LoginSchema,
+    AlterarSenhaSchema,
+    ExcluirContaSchema,
     RecuperarSenhaSchema,
     RedefinirSenhaSchema,
     ExperienciaCreate,
+    DenunciaExperienciaCreate,
     FavoritoCreate,
     FavoritoDestinoCreate,
     FavoritoDestinoResponse,
@@ -74,7 +82,9 @@ from schemas import (
     DespesaViagemResponse,
     DespesasPorCategoriaResponse,
     ResumoFinanceiroViagemResponse,
-    ResumoPlanejamentosResponse
+    ResumoPlanejamentosResponse,
+    ContatoCreate,
+    ContatoResponse
 )
 
 from schemas import (
@@ -99,33 +109,72 @@ from schemas import (
 )
 
 from unicodedata import normalize
+from collections import deque
+from threading import Lock, BoundedSemaphore
+from time import monotonic
+import logging
+
+from seguranca import (
+    IS_PRODUCAO,
+    MiddlewareCabecalhosSeguranca,
+    MiddlewareLimiteRequisicao,
+    criar_sessao_usuario,
+    garantir_mesmo_usuario,
+    gerar_hash_senha,
+    limpar_rate_limit,
+    obter_frontend_base_url,
+    obter_ip_cliente,
+    obter_origens_permitidas,
+    obter_sessao_e_usuario,
+    obter_usuario_autenticado,
+    obter_usuario_opcional,
+    registrar_evento_seguranca,
+    remover_arquivo_upload_seguro,
+    revogar_sessao_atual,
+    revogar_todas_sessoes_usuario,
+    validar_e_salvar_imagem,
+    validar_origem_requisicao,
+    validar_politica_senha,
+    verificar_rate_limit,
+    verificar_senha
+)
+
+from auth_social import (
+    iniciar_fluxo_oauth,
+    processar_callback_oauth,
+    status_provedores_sociais
+)
 # =====================================================
 # CONFIGURAÇÕES
 # =====================================================
 
 BASE_DIR = Path(__file__).resolve().parent
+RAIZ_PROJETO = BASE_DIR.parent
 
 load_dotenv(BASE_DIR / ".env")
 
-password_hash = PasswordHash.recommended()
-
 app = FastAPI(
-    title="TripInsight API"
+    title="TripInsight API",
+    docs_url=None if IS_PRODUCAO else "/docs",
+    redoc_url=None if IS_PRODUCAO else "/redoc",
+    openapi_url=None if IS_PRODUCAO else "/openapi.json",
 )
 
 ZERO = Decimal("0.00")
 
 
 # =====================================================
-# CORS
+# MIDDLEWARES DE SEGURANÇA E CORS
 # =====================================================
 
+app.add_middleware(MiddlewareLimiteRequisicao)
+app.add_middleware(MiddlewareCabecalhosSeguranca)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=obter_origens_permitidas(),
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "Accept"],
 )
 
 
@@ -133,23 +182,40 @@ app.add_middleware(
 # PASTAS DE ARQUIVOS
 # =====================================================
 
-PASTA_FOTOS = "uploads/perfil"
+PASTA_UPLOADS = BASE_DIR / "uploads"
+PASTA_FOTOS = PASTA_UPLOADS / "perfil"
+PASTA_FOTOS_EXPERIENCIAS = PASTA_UPLOADS / "experiencias"
 
 os.makedirs(PASTA_FOTOS, exist_ok=True)
-os.makedirs("uploads", exist_ok=True)
+os.makedirs(PASTA_FOTOS_EXPERIENCIAS, exist_ok=True)
 
 app.mount(
     "/uploads",
-    StaticFiles(directory="uploads"),
+    StaticFiles(directory=str(PASTA_UPLOADS)),
     name="uploads"
 )
 
+for _rota_static, _pasta_static in [
+    ("/frontend", RAIZ_PROJETO / "frontend"),
+    ("/css", RAIZ_PROJETO / "css"),
+    ("/CSS", RAIZ_PROJETO / "css"),
+    ("/JS", RAIZ_PROJETO / "JS"),
+    ("/image", RAIZ_PROJETO / "image"),
+    ("/assets", RAIZ_PROJETO / "assets"),
+]:
+    if _pasta_static.is_dir():
+        app.mount(
+            _rota_static,
+            StaticFiles(directory=str(_pasta_static)),
+            name=f"static_{_rota_static.strip('/')}",
+        )
+
 
 # =====================================================
-# BANCO DE DADOS
+# BANCO DE DADOS E MIGRAÇÕES SEGURAS
 # =====================================================
 
-Base.metadata.create_all(bind=engine)
+executar_migracoes(engine)
 
 
 def get_db():
@@ -176,7 +242,15 @@ DESTINOS_PLANEJAMENTO = {
     "maragogi": "Maragogi",
     "lencois-maranhenses": "Lençóis Maranhenses",
     "bonito": "Bonito",
-    "campos-do-jordao": "Campos do Jordão"
+    "campos-do-jordao": "Campos do Jordão",
+    "sao-paulo": "São Paulo",
+    "florianopolis": "Florianópolis",
+    "fortaleza": "Fortaleza",
+    "natal": "Natal",
+    "recife-e-olinda": "Recife e Olinda",
+    "brasilia": "Brasília",
+    "buzios": "Búzios",
+    "manaus": "Manaus"
 }
 
 
@@ -262,20 +336,73 @@ def arredondar_valor(valor):
 # FORMATAÇÃO DAS EXPERIÊNCIAS
 # =====================================================
 
-def formatar_experiencia(experiencia):
+def normalizar_texto_busca(texto):
+
+    if not texto:
+        return ""
+
+    decomposto = normalize("NFKD", str(texto).strip().lower())
+    return "".join(
+        c for c in decomposto
+        if not __import__("unicodedata").combining(c)
+    )
+
+
+def formatar_usuario_publico(usuario, db=None):
+
+    provedores = []
+    if db is not None:
+        identidades = (
+            db.query(IdentidadeSocial)
+            .filter(IdentidadeSocial.usuario_id == usuario.id)
+            .all()
+        )
+        provedores = [ident.provedor for ident in identidades]
+    elif hasattr(usuario, "identidades_sociais") and usuario.identidades_sociais:
+        provedores = [ident.provedor for ident in usuario.identidades_sociais]
+
+    return {
+        "id": usuario.id,
+        "nome": usuario.nome,
+        "email": usuario.email,
+        "foto_perfil": usuario.foto_perfil,
+        "tem_senha_local": bool(usuario.senha),
+        "provedores_vinculados": provedores,
+    }
+
+
+def formatar_experiencia(experiencia, usuario_atual_id=None, favoritos_usuario_ids=None):
+
+    total_favoritos = len(experiencia.favoritos) if experiencia.favoritos is not None else 0
+    favoritada = False
+    if favoritos_usuario_ids is not None:
+        favoritada = experiencia.id in favoritos_usuario_ids
+    elif usuario_atual_id is not None and experiencia.favoritos is not None:
+        favoritada = any(f.usuario_id == usuario_atual_id for f in experiencia.favoritos)
 
     return {
         "id": experiencia.id,
         "usuario_id": experiencia.usuario_id,
-        "nome_usuario": experiencia.usuario.nome,
-        "foto_perfil_usuario": experiencia.usuario.foto_perfil,
+        "nome_usuario": experiencia.usuario.nome if experiencia.usuario else "Viajante",
+        "foto_perfil_usuario": experiencia.usuario.foto_perfil if experiencia.usuario else None,
         "destino": experiencia.destino,
+        "destino_slug": getattr(experiencia, "destino_slug", None),
         "titulo": experiencia.titulo,
         "relato": experiencia.relato,
         "gasto_total": experiencia.gasto_total,
         "avaliacao": experiencia.avaliacao,
+        "periodo_viagem": getattr(experiencia, "periodo_viagem", None),
+        "duracao_dias": getattr(experiencia, "duracao_dias", None),
+        "quantidade_viajantes": getattr(experiencia, "quantidade_viajantes", None),
+        "tipo_viagem": getattr(experiencia, "tipo_viagem", None),
+        "categorias_despesas": getattr(experiencia, "categorias_despesas", None) or [],
+        "o_que_inclui": getattr(experiencia, "o_que_inclui", None),
+        "imagem_url": getattr(experiencia, "imagem_url", None),
         "data_publicacao": experiencia.data_publicacao,
-        "total_comentarios": len(experiencia.comentarios)
+        "data_atualizacao": getattr(experiencia, "data_atualizacao", None),
+        "total_comentarios": len(experiencia.comentarios) if experiencia.comentarios is not None else 0,
+        "total_favoritos": total_favoritos,
+        "favoritada_pelo_usuario": favoritada,
     }
 
 
@@ -1021,45 +1148,10 @@ def calcular_resumo_planejamentos(planejamentos):
         )
     )
 # =====================================================
-# GERENCIAMENTO DE SENHAS
-# =====================================================
-
-def gerar_hash_senha(senha):
-
-    return password_hash.hash(senha)
-
-
-def verificar_senha(senha_digitada, senha_salva):
-
-    if senha_salva.startswith("$argon2"):
-
-        try:
-
-            senha_valida = password_hash.verify(
-                senha_digitada,
-                senha_salva
-            )
-
-            return senha_valida, False
-
-        except Exception:
-
-            return False, False
-
-    # Compatibilidade com contas antigas.
-
-    if senha_digitada == senha_salva:
-
-        return True, True
-
-    return False, False
-
-
-# =====================================================
 # ENVIO DE E-MAIL
 # =====================================================
 
-def enviar_email_recuperacao(destinatario, link):
+def enviar_email_recuperacao(destinatario, link, conta_social_sem_senha=False):
 
     smtp_host = os.getenv("SMTP_HOST")
 
@@ -1098,13 +1190,21 @@ def enviar_email_recuperacao(destinatario, link):
     mensagem["From"] = email_from
     mensagem["To"] = destinatario
 
+    aviso_social = ""
+    if conta_social_sem_senha:
+        aviso_social = (
+            "\nObservação: sua conta utiliza login social (Google/Facebook) "
+            "e ainda não possui uma senha local. Se desejar, você pode "
+            "utilizar o link abaixo para definir uma senha local:\n"
+        )
+
     mensagem.set_content(
         f"""
 Olá!
 
 Recebemos uma solicitação para redefinir a senha
 da sua conta no TripInsight.
-
+{aviso_social}
 Para criar uma nova senha, acesse o link abaixo:
 
 {link}
@@ -1156,14 +1256,30 @@ def home():
 # CADASTRO
 # =====================================================
 
-@app.post("/usuarios")
+@app.post("/usuarios", status_code=201)
 def cadastrar_usuario(
     usuario: UsuarioCreate,
+    request: Request,
     db: Session = Depends(get_db)
 ):
 
+    validar_origem_requisicao(request)
+
+    verificar_rate_limit(
+        db,
+        "cadastro",
+        obter_ip_cliente(request),
+        limite=10,
+        janela_segundos=900,
+        request=request
+    )
+
+    validar_politica_senha(usuario.senha)
+
+    email_normalizado = usuario.email.strip().lower()
+
     email_existente = db.query(Usuario).filter(
-        Usuario.email == usuario.email
+        func.lower(Usuario.email) == email_normalizado
     ).first()
 
     if email_existente:
@@ -1174,9 +1290,11 @@ def cadastrar_usuario(
         )
 
     novo_usuario = Usuario(
-        nome=usuario.nome,
-        email=usuario.email,
-        senha=gerar_hash_senha(usuario.senha)
+        nome=usuario.nome.strip(),
+        email=email_normalizado,
+        senha=gerar_hash_senha(usuario.senha),
+        consentimento_privacidade=True,
+        consentimento_em=datetime.utcnow()
     )
 
     db.add(novo_usuario)
@@ -1184,6 +1302,12 @@ def cadastrar_usuario(
     db.commit()
 
     db.refresh(novo_usuario)
+
+    registrar_evento_seguranca(
+        "cadastro_sucesso",
+        request=request,
+        usuario_id=novo_usuario.id
+    )
 
     return {
         "mensagem": "Usuário cadastrado com sucesso!"
@@ -1197,14 +1321,54 @@ def cadastrar_usuario(
 @app.post("/login")
 def login(
     usuario: LoginSchema,
+    request: Request,
+    response: Response,
     db: Session = Depends(get_db)
 ):
 
+    validar_origem_requisicao(request)
+
+    ip_cliente = obter_ip_cliente(request)
+    email_normalizado = usuario.email.strip().lower()
+
+    verificar_rate_limit(
+        db,
+        "login_ip",
+        ip_cliente,
+        limite=20,
+        janela_segundos=900,
+        registrar_agora=False,
+        request=request
+    )
+
+    verificar_rate_limit(
+        db,
+        "login_email",
+        email_normalizado,
+        limite=6,
+        janela_segundos=900,
+        registrar_agora=False,
+        request=request
+    )
+
     usuario_encontrado = db.query(Usuario).filter(
-        Usuario.email == usuario.email
+        func.lower(Usuario.email) == email_normalizado
     ).first()
 
-    if not usuario_encontrado:
+    if not usuario_encontrado or not usuario_encontrado.senha:
+
+        verificar_rate_limit(
+            db, "login_ip", ip_cliente, limite=20, janela_segundos=900, request=request
+        )
+        verificar_rate_limit(
+            db, "login_email", email_normalizado, limite=6, janela_segundos=900, request=request
+        )
+        registrar_evento_seguranca(
+            "login_falha",
+            request=request,
+            detalhe="credenciais_invalidas",
+            nivel=logging.WARNING
+        )
 
         raise HTTPException(
             status_code=401,
@@ -1218,6 +1382,20 @@ def login(
 
     if not senha_valida:
 
+        verificar_rate_limit(
+            db, "login_ip", ip_cliente, limite=20, janela_segundos=900, request=request
+        )
+        verificar_rate_limit(
+            db, "login_email", email_normalizado, limite=6, janela_segundos=900, request=request
+        )
+        registrar_evento_seguranca(
+            "login_falha",
+            request=request,
+            usuario_id=usuario_encontrado.id,
+            detalhe="senha_incorreta",
+            nivel=logging.WARNING
+        )
+
         raise HTTPException(
             status_code=401,
             detail="E-mail ou senha incorretos."
@@ -1228,18 +1406,333 @@ def login(
         usuario_encontrado.senha = gerar_hash_senha(
             usuario.senha
         )
-
         db.commit()
+
+    limpar_rate_limit(db, "login_email", email_normalizado)
+
+    _, csrf_token = criar_sessao_usuario(
+        usuario_encontrado,
+        request,
+        response,
+        db
+    )
+
+    registrar_evento_seguranca(
+        "login_sucesso",
+        request=request,
+        usuario_id=usuario_encontrado.id
+    )
 
     return {
         "mensagem": "Login realizado com sucesso!",
-        "usuario": {
-            "id": usuario_encontrado.id,
-            "nome": usuario_encontrado.nome,
-            "email": usuario_encontrado.email,
-            "foto_perfil": usuario_encontrado.foto_perfil
-        }
+        "usuario": formatar_usuario_publico(usuario_encontrado, db),
+        "csrf_token": csrf_token
     }
+
+
+# =====================================================
+# SESSÃO ATUAL, LOGOUT, SENHA E EXCLUSÃO DE CONTA
+# =====================================================
+
+@app.get("/auth/me")
+def obter_sessao_atual_endpoint(
+    request: Request,
+    db: Session = Depends(get_db)
+):
+
+    sessao, usuario = obter_sessao_e_usuario(request, db)
+
+    return {
+        "autenticado": True,
+        "usuario": formatar_usuario_publico(usuario, db),
+        "csrf_token": sessao.csrf_token
+    }
+
+
+@app.post("/logout")
+def logout_usuario(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db)
+):
+
+    validar_origem_requisicao(request)
+    revogar_sessao_atual(request, response, db)
+
+    return {
+        "mensagem": "Logout realizado com sucesso!"
+    }
+
+
+@app.put("/auth/senha")
+def alterar_senha_usuario(
+    dados: AlterarSenhaSchema,
+    request: Request,
+    db: Session = Depends(get_db),
+    sessao_usuario=Depends(obter_sessao_e_usuario)
+):
+
+    sessao_atual, usuario = sessao_usuario
+
+    if usuario.senha:
+        if not dados.senha_atual:
+            raise HTTPException(
+                status_code=400,
+                detail="Informe sua senha atual para confirmar a alteração."
+            )
+        valida, _ = verificar_senha(dados.senha_atual, usuario.senha)
+        if not valida:
+            registrar_evento_seguranca(
+                "alterar_senha_falha",
+                request=request,
+                usuario_id=usuario.id,
+                nivel=logging.WARNING
+            )
+            raise HTTPException(
+                status_code=401,
+                detail="A senha atual informada está incorreta."
+            )
+
+    validar_politica_senha(dados.nova_senha)
+    usuario.senha = gerar_hash_senha(dados.nova_senha)
+
+    agora = datetime.utcnow()
+    db.query(models.SessaoUsuario).filter(
+        models.SessaoUsuario.usuario_id == usuario.id,
+        models.SessaoUsuario.id != sessao_atual.id,
+        models.SessaoUsuario.revogada_em.is_(None)
+    ).update({"revogada_em": agora}, synchronize_session=False)
+
+    db.commit()
+
+    registrar_evento_seguranca(
+        "senha_alterada",
+        request=request,
+        usuario_id=usuario.id
+    )
+
+    return {
+        "mensagem": "Senha atualizada com sucesso! Demais sessões foram encerradas.",
+        "tem_senha_local": True
+    }
+
+
+@app.delete("/auth/conta")
+def excluir_minha_conta(
+    dados: ExcluirContaSchema,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
+):
+
+    if dados.confirmacao.strip().upper() != "EXCLUIR":
+        raise HTTPException(
+            status_code=422,
+            detail="Digite EXCLUIR para confirmar a exclusão permanente da conta."
+        )
+
+    if not usuario_atual.senha:
+        raise HTTPException(status_code=400, detail="Defina uma senha local antes de excluir a conta.")
+
+    if usuario_atual.senha:
+        if not dados.senha_atual:
+            raise HTTPException(
+                status_code=400,
+                detail="Informe sua senha atual para confirmar a exclusão da conta."
+            )
+        valida, _ = verificar_senha(dados.senha_atual, usuario_atual.senha)
+        if not valida:
+            raise HTTPException(
+                status_code=401,
+                detail="Senha atual incorreta."
+            )
+
+    caminhos_para_remover = []
+    if usuario_atual.foto_perfil:
+        caminhos_para_remover.append(usuario_atual.foto_perfil)
+    for exp in usuario_atual.experiencias:
+        if getattr(exp, "imagem_url", None):
+            caminhos_para_remover.append(exp.imagem_url)
+
+    usuario_id_log = usuario_atual.id
+    revogar_todas_sessoes_usuario(usuario_id_log, db)
+    db.delete(usuario_atual)
+    db.commit()
+
+    for caminho in caminhos_para_remover:
+        remover_arquivo_upload_seguro(caminho)
+
+    revogar_sessao_atual(request, response, db)
+
+    registrar_evento_seguranca(
+        "conta_excluida_lgpd",
+        request=request,
+        usuario_id=usuario_id_log
+    )
+
+    return {
+        "mensagem": "Sua conta e os registros vinculados foram excluídos com sucesso."
+    }
+
+
+# =====================================================
+# LOGIN E VINCULAÇÃO SOCIAL (GOOGLE E FACEBOOK)
+# =====================================================
+
+@app.get("/auth/sociais/status")
+def obter_status_provedores_sociais():
+
+    return status_provedores_sociais()
+
+
+@app.get("/auth/identidades")
+def listar_identidades_sociais(
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
+):
+
+    identidades = (
+        db.query(IdentidadeSocial)
+        .filter(IdentidadeSocial.usuario_id == usuario_atual.id)
+        .all()
+    )
+
+    return {
+        "tem_senha_local": bool(usuario_atual.senha),
+        "provedores": [
+            {
+                "provedor": item.provedor,
+                "email_provedor": item.email_provedor,
+                "nome_provedor": item.nome_provedor,
+                "vinculado_em": item.criado_em,
+            }
+            for item in identidades
+        ]
+    }
+
+
+@app.delete("/auth/identidades/{provedor}")
+def desvincular_identidade_social(
+    provedor: str,
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
+):
+
+    provedor = provedor.strip().lower()
+    if provedor not in {"google", "facebook"}:
+        raise HTTPException(status_code=400, detail="Provedor inválido.")
+
+    identidades = (
+        db.query(IdentidadeSocial)
+        .filter(IdentidadeSocial.usuario_id == usuario_atual.id)
+        .all()
+    )
+    alvo = next((item for item in identidades if item.provedor == provedor), None)
+    if not alvo:
+        raise HTTPException(status_code=404, detail="Provedor não vinculado à conta.")
+
+    outros_provedores = [item for item in identidades if item.provedor != provedor]
+    if not usuario_atual.senha and not outros_provedores:
+        raise HTTPException(
+            status_code=400,
+            detail="Defina uma senha local antes de desvincular seu único método de acesso."
+        )
+
+    db.delete(alvo)
+    db.commit()
+
+    registrar_evento_seguranca(
+        "oauth_desvinculado",
+        request=request,
+        usuario_id=usuario_atual.id,
+        detalhe=f"provedor={provedor}"
+    )
+
+    return {
+        "mensagem": f"Conta {provedor.capitalize()} desvinculada com sucesso."
+    }
+
+
+@app.get("/auth/{provedor}")
+def iniciar_login_social(
+    provedor: str,
+    redirect_to: str | None = None,
+    db: Session = Depends(get_db)
+):
+
+    provedor = provedor.strip().lower()
+    resposta = RedirectResponse(url="/", status_code=302)
+    url_autorizacao = iniciar_fluxo_oauth(
+        provedor=provedor,
+        acao="login",
+        usuario_id=None,
+        redirect_to=redirect_to,
+        response=resposta,
+        db=db
+    )
+    resposta.headers["location"] = url_autorizacao
+    return resposta
+
+
+@app.get("/auth/{provedor}/vincular")
+def iniciar_vinculacao_social(
+    provedor: str,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+
+    provedor = provedor.strip().lower()
+    usuario_atual = obter_usuario_opcional(request, db)
+    if not usuario_atual:
+        base = obter_frontend_base_url()
+        return RedirectResponse(
+            url=f"{base}/login.html?erro_social=sessao_necessaria&provedor={provedor}",
+            status_code=302
+        )
+
+    resposta = RedirectResponse(url="/", status_code=302)
+    url_autorizacao = iniciar_fluxo_oauth(
+        provedor=provedor,
+        acao="vincular",
+        usuario_id=usuario_atual.id,
+        redirect_to="perfil.html",
+        response=resposta,
+        db=db
+    )
+    resposta.headers["location"] = url_autorizacao
+    return resposta
+
+
+@app.get("/auth/{provedor}/callback")
+def callback_login_social(
+    provedor: str,
+    request: Request,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+    db: Session = Depends(get_db)
+):
+
+    provedor = provedor.strip().lower()
+    if provedor not in {"google", "facebook"}:
+        raise HTTPException(status_code=400, detail="Provedor social inválido.")
+
+    usuario_atual = obter_usuario_opcional(request, db)
+    resposta = RedirectResponse(url="/", status_code=302)
+    destino = processar_callback_oauth(
+        provedor=provedor,
+        code=code,
+        state=state,
+        erro=error,
+        request=request,
+        response=resposta,
+        db=db,
+        usuario_sessao_atual=usuario_atual
+    )
+    resposta.headers["location"] = destino
+    return resposta
 
 
 # =====================================================
@@ -1249,11 +1742,24 @@ def login(
 @app.post("/recuperar-senha")
 def recuperar_senha(
     dados: RecuperarSenhaSchema,
+    request: Request,
     db: Session = Depends(get_db)
 ):
 
+    validar_origem_requisicao(request)
+
+    ip_cliente = obter_ip_cliente(request)
+    email_normalizado = dados.email.strip().lower()
+
+    verificar_rate_limit(
+        db, "recuperar_ip", ip_cliente, limite=8, janela_segundos=900, request=request
+    )
+    verificar_rate_limit(
+        db, "recuperar_email", email_normalizado, limite=5, janela_segundos=900, request=request
+    )
+
     usuario = db.query(Usuario).filter(
-        Usuario.email == dados.email
+        func.lower(Usuario.email) == email_normalizado
     ).first()
 
     mensagem_padrao = (
@@ -1261,7 +1767,7 @@ def recuperar_senha(
         "você receberá as instruções para recuperar sua senha."
     )
 
-    if not usuario:
+    if not usuario or not usuario.email:
 
         return {
             "mensagem": mensagem_padrao
@@ -1295,10 +1801,7 @@ def recuperar_senha(
 
     db.refresh(registro)
 
-    frontend_url = os.getenv(
-        "FRONTEND_URL",
-        "http://127.0.0.1:5500/html"
-    ).rstrip("/")
+    frontend_url = obter_frontend_base_url()
 
     link = (
         f"{frontend_url}/redefinir-senha.html"
@@ -1309,7 +1812,8 @@ def recuperar_senha(
 
         enviar_email_recuperacao(
             usuario.email,
-            link
+            link,
+            conta_social_sem_senha=(usuario.senha is None)
         )
 
     except Exception as erro:
@@ -1318,9 +1822,12 @@ def recuperar_senha(
 
         db.commit()
 
-        print(
-            "Erro ao enviar e-mail de recuperação:",
-            str(erro)
+        registrar_evento_seguranca(
+            "recuperacao_falha_smtp",
+            request=request,
+            usuario_id=usuario.id,
+            detalhe=type(erro).__name__,
+            nivel=logging.ERROR
         )
 
         raise HTTPException(
@@ -1343,8 +1850,22 @@ def recuperar_senha(
 @app.post("/redefinir-senha")
 def redefinir_senha(
     dados: RedefinirSenhaSchema,
+    request: Request,
     db: Session = Depends(get_db)
 ):
+
+    validar_origem_requisicao(request)
+
+    verificar_rate_limit(
+        db,
+        "redefinir_ip",
+        obter_ip_cliente(request),
+        limite=10,
+        janela_segundos=900,
+        request=request
+    )
+
+    validar_politica_senha(dados.nova_senha)
 
     token_hash = hashlib.sha256(
         dados.token.encode("utf-8")
@@ -1394,7 +1915,15 @@ def redefinir_senha(
         synchronize_session=False
     )
 
+    revogar_todas_sessoes_usuario(usuario.id, db)
+
     db.commit()
+
+    registrar_evento_seguranca(
+        "senha_redefinida",
+        request=request,
+        usuario_id=usuario.id
+    )
 
     return {
         "mensagem": (
@@ -1411,15 +1940,35 @@ def redefinir_senha(
 @app.put("/usuarios/{usuario_id}")
 def atualizar_usuario(
     usuario_id: int,
+    request: Request,
     nome: str = Form(...),
     email: str = Form(...),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
+
+    nome_limpo = nome.strip()
+    email_limpo = email.strip().lower()
+
+    if len(nome_limpo) < 2 or len(nome_limpo) > 100:
+        raise HTTPException(
+            status_code=422,
+            detail="O nome deve possuir entre 2 e 100 caracteres."
+        )
+
+    import re
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email_limpo) or len(email_limpo) > 150:
+        raise HTTPException(
+            status_code=422,
+            detail="Informe um e-mail válido."
+        )
 
     usuario = buscar_usuario(usuario_id, db)
 
     email_existente = db.query(Usuario).filter(
-        Usuario.email == email,
+        func.lower(Usuario.email) == email_limpo,
         Usuario.id != usuario_id
     ).first()
 
@@ -1430,9 +1979,9 @@ def atualizar_usuario(
             detail="Este e-mail já está sendo utilizado."
         )
 
-    usuario.nome = nome
+    usuario.nome = nome_limpo
 
-    usuario.email = email
+    usuario.email = email_limpo
 
     db.commit()
 
@@ -1440,12 +1989,7 @@ def atualizar_usuario(
 
     return {
         "mensagem": "Perfil atualizado com sucesso!",
-        "usuario": {
-            "id": usuario.id,
-            "nome": usuario.nome,
-            "email": usuario.email,
-            "foto_perfil": usuario.foto_perfil
-        }
+        "usuario": formatar_usuario_publico(usuario, db)
     }
 
 
@@ -1456,54 +2000,37 @@ def atualizar_usuario(
 @app.post("/usuarios/{usuario_id}/foto")
 def atualizar_foto(
     usuario_id: int,
+    request: Request,
     foto: UploadFile = File(...),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
+
+    verificar_rate_limit(
+        db, "upload_perfil", str(usuario_id), limite=15, janela_segundos=900, request=request
+    )
 
     usuario = buscar_usuario(usuario_id, db)
 
-    extensao = os.path.splitext(
-        foto.filename
-    )[1].lower()
+    foto_anterior = usuario.foto_perfil
 
-    extensoes_permitidas = [
-        ".jpg",
-        ".jpeg",
-        ".png",
-        ".webp"
-    ]
-
-    if extensao not in extensoes_permitidas:
-
-        raise HTTPException(
-            status_code=400,
-            detail="Formato de imagem não permitido."
-        )
-
-    nome_arquivo = (
-        f"usuario_{usuario_id}{extensao}"
+    caminho_novo = validar_e_salvar_imagem(
+        foto,
+        subpasta="perfil",
+        prefixo=f"usuario_{usuario_id}",
+        request=request
     )
 
-    caminho = os.path.join(
-        PASTA_FOTOS,
-        nome_arquivo
-    )
-
-    with open(caminho, "wb") as arquivo:
-
-        shutil.copyfileobj(
-            foto.file,
-            arquivo
-        )
-
-    usuario.foto_perfil = caminho.replace(
-        "\\",
-        "/"
-    )
+    usuario.foto_perfil = caminho_novo
 
     db.commit()
 
     db.refresh(usuario)
+
+    if foto_anterior and foto_anterior != caminho_novo:
+        remover_arquivo_upload_seguro(foto_anterior)
 
     return {
         "mensagem": "Foto de perfil atualizada com sucesso!",
@@ -1518,18 +2045,17 @@ def atualizar_foto(
 @app.delete("/usuarios/{usuario_id}/foto")
 def remover_foto(
     usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     usuario = buscar_usuario(usuario_id, db)
 
     if usuario.foto_perfil:
-
-        caminho_foto = usuario.foto_perfil
-
-        if os.path.exists(caminho_foto):
-
-            os.remove(caminho_foto)
+        remover_arquivo_upload_seguro(usuario.foto_perfil)
 
     usuario.foto_perfil = None
 
@@ -1542,14 +2068,18 @@ def remover_foto(
 
 
 # =====================================================
-# DASHBOARD
+# MEU TRIPINSIGHT (CENTRAL PESSOAL)
 # =====================================================
 
 @app.get("/usuarios/{usuario_id}/dashboard")
 def obter_dashboard(
     usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -1654,8 +2184,12 @@ def obter_dashboard(
 @app.get("/usuarios/{usuario_id}/viagens")
 def listar_viagens(
     usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -1672,8 +2206,12 @@ def listar_viagens(
 def criar_viagem(
     usuario_id: int,
     viagem: ControleFinanceiroCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -1699,16 +2237,17 @@ def criar_viagem(
 @app.put("/viagens/{viagem_id}")
 def editar_viagem(
     viagem_id: int,
-    usuario_id: int,
     viagem: ControleFinanceiroCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    usuario_id: int | None = None,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
 
     registro = db.query(
         ControleFinanceiro
     ).filter(
-        ControleFinanceiro.id == viagem_id,
-        ControleFinanceiro.usuario_id == usuario_id
+        ControleFinanceiro.id == viagem_id
     ).first()
 
     if not registro:
@@ -1717,6 +2256,9 @@ def editar_viagem(
             status_code=404,
             detail="Viagem não encontrada."
         )
+
+    if registro.usuario_id != usuario_atual.id:
+        garantir_mesmo_usuario(registro.usuario_id, usuario_atual, request)
 
     registro.nome_viagem = viagem.nome_viagem
 
@@ -1739,15 +2281,16 @@ def editar_viagem(
 @app.delete("/viagens/{viagem_id}")
 def excluir_viagem(
     viagem_id: int,
-    usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    usuario_id: int | None = None,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
 
     registro = db.query(
         ControleFinanceiro
     ).filter(
-        ControleFinanceiro.id == viagem_id,
-        ControleFinanceiro.usuario_id == usuario_id
+        ControleFinanceiro.id == viagem_id
     ).first()
 
     if not registro:
@@ -1756,6 +2299,9 @@ def excluir_viagem(
             status_code=404,
             detail="Viagem não encontrada."
         )
+
+    if registro.usuario_id != usuario_atual.id:
+        garantir_mesmo_usuario(registro.usuario_id, usuario_atual, request)
 
     db.delete(registro)
 
@@ -1777,8 +2323,12 @@ def excluir_viagem(
 )
 def listar_planejamentos(
     usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -1803,8 +2353,12 @@ def listar_planejamentos(
 )
 def obter_resumo_planejamentos(
     usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -1829,8 +2383,12 @@ def obter_resumo_planejamentos(
 def criar_planejamento(
     usuario_id: int,
     dados: PlanejamentoViagemCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -1898,8 +2456,12 @@ def criar_planejamento(
 def importar_planejamento(
     usuario_id: int,
     dados: PlanejamentoViagemImport,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -1981,8 +2543,12 @@ def editar_planejamento(
     usuario_id: int,
     planejamento_id: int,
     dados: PlanejamentoViagemUpdate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     planejamento = buscar_planejamento_usuario(
         usuario_id,
@@ -2059,8 +2625,12 @@ def editar_planejamento(
 def detalhar_planejamento(
     usuario_id: int,
     planejamento_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     planejamento = buscar_planejamento_usuario(
         usuario_id,
@@ -2072,53 +2642,6 @@ def detalhar_planejamento(
         planejamento,
         incluir_despesas=True
     )
-# =====================================================
-# EDITAR PLANEJAMENTO
-# =====================================================
-
-@app.put(
-    "/usuarios/{usuario_id}/planejamentos/{planejamento_id}"
-)
-def editar_planejamento(
-    usuario_id: int,
-    planejamento_id: int,
-    dados: PlanejamentoViagemUpdate,
-    db: Session = Depends(get_db)
-):
-
-    planejamento = buscar_planejamento_usuario(
-        usuario_id,
-        planejamento_id,
-        db
-    )
-
-    valores = preparar_dados_planejamento(dados)
-
-    for campo, valor in valores.items():
-
-        setattr(
-            planejamento,
-            campo,
-            valor
-        )
-
-    planejamento.data_atualizacao = datetime.utcnow()
-
-    confirmar_alteracoes(
-        db,
-        "Não foi possível atualizar o planejamento."
-    )
-
-    db.refresh(planejamento)
-
-    return {
-        "mensagem": "Planejamento atualizado com sucesso!",
-        "planejamento": formatar_planejamento(
-            planejamento,
-            incluir_despesas=True
-        )
-    }
-
 
 # =====================================================
 # EXCLUIR PLANEJAMENTO
@@ -2130,8 +2653,12 @@ def editar_planejamento(
 def excluir_planejamento(
     usuario_id: int,
     planejamento_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     planejamento = buscar_planejamento_usuario(
         usuario_id,
@@ -2166,8 +2693,12 @@ def excluir_planejamento(
 def listar_despesas_planejamento(
     usuario_id: int,
     planejamento_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     planejamento = buscar_planejamento_usuario(
         usuario_id,
@@ -2194,8 +2725,12 @@ def criar_despesa_planejamento(
     usuario_id: int,
     planejamento_id: int,
     dados: DespesaViagemCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     planejamento = buscar_planejamento_usuario(
         usuario_id,
@@ -2247,8 +2782,12 @@ def editar_despesa_planejamento(
     planejamento_id: int,
     despesa_id: int,
     dados: DespesaViagemUpdate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     despesa = buscar_despesa_usuario(
         usuario_id,
@@ -2303,8 +2842,12 @@ def excluir_despesa_planejamento(
     usuario_id: int,
     planejamento_id: int,
     despesa_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     despesa = buscar_despesa_usuario(
         usuario_id,
@@ -2347,8 +2890,12 @@ def excluir_despesa_planejamento(
 def obter_financeiro_planejamento(
     usuario_id: int,
     planejamento_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     planejamento = buscar_planejamento_usuario(
         usuario_id,
@@ -2362,26 +2909,162 @@ def obter_financeiro_planejamento(
 
 
 # =====================================================
-# EXPERIÊNCIAS - LISTAR TODAS
+# EXPERIÊNCIAS - LISTAR E EXPLORAR COMUNIDADE
 # =====================================================
+
+def _filtrar_e_ordenar_experiencias(
+    db: Session,
+    busca: str | None = None,
+    destino: str | None = None,
+    nota_min: int | None = None,
+    gasto_max: Decimal | None = None,
+    ordenar: str = "recentes",
+):
+    experiencias = (
+        db.query(Experiencia)
+        .options(
+            joinedload(Experiencia.usuario),
+            selectinload(Experiencia.comentarios),
+            selectinload(Experiencia.favoritos),
+        )
+        .order_by(Experiencia.id.desc())
+        .all()
+    )
+
+    busca_norm = normalizar_texto_busca(busca) if busca else ""
+    destino_norm = normalizar_texto_busca(destino) if destino else ""
+
+    filtradas = []
+    for exp in experiencias:
+        if destino_norm:
+            dest_exp = normalizar_texto_busca(exp.destino)
+            slug_exp = normalizar_texto_busca(getattr(exp, "destino_slug", None))
+            if destino_norm not in dest_exp and destino_norm != slug_exp:
+                continue
+
+        if nota_min is not None:
+            if exp.avaliacao is None or int(exp.avaliacao) < nota_min:
+                continue
+
+        if gasto_max is not None:
+            if exp.gasto_total is None or Decimal(str(exp.gasto_total)) > gasto_max:
+                continue
+
+        if busca_norm:
+            autor_nome = exp.usuario.nome if exp.usuario else ""
+            alvo = " ".join([
+                normalizar_texto_busca(exp.destino),
+                normalizar_texto_busca(exp.titulo),
+                normalizar_texto_busca(exp.relato),
+                normalizar_texto_busca(autor_nome),
+                normalizar_texto_busca(getattr(exp, "o_que_inclui", None)),
+            ])
+            if busca_norm not in alvo:
+                continue
+
+        filtradas.append(exp)
+
+    if ordenar == "antigas":
+        filtradas.sort(key=lambda e: e.id)
+    elif ordenar == "melhores":
+        filtradas.sort(key=lambda e: (e.avaliacao or 0, e.id), reverse=True)
+    elif ordenar == "favoritos":
+        filtradas.sort(key=lambda e: (len(e.favoritos), e.id), reverse=True)
+    elif ordenar == "menor_gasto":
+        filtradas.sort(key=lambda e: (e.gasto_total is None, Decimal(str(e.gasto_total)) if e.gasto_total is not None else Decimal("0"), -e.id))
+    elif ordenar == "maior_gasto":
+        filtradas.sort(key=lambda e: (e.gasto_total is not None, Decimal(str(e.gasto_total)) if e.gasto_total is not None else Decimal("0"), e.id), reverse=True)
+    else:
+        filtradas.sort(key=lambda e: e.id, reverse=True)
+
+    return experiencias, filtradas
+
 
 @app.get("/experiencias")
 def listar_experiencias(
+    request: Request,
+    busca: str | None = None,
+    destino: str | None = None,
+    nota_min: int | None = Query(default=None, ge=1, le=5),
+    gasto_max: Decimal | None = Query(default=None, ge=0),
+    ordenar: str = "recentes",
     db: Session = Depends(get_db)
 ):
 
-    experiencias = db.query(
-        Experiencia
-    ).options(
-        joinedload(Experiencia.usuario)
-    ).order_by(
-        Experiencia.id.desc()
-    ).all()
+    usuario_atual = obter_usuario_opcional(request, db)
+    usuario_id = usuario_atual.id if usuario_atual else None
+
+    _, filtradas = _filtrar_e_ordenar_experiencias(
+        db,
+        busca=busca,
+        destino=destino,
+        nota_min=nota_min,
+        gasto_max=gasto_max,
+        ordenar=ordenar,
+    )
 
     return [
-        formatar_experiencia(experiencia)
-        for experiencia in experiencias
+        formatar_experiencia(experiencia, usuario_atual_id=usuario_id)
+        for experiencia in filtradas
     ]
+
+
+@app.get("/experiencias/comunidade")
+def listar_experiencias_comunidade(
+    request: Request,
+    busca: str | None = None,
+    destino: str | None = None,
+    nota_min: int | None = Query(default=None, ge=1, le=5),
+    gasto_max: Decimal | None = Query(default=None, ge=0),
+    ordenar: str = "recentes",
+    pagina: int = Query(default=1, ge=1),
+    limite: int = Query(default=12, ge=1, le=50),
+    db: Session = Depends(get_db)
+):
+
+    usuario_atual = obter_usuario_opcional(request, db)
+    usuario_id = usuario_atual.id if usuario_atual else None
+
+    todas, filtradas = _filtrar_e_ordenar_experiencias(
+        db,
+        busca=busca,
+        destino=destino,
+        nota_min=nota_min,
+        gasto_max=gasto_max,
+        ordenar=ordenar,
+    )
+
+    total = len(filtradas)
+    total_paginas = max(1, (total + limite - 1) // limite)
+    inicio = (pagina - 1) * limite
+    itens_pagina = filtradas[inicio:inicio + limite]
+
+    destinos_unicos = sorted({exp.destino for exp in todas if exp.destino})
+    notas_validas = [exp.avaliacao for exp in todas if exp.avaliacao is not None]
+    media_notas = round(sum(notas_validas) / len(notas_validas), 1) if notas_validas else None
+    total_comentarios = sum(len(exp.comentarios) for exp in todas)
+    total_favoritos = sum(len(exp.favoritos) for exp in todas)
+    com_gasto = sum(1 for exp in todas if exp.gasto_total is not None)
+
+    return {
+        "itens": [
+            formatar_experiencia(exp, usuario_atual_id=usuario_id)
+            for exp in itens_pagina
+        ],
+        "total": total,
+        "pagina": pagina,
+        "limite": limite,
+        "total_paginas": total_paginas,
+        "destinos_disponiveis": destinos_unicos,
+        "estatisticas": {
+            "total_relatos": len(todas),
+            "total_destinos": len(destinos_unicos),
+            "media_avaliacoes": media_notas,
+            "total_comentarios": total_comentarios,
+            "total_favoritos": total_favoritos,
+            "relatos_com_gasto_real": com_gasto,
+        },
+    }
 
 
 # =====================================================
@@ -2391,15 +3074,21 @@ def listar_experiencias(
 @app.get("/usuarios/{usuario_id}/experiencias")
 def listar_experiencias_usuario(
     usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
     experiencias = db.query(
         Experiencia
     ).options(
-        joinedload(Experiencia.usuario)
+        joinedload(Experiencia.usuario),
+        selectinload(Experiencia.comentarios),
+        selectinload(Experiencia.favoritos),
     ).filter(
         Experiencia.usuario_id == usuario_id
     ).order_by(
@@ -2407,7 +3096,7 @@ def listar_experiencias_usuario(
     ).all()
 
     return [
-        formatar_experiencia(experiencia)
+        formatar_experiencia(experiencia, usuario_atual_id=usuario_atual.id)
         for experiencia in experiencias
     ]
 
@@ -2416,22 +3105,45 @@ def listar_experiencias_usuario(
 # CRIAR EXPERIÊNCIA
 # =====================================================
 
-@app.post("/usuarios/{usuario_id}/experiencias")
+@app.post("/usuarios/{usuario_id}/experiencias", status_code=201)
 def criar_experiencia(
     usuario_id: int,
     experiencia: ExperienciaCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
+
+    verificar_rate_limit(
+        db, "criar_experiencia", str(usuario_id), limite=10, janela_segundos=900, request=request
+    )
 
     buscar_usuario(usuario_id, db)
 
+    destino_slug = experiencia.destino_slug
+    if not destino_slug:
+        nome_norm = normalizar_texto_busca(experiencia.destino)
+        for slug_cad, nome_cad in DESTINOS_PLANEJAMENTO.items():
+            if normalizar_texto_busca(nome_cad) == nome_norm:
+                destino_slug = slug_cad
+                break
+
     nova_experiencia = Experiencia(
         usuario_id=usuario_id,
-        destino=experiencia.destino,
-        titulo=experiencia.titulo,
-        relato=experiencia.relato,
+        destino=experiencia.destino.strip(),
+        destino_slug=destino_slug,
+        titulo=experiencia.titulo.strip(),
+        relato=experiencia.relato.strip(),
         gasto_total=experiencia.gasto_total,
-        avaliacao=experiencia.avaliacao
+        avaliacao=experiencia.avaliacao,
+        periodo_viagem=experiencia.periodo_viagem,
+        duracao_dias=experiencia.duracao_dias,
+        quantidade_viajantes=experiencia.quantidade_viajantes,
+        tipo_viagem=experiencia.tipo_viagem,
+        categorias_despesas=experiencia.categorias_despesas or [],
+        o_que_inclui=experiencia.o_que_inclui,
     )
 
     db.add(nova_experiencia)
@@ -2443,7 +3155,8 @@ def criar_experiencia(
     return {
         "mensagem": "Experiência publicada com sucesso!",
         "experiencia": formatar_experiencia(
-            nova_experiencia
+            nova_experiencia,
+            usuario_atual_id=usuario_atual.id
         )
     }
 
@@ -2455,15 +3168,20 @@ def criar_experiencia(
 @app.get("/experiencias/{experiencia_id}")
 def detalhar_experiencia(
     experiencia_id: int,
+    request: Request,
     db: Session = Depends(get_db)
 ):
 
+    usuario_atual = obter_usuario_opcional(request, db)
     experiencia = buscar_experiencia(
         experiencia_id,
         db
     )
 
-    return formatar_experiencia(experiencia)
+    return formatar_experiencia(
+        experiencia,
+        usuario_atual_id=usuario_atual.id if usuario_atual else None
+    )
 
 
 # =====================================================
@@ -2473,30 +3191,39 @@ def detalhar_experiencia(
 @app.put("/experiencias/{experiencia_id}")
 def editar_experiencia(
     experiencia_id: int,
-    usuario_id: int,
     dados: ExperienciaCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    usuario_id: int | None = None,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
 
-    experiencia = db.query(
-        Experiencia
-    ).filter(
-        Experiencia.id == experiencia_id,
-        Experiencia.usuario_id == usuario_id
-    ).first()
+    experiencia = buscar_experiencia(experiencia_id, db)
 
-    if not experiencia:
+    if experiencia.usuario_id != usuario_atual.id:
+        garantir_mesmo_usuario(experiencia.usuario_id, usuario_atual, request)
 
-        raise HTTPException(
-            status_code=404,
-            detail="Experiência não encontrada."
-        )
+    destino_slug = dados.destino_slug
+    if not destino_slug:
+        nome_norm = normalizar_texto_busca(dados.destino)
+        for slug_cad, nome_cad in DESTINOS_PLANEJAMENTO.items():
+            if normalizar_texto_busca(nome_cad) == nome_norm:
+                destino_slug = slug_cad
+                break
 
-    experiencia.destino = dados.destino
-    experiencia.titulo = dados.titulo
-    experiencia.relato = dados.relato
+    experiencia.destino = dados.destino.strip()
+    experiencia.destino_slug = destino_slug
+    experiencia.titulo = dados.titulo.strip()
+    experiencia.relato = dados.relato.strip()
     experiencia.gasto_total = dados.gasto_total
     experiencia.avaliacao = dados.avaliacao
+    experiencia.periodo_viagem = dados.periodo_viagem
+    experiencia.duracao_dias = dados.duracao_dias
+    experiencia.quantidade_viajantes = dados.quantidade_viajantes
+    experiencia.tipo_viagem = dados.tipo_viagem
+    experiencia.categorias_despesas = dados.categorias_despesas or []
+    experiencia.o_que_inclui = dados.o_que_inclui
+    experiencia.data_atualizacao = datetime.utcnow()
 
     db.commit()
 
@@ -2505,8 +3232,141 @@ def editar_experiencia(
     return {
         "mensagem": "Experiência atualizada com sucesso!",
         "experiencia": formatar_experiencia(
-            experiencia
+            experiencia,
+            usuario_atual_id=usuario_atual.id
         )
+    }
+
+
+# =====================================================
+# FOTO OPCIONAL DA EXPERIÊNCIA
+# =====================================================
+
+@app.post("/experiencias/{experiencia_id}/foto")
+def enviar_foto_experiencia(
+    experiencia_id: int,
+    request: Request,
+    foto: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
+):
+
+    experiencia = buscar_experiencia(experiencia_id, db)
+
+    if experiencia.usuario_id != usuario_atual.id:
+        garantir_mesmo_usuario(experiencia.usuario_id, usuario_atual, request)
+
+    verificar_rate_limit(
+        db, "upload_experiencia", str(usuario_atual.id), limite=15, janela_segundos=900, request=request
+    )
+
+    foto_anterior = getattr(experiencia, "imagem_url", None)
+
+    caminho_novo = validar_e_salvar_imagem(
+        foto,
+        subpasta="experiencias",
+        prefixo=f"exp_{experiencia_id}",
+        request=request
+    )
+
+    experiencia.imagem_url = caminho_novo
+    experiencia.data_atualizacao = datetime.utcnow()
+    db.commit()
+    db.refresh(experiencia)
+
+    if foto_anterior and foto_anterior != caminho_novo:
+        remover_arquivo_upload_seguro(foto_anterior)
+
+    return {
+        "mensagem": "Imagem da experiência enviada com sucesso!",
+        "imagem_url": experiencia.imagem_url,
+        "experiencia": formatar_experiencia(experiencia, usuario_atual_id=usuario_atual.id)
+    }
+
+
+@app.delete("/experiencias/{experiencia_id}/foto")
+def remover_foto_experiencia(
+    experiencia_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
+):
+
+    experiencia = buscar_experiencia(experiencia_id, db)
+
+    if experiencia.usuario_id != usuario_atual.id:
+        garantir_mesmo_usuario(experiencia.usuario_id, usuario_atual, request)
+
+    if getattr(experiencia, "imagem_url", None):
+        remover_arquivo_upload_seguro(experiencia.imagem_url)
+
+    experiencia.imagem_url = None
+    experiencia.data_atualizacao = datetime.utcnow()
+    db.commit()
+
+    return {
+        "mensagem": "Imagem removida da experiência.",
+        "imagem_url": None
+    }
+
+
+# =====================================================
+# DENUNCIAR EXPERIÊNCIA
+# =====================================================
+
+@app.post("/experiencias/{experiencia_id}/denuncias", status_code=201)
+def denunciar_experiencia(
+    experiencia_id: int,
+    dados: DenunciaExperienciaCreate,
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
+):
+
+    experiencia = buscar_experiencia(experiencia_id, db)
+
+    if experiencia.usuario_id == usuario_atual.id:
+        raise HTTPException(
+            status_code=400,
+            detail="Você não pode denunciar a própria publicação."
+        )
+
+    verificar_rate_limit(
+        db, "denuncia_experiencia", str(usuario_atual.id), limite=10, janela_segundos=3600, request=request
+    )
+
+    existente = (
+        db.query(DenunciaExperiencia)
+        .filter(
+            DenunciaExperiencia.usuario_id == usuario_atual.id,
+            DenunciaExperiencia.experiencia_id == experiencia_id
+        )
+        .first()
+    )
+    if existente:
+        raise HTTPException(
+            status_code=409,
+            detail="Você já registrou uma denúncia para esta publicação."
+        )
+
+    denuncia = DenunciaExperiencia(
+        experiencia_id=experiencia_id,
+        usuario_id=usuario_atual.id,
+        motivo=dados.motivo,
+        detalhes=dados.detalhes
+    )
+    db.add(denuncia)
+    db.commit()
+
+    registrar_evento_seguranca(
+        "experiencia_denunciada",
+        request=request,
+        usuario_id=usuario_atual.id,
+        detalhe=f"experiencia_id={experiencia_id},motivo={dados.motivo}"
+    )
+
+    return {
+        "mensagem": "Denúncia registrada para análise. Obrigado por ajudar a manter a comunidade segura."
     }
 
 
@@ -2517,23 +3377,18 @@ def editar_experiencia(
 @app.delete("/experiencias/{experiencia_id}")
 def excluir_experiencia(
     experiencia_id: int,
-    usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    usuario_id: int | None = None,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
 
-    experiencia = db.query(
-        Experiencia
-    ).filter(
-        Experiencia.id == experiencia_id,
-        Experiencia.usuario_id == usuario_id
-    ).first()
+    experiencia = buscar_experiencia(experiencia_id, db)
 
-    if not experiencia:
+    if experiencia.usuario_id != usuario_atual.id:
+        garantir_mesmo_usuario(experiencia.usuario_id, usuario_atual, request)
 
-        raise HTTPException(
-            status_code=404,
-            detail="Experiência não encontrada."
-        )
+    caminho_foto = getattr(experiencia, "imagem_url", None)
 
     db.query(Favorito).filter(
         Favorito.experiencia_id == experiencia_id
@@ -2547,9 +3402,18 @@ def excluir_experiencia(
         synchronize_session=False
     )
 
+    db.query(DenunciaExperiencia).filter(
+        DenunciaExperiencia.experiencia_id == experiencia_id
+    ).delete(
+        synchronize_session=False
+    )
+
     db.delete(experiencia)
 
     db.commit()
+
+    if caminho_foto:
+        remover_arquivo_upload_seguro(caminho_foto)
 
     return {
         "mensagem": "Experiência excluída com sucesso!"
@@ -2563,8 +3427,12 @@ def excluir_experiencia(
 @app.get("/usuarios/{usuario_id}/favoritos")
 def listar_favoritos(
     usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -2575,7 +3443,17 @@ def listar_favoritos(
             Favorito.experiencia
         ).joinedload(
             Experiencia.usuario
-        )
+        ),
+        joinedload(
+            Favorito.experiencia
+        ).selectinload(
+            Experiencia.comentarios
+        ),
+        joinedload(
+            Favorito.experiencia
+        ).selectinload(
+            Experiencia.favoritos
+        ),
     ).filter(
         Favorito.usuario_id == usuario_id
     ).order_by(
@@ -2593,12 +3471,16 @@ def listar_favoritos(
 # ADICIONAR EXPERIÊNCIA AOS FAVORITOS
 # =====================================================
 
-@app.post("/usuarios/{usuario_id}/favoritos")
+@app.post("/usuarios/{usuario_id}/favoritos", status_code=201)
 def adicionar_favorito(
     usuario_id: int,
     dados: FavoritoCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -2617,7 +3499,7 @@ def adicionar_favorito(
     if favorito_existente:
 
         raise HTTPException(
-            status_code=400,
+            status_code=409,
             detail="Esta experiência já está nos favoritos."
         )
 
@@ -2628,7 +3510,14 @@ def adicionar_favorito(
 
     db.add(novo_favorito)
 
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Esta experiência já está nos favoritos."
+        )
 
     db.refresh(novo_favorito)
 
@@ -2650,8 +3539,12 @@ def adicionar_favorito(
 def remover_favorito(
     usuario_id: int,
     experiencia_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -2688,8 +3581,12 @@ def remover_favorito(
 )
 def listar_favoritos_destinos(
     usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -2715,8 +3612,12 @@ def listar_favoritos_destinos(
 def adicionar_favorito_destino(
     usuario_id: int,
     dados: FavoritoDestinoCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -2788,8 +3689,12 @@ def adicionar_favorito_destino(
 def remover_favorito_destino(
     usuario_id: int,
     destino_slug: DestinoSlug,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -2890,8 +3795,12 @@ def listar_avaliacoes_destino(
 )
 def listar_avaliacoes_usuario(
     usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     buscar_usuario(usuario_id, db)
 
@@ -2922,8 +3831,16 @@ def listar_avaliacoes_usuario(
 def criar_avaliacao_destino(
     usuario_id: int,
     dados: AvaliacaoDestinoCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
+
+    verificar_rate_limit(
+        db, "avaliacao_destino", str(usuario_id), limite=15, janela_segundos=900, request=request
+    )
 
     buscar_usuario(usuario_id, db)
 
@@ -2993,8 +3910,12 @@ def editar_avaliacao_destino(
     usuario_id: int,
     avaliacao_id: int,
     dados: AvaliacaoDestinoUpdate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     avaliacao = buscar_avaliacao_usuario(
         usuario_id,
@@ -3030,8 +3951,12 @@ def editar_avaliacao_destino(
 def excluir_avaliacao_destino(
     usuario_id: int,
     avaliacao_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     avaliacao = buscar_avaliacao_usuario(
         usuario_id,
@@ -3123,8 +4048,16 @@ def criar_comentario(
     experiencia_id: int,
     usuario_id: int,
     dados: ComentarioCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
+
+    verificar_rate_limit(
+        db, "comentario", str(usuario_id), limite=20, janela_segundos=900, request=request
+    )
 
     buscar_usuario(
         usuario_id,
@@ -3200,20 +4133,16 @@ def criar_comentario(
 @app.delete("/comentarios/{comentario_id}")
 def excluir_comentario(
     comentario_id: int,
-    usuario_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    usuario_id: int | None = None,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
-
-    buscar_usuario(
-        usuario_id,
-        db
-    )
 
     comentario = db.query(
         Comentario
     ).filter(
-        Comentario.id == comentario_id,
-        Comentario.usuario_id == usuario_id
+        Comentario.id == comentario_id
     ).first()
 
     if not comentario:
@@ -3222,6 +4151,9 @@ def excluir_comentario(
             status_code=404,
             detail="Comentário não encontrado."
         )
+
+    if comentario.usuario_id != usuario_atual.id:
+        garantir_mesmo_usuario(comentario.usuario_id, usuario_atual, request)
 
     experiencia_id = comentario.experiencia_id
 
@@ -3322,8 +4254,12 @@ def calcular_estimativa_planejamento(
     usuario_id: int,
     planejamento_id: int,
     dados: EstimativaViagemCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     planejamento = buscar_planejamento_usuario(
         usuario_id,
@@ -3858,8 +4794,12 @@ def salvar_estimativa_planejamento(
     usuario_id: int,
     planejamento_id: int,
     dados: EstimativaViagemCreate,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     planejamento = buscar_planejamento_usuario(
         usuario_id,
@@ -3908,8 +4848,12 @@ def salvar_estimativa_planejamento(
 def listar_estimativas_planejamento(
     usuario_id: int,
     planejamento_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     planejamento = buscar_planejamento_usuario(
         usuario_id,
@@ -3960,8 +4904,12 @@ def listar_estimativas_planejamento(
 def obter_comparacao_financeira(
     usuario_id: int,
     planejamento_id: int,
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(obter_usuario_autenticado)
 ):
+
+    garantir_mesmo_usuario(usuario_id, usuario_atual, request)
 
     planejamento = buscar_planejamento_usuario(
         usuario_id,
@@ -3983,6 +4931,453 @@ def obter_comparacao_financeira(
         planejamento,
         gasto_real
     )
+
+# =====================================================
+# TRIPINSIGHT - CONTATO, SUPORTE E FEEDBACK
+# =====================================================
+
+logger_contato = logging.getLogger("tripinsight.contato")
+
+
+# =====================================================
+# CONFIGURAÇÕES DE PROTEÇÃO CONTRA SPAM
+# =====================================================
+
+LIMITE_CONTATOS = 3
+
+INTERVALO_CONTATOS = 600
+
+LIMITE_CONTATOS_GLOBAL = 30
+
+historico_contatos = {}
+
+historico_contatos_global = deque()
+
+bloqueio_contatos = Lock()
+
+envios_simultaneos = BoundedSemaphore(2)
+
+
+# =====================================================
+# CATEGORIAS DE CONTATO
+# =====================================================
+
+CATEGORIAS_CONTATO = {
+
+    "melhoria": "Sugestão de melhoria",
+
+    "contato": "Mensagem de contato",
+
+    "problema": "Relato de problema",
+
+    "feedback": "Feedback e avaliação"
+
+}
+
+
+# =====================================================
+# LIMITAR QUANTIDADE DE ENVIOS
+# =====================================================
+
+def verificar_limite_contato(request: Request):
+
+    endereco_ip = (
+        request.client.host
+        if request.client
+        else "desconhecido"
+    )
+
+    agora = monotonic()
+
+    with bloqueio_contatos:
+
+        # Remover registros antigos.
+
+        for ip, registros in list(
+            historico_contatos.items()
+        ):
+
+            while (
+                registros
+                and agora - registros[0]
+                >= INTERVALO_CONTATOS
+            ):
+
+                registros.popleft()
+
+            if not registros:
+
+                del historico_contatos[ip]
+
+
+        while (
+            historico_contatos_global
+            and agora - historico_contatos_global[0]
+            >= INTERVALO_CONTATOS
+        ):
+
+            historico_contatos_global.popleft()
+
+
+        # Limite geral de mensagens.
+
+        if (
+            len(historico_contatos_global)
+            >= LIMITE_CONTATOS_GLOBAL
+        ):
+
+            raise HTTPException(
+
+                status_code=429,
+
+                detail=(
+                    "Estamos recebendo muitas mensagens. "
+                    "Tente novamente mais tarde."
+                ),
+
+                headers={"Retry-After": "600"}
+
+            )
+
+
+        # Limite por endereço IP.
+
+        registros = historico_contatos.setdefault(
+            endereco_ip,
+            deque()
+        )
+
+        if len(registros) >= LIMITE_CONTATOS:
+
+            tempo_restante = max(
+                1,
+                int(
+                    INTERVALO_CONTATOS
+                    - (agora - registros[0])
+                ) + 1
+            )
+
+            raise HTTPException(
+
+                status_code=429,
+
+                detail=(
+                    "Você atingiu o limite de mensagens. "
+                    "Aguarde alguns minutos antes "
+                    "de tentar novamente."
+                ),
+
+                headers={
+                    "Retry-After": str(tempo_restante)
+                }
+
+            )
+
+        registros.append(agora)
+
+        historico_contatos_global.append(agora)
+
+
+# =====================================================
+# ENVIAR MENSAGEM PARA O E-MAIL DO TRIPINSIGHT
+# =====================================================
+
+def enviar_email_contato(dados: ContatoCreate):
+
+    smtp_host = os.getenv("SMTP_HOST")
+
+    smtp_port = int(
+        os.getenv("SMTP_PORT", "587")
+    )
+
+    smtp_user = os.getenv("SMTP_USER")
+
+    smtp_password = os.getenv(
+        "SMTP_PASSWORD", ""
+    ).replace(" ", "")
+
+    email_from = os.getenv(
+        "EMAIL_FROM",
+        smtp_user
+    )
+
+    # O destinatário será o mesmo e-mail
+    # utilizado na recuperação de senha.
+
+    email_destino = smtp_user
+
+
+    # VERIFICAR CONFIGURAÇÕES
+
+    if not all([
+
+        smtp_host,
+
+        smtp_user,
+
+        smtp_password,
+
+        email_from,
+
+        email_destino
+
+    ]):
+
+        raise RuntimeError(
+            "As configurações SMTP estão incompletas."
+        )
+
+
+    # IDENTIFICAR CATEGORIA
+
+    categoria = CATEGORIAS_CONTATO[dados.tipo]
+
+
+    # FORMATAR AVALIAÇÃO
+
+    if dados.avaliacao is not None:
+
+        estrelas = (
+            "★" * dados.avaliacao
+            + "☆" * (5 - dados.avaliacao)
+        )
+
+        avaliacao = (
+            f"{estrelas} "
+            f"({dados.avaliacao}/5)"
+        )
+
+    else:
+
+        avaliacao = "Não informada"
+
+
+    # CRIAR E-MAIL
+
+    email = EmailMessage()
+
+    email["Subject"] = (
+        f"[TripInsight | {categoria}] "
+        f"{dados.assunto}"
+    )
+
+    email["From"] = email_from
+
+    email["To"] = email_destino
+
+    # Permite responder diretamente à pessoa
+    # que enviou a mensagem pelo site.
+
+    email["Reply-To"] = dados.email
+
+
+    # CONTEÚDO DA MENSAGEM
+
+    email.set_content(
+
+        f"""
+TRIPINSIGHT
+CENTRAL DE CONTATO E SUPORTE
+
+==================================================
+
+Uma nova mensagem foi enviada pelo site TripInsight.
+
+DADOS DO REMETENTE
+
+Nome: {dados.nome}
+E-mail informado: {dados.email}
+
+INFORMAÇÕES DA MENSAGEM
+
+Categoria: {categoria}
+Assunto: {dados.assunto}
+Avaliação do site: {avaliacao}
+
+--------------------------------------------------
+
+MENSAGEM:
+
+{dados.mensagem}
+
+--------------------------------------------------
+
+Consentimento para contato: Sim
+
+Data de recebimento (UTC):
+{datetime.utcnow().strftime("%d/%m/%Y às %H:%M:%S")}
+
+==================================================
+
+Para responder ao remetente, utilize a opção
+"Responder" do seu serviço de e-mail.
+
+O endereço informado pelo visitante não foi
+verificado pelo TripInsight.
+
+Mensagem enviada automaticamente pelo
+sistema de contato do TripInsight.
+
+Descubra. Planeje. Explore. Viva.
+        """.strip()
+
+    )
+
+
+    # CONFIGURAR CONEXÃO SEGURA
+
+    contexto = ssl.create_default_context()
+
+
+    # ENVIAR E-MAIL
+
+    with smtplib.SMTP(
+
+        smtp_host,
+
+        smtp_port,
+
+        timeout=20
+
+    ) as servidor:
+
+        servidor.ehlo()
+
+        servidor.starttls(
+            context=contexto
+        )
+
+        servidor.ehlo()
+
+        servidor.login(
+
+            smtp_user,
+
+            smtp_password
+
+        )
+
+        recusados = servidor.send_message(email)
+
+        if recusados:
+
+            raise RuntimeError(
+                "O destinatário recusou a mensagem."
+            )
+
+
+# =====================================================
+# ROTA PÚBLICA DE CONTATO
+# =====================================================
+
+@app.post(
+
+    "/contato",
+
+    response_model=ContatoResponse,
+
+    tags=["Contato e suporte"],
+
+    summary="Enviar mensagem para o TripInsight"
+
+)
+def enviar_contato(
+
+    dados: ContatoCreate,
+
+    request: Request,
+
+    db: Session = Depends(get_db)
+
+):
+
+    validar_origem_requisicao(request)
+
+    # Impedir excesso de envios simultâneos.
+
+    if not envios_simultaneos.acquire(
+        blocking=False
+    ):
+
+        raise HTTPException(
+
+            status_code=503,
+
+            detail=(
+                "O serviço de contato está ocupado. "
+                "Tente novamente em alguns instantes."
+            )
+
+        )
+
+    try:
+
+        # Verificar proteção contra spam persistente e em memória.
+
+        verificar_rate_limit(
+            db,
+            "contato_ip",
+            obter_ip_cliente(request),
+            limite=LIMITE_CONTATOS,
+            janela_segundos=INTERVALO_CONTATOS,
+            request=request
+        )
+
+        verificar_limite_contato(request)
+
+
+        # Enviar mensagem ao e-mail institucional.
+
+        try:
+
+            enviar_email_contato(dados)
+
+        except Exception as erro:
+
+            logger_contato.error(
+
+                "Falha no envio de contato: %s",
+
+                type(erro).__name__
+
+            )
+
+            raise HTTPException(
+
+                status_code=503,
+
+                detail=(
+                    "Não foi possível confirmar o envio "
+                    "da sua mensagem neste momento. "
+                    "Tente novamente mais tarde."
+                )
+
+            )
+
+
+        # Retornar sucesso somente após
+        # a aceitação da mensagem pelo SMTP.
+
+        return ContatoResponse(
+
+            sucesso=True,
+
+            mensagem=(
+                "Sua mensagem foi enviada com sucesso! "
+                "Agradecemos pelo seu contato com "
+                "o TripInsight."
+            )
+
+        )
+
+    finally:
+
+        envios_simultaneos.release()
+
+
+# =====================================================
+# FIM DO SISTEMA DE CONTATO
+# =====================================================
 
 # =====================================================
 # FIM DA API TRIPINSIGHT

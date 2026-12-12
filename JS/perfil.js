@@ -7,7 +7,7 @@
 
     "use strict";
 
-    const API_URL = "http://127.0.0.1:8000";
+    const API_URL = window.TripAuth.API_URL;
 
     const $ = id => document.getElementById(id);
 
@@ -166,8 +166,15 @@
             estado: "São Paulo",
             descricao:
                 "Desfrute do clima de montanha, da gastronomia e das paisagens da serra."
-        }
-
+        },
+        "sao-paulo": {"nome": "São Paulo", "estado": "São Paulo", "descricao": "Museus, gastronomia e vida cultural."},
+        "florianopolis": {"nome": "Florianópolis", "estado": "Santa Catarina", "descricao": "Praias, trilhas e lagoas."},
+        "fortaleza": {"nome": "Fortaleza", "estado": "Ceará", "descricao": "Orla, cultura e passeios pelo litoral."},
+        "natal": {"nome": "Natal", "estado": "Rio Grande do Norte", "descricao": "Dunas, praias e paisagens costeiras."},
+        "recife-e-olinda": {"nome": "Recife e Olinda", "estado": "Pernambuco", "descricao": "História, arquitetura e manifestações culturais."},
+        "brasilia": {"nome": "Brasília", "estado": "Distrito Federal", "descricao": "Arquitetura modernista e espaços culturais."},
+        "buzios": {"nome": "Búzios", "estado": "Rio de Janeiro", "descricao": "Praias e passeios pela península."},
+        "manaus": {"nome": "Manaus", "estado": "Amazonas", "descricao": "Cultura amazônica e natureza."}
     };
 
 
@@ -202,7 +209,7 @@
             throw new Error("Sua sessão foi encerrada.");
         }
 
-        const resposta = await fetch(url, {
+        const resposta = await window.TripAuth.apiFetch(url, {
             cache: "no-store",
             ...opcoes
         });
@@ -3694,9 +3701,7 @@
             alterandoListas
         ) return;
 
-        localStorage.removeItem("usuario");
-
-        window.location.replace("index.html");
+        await window.TripAuth.logout({ destino: "index.html" });
 
     });
 

@@ -35,10 +35,22 @@ class Usuario(Base):
     email = Column(
         String(150),
         unique=True,
-        nullable=False
+        nullable=True
     )
 
-    senha = Column(String(255), nullable=False)
+    senha = Column(String(255), nullable=True)
+
+    consentimento_privacidade = Column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("1")
+    )
+
+    consentimento_em = Column(
+        DateTime,
+        nullable=True
+    )
 
     data_cadastro = Column(
         DateTime,
@@ -56,7 +68,8 @@ class Usuario(Base):
 
     experiencias = relationship(
         "Experiencia",
-        back_populates="usuario"
+        back_populates="usuario",
+        cascade="all, delete-orphan"
     )
 
 
@@ -64,7 +77,8 @@ class Usuario(Base):
 
     favoritos = relationship(
         "Favorito",
-        back_populates="usuario"
+        back_populates="usuario",
+        cascade="all, delete-orphan"
     )
 
 
@@ -72,7 +86,8 @@ class Usuario(Base):
 
     favoritos_destinos = relationship(
         "FavoritoDestino",
-        back_populates="usuario"
+        back_populates="usuario",
+        cascade="all, delete-orphan"
     )
 
 
@@ -89,7 +104,8 @@ class Usuario(Base):
 
     comentarios = relationship(
         "Comentario",
-        back_populates="usuario"
+        back_populates="usuario",
+        cascade="all, delete-orphan"
     )
 
 
@@ -97,7 +113,8 @@ class Usuario(Base):
 
     controles_financeiros = relationship(
         "ControleFinanceiro",
-        back_populates="usuario"
+        back_populates="usuario",
+        cascade="all, delete-orphan"
     )
 
 
@@ -105,6 +122,33 @@ class Usuario(Base):
 
     planejamentos_viagem = relationship(
         "PlanejamentoViagem",
+        back_populates="usuario",
+        cascade="all, delete-orphan"
+    )
+
+
+    # RELACIONAMENTO COM SESSÕES
+
+    sessoes = relationship(
+        "SessaoUsuario",
+        back_populates="usuario",
+        cascade="all, delete-orphan"
+    )
+
+
+    # RELACIONAMENTO COM IDENTIDADES SOCIAIS
+
+    identidades_sociais = relationship(
+        "IdentidadeSocial",
+        back_populates="usuario",
+        cascade="all, delete-orphan"
+    )
+
+
+    # RELACIONAMENTO COM RECUPERAÇÕES DE SENHA
+
+    recuperacoes_senha = relationship(
+        "RecuperacaoSenha",
         back_populates="usuario",
         cascade="all, delete-orphan"
     )
@@ -126,13 +170,21 @@ class Experiencia(Base):
 
     usuario_id = Column(
         Integer,
-        ForeignKey("usuarios.id"),
-        nullable=False
+        ForeignKey("usuarios.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
     )
 
     destino = Column(
         String(100),
-        nullable=False
+        nullable=False,
+        index=True
+    )
+
+    destino_slug = Column(
+        String(100),
+        nullable=True,
+        index=True
     )
 
     titulo = Column(
@@ -155,10 +207,50 @@ class Experiencia(Base):
         nullable=True
     )
 
+    periodo_viagem = Column(
+        String(60),
+        nullable=True
+    )
+
+    duracao_dias = Column(
+        Integer,
+        nullable=True
+    )
+
+    quantidade_viajantes = Column(
+        Integer,
+        nullable=True
+    )
+
+    tipo_viagem = Column(
+        String(50),
+        nullable=True
+    )
+
+    categorias_despesas = Column(
+        JSON,
+        nullable=True
+    )
+
+    o_que_inclui = Column(
+        Text,
+        nullable=True
+    )
+
+    imagem_url = Column(
+        String(255),
+        nullable=True
+    )
+
     data_publicacao = Column(
         DateTime,
         nullable=True,
         server_default=text("CURRENT_TIMESTAMP")
+    )
+
+    data_atualizacao = Column(
+        DateTime,
+        nullable=True
     )
 
 
@@ -171,12 +263,20 @@ class Experiencia(Base):
 
     favoritos = relationship(
         "Favorito",
-        back_populates="experiencia"
+        back_populates="experiencia",
+        cascade="all, delete-orphan"
     )
 
     comentarios = relationship(
         "Comentario",
-        back_populates="experiencia"
+        back_populates="experiencia",
+        cascade="all, delete-orphan"
+    )
+
+    denuncias = relationship(
+        "DenunciaExperiencia",
+        back_populates="experiencia",
+        cascade="all, delete-orphan"
     )
 
 
@@ -188,6 +288,14 @@ class Favorito(Base):
 
     __tablename__ = "favoritos"
 
+    __table_args__ = (
+        UniqueConstraint(
+            "usuario_id",
+            "experiencia_id",
+            name="uq_usuario_experiencia_favorito"
+        ),
+    )
+
     id = Column(
         Integer,
         primary_key=True,
@@ -196,14 +304,16 @@ class Favorito(Base):
 
     usuario_id = Column(
         Integer,
-        ForeignKey("usuarios.id"),
-        nullable=False
+        ForeignKey("usuarios.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
     )
 
     experiencia_id = Column(
         Integer,
-        ForeignKey("experiencias.id"),
-        nullable=False
+        ForeignKey("experiencias.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
     )
 
 
@@ -1355,4 +1465,251 @@ class RecuperacaoSenha(Base):
         DateTime,
         nullable=False,
         server_default=text("CURRENT_TIMESTAMP")
+    )
+
+    usuario = relationship(
+        "Usuario",
+        back_populates="recuperacoes_senha"
+    )
+
+
+# =====================================================
+# SESSÕES AUTENTICADAS
+# =====================================================
+
+class SessaoUsuario(Base):
+
+    __tablename__ = "sessoes_usuarios"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    usuario_id = Column(
+        Integer,
+        ForeignKey("usuarios.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    token_hash = Column(
+        String(64),
+        nullable=False,
+        unique=True,
+        index=True
+    )
+
+    csrf_token = Column(
+        String(64),
+        nullable=False
+    )
+
+    expira_em = Column(DateTime, nullable=False, index=True)
+
+    ultimo_acesso = Column(DateTime, nullable=False)
+
+    criado_em = Column(
+        DateTime,
+        nullable=False,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+
+    revogada_em = Column(DateTime, nullable=True)
+
+    ip_origem = Column(String(64), nullable=True)
+
+    user_agent = Column(String(255), nullable=True)
+
+    usuario = relationship(
+        "Usuario",
+        back_populates="sessoes"
+    )
+
+
+# =====================================================
+# IDENTIDADES SOCIAIS (GOOGLE / FACEBOOK)
+# =====================================================
+
+class IdentidadeSocial(Base):
+
+    __tablename__ = "identidades_sociais"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "provedor",
+            "provedor_usuario_id",
+            name="uq_identidade_provedor_uid"
+        ),
+        UniqueConstraint(
+            "usuario_id",
+            "provedor",
+            name="uq_usuario_provedor_social"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    usuario_id = Column(
+        Integer,
+        ForeignKey("usuarios.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    provedor = Column(String(30), nullable=False)
+
+    provedor_usuario_id = Column(String(150), nullable=False)
+
+    email_provedor = Column(String(150), nullable=True)
+
+    email_verificado = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("0")
+    )
+
+    nome_provedor = Column(String(150), nullable=True)
+
+    foto_provedor = Column(String(500), nullable=True)
+
+    criado_em = Column(
+        DateTime,
+        nullable=False,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+
+    atualizado_em = Column(DateTime, nullable=True)
+
+    usuario = relationship(
+        "Usuario",
+        back_populates="identidades_sociais"
+    )
+
+
+# =====================================================
+# ESTADOS OAUTH TEMPORÁRIOS (CSRF / PKCE / NONCE)
+# =====================================================
+
+class EstadoOAuth(Base):
+
+    __tablename__ = "estados_oauth"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    state_hash = Column(
+        String(64),
+        nullable=False,
+        unique=True,
+        index=True
+    )
+
+    provedor = Column(String(30), nullable=False)
+
+    acao = Column(String(20), nullable=False, default="login")
+
+    usuario_id = Column(
+        Integer,
+        ForeignKey("usuarios.id", ondelete="CASCADE"),
+        nullable=True
+    )
+
+    nonce = Column(String(128), nullable=True)
+
+    code_verifier = Column(String(128), nullable=True)
+
+    redirect_to = Column(String(255), nullable=True)
+
+    expira_em = Column(DateTime, nullable=False)
+
+    usado_em = Column(DateTime, nullable=True)
+
+    criado_em = Column(
+        DateTime,
+        nullable=False,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+
+
+# =====================================================
+# CONTROLE DE TAXA / SEGURANÇA PERSISTENTE
+# =====================================================
+
+class TentativaSeguranca(Base):
+
+    __tablename__ = "tentativas_seguranca"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "categoria",
+            "chave",
+            name="uq_tentativa_categoria_chave"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    categoria = Column(String(50), nullable=False, index=True)
+
+    chave = Column(String(150), nullable=False, index=True)
+
+    tentativas = Column(Integer, nullable=False, default=0)
+
+    janela_inicio = Column(DateTime, nullable=False)
+
+    bloqueado_ate = Column(DateTime, nullable=True)
+
+    atualizado_em = Column(DateTime, nullable=False)
+
+
+# =====================================================
+# DENÚNCIAS DE EXPERIÊNCIAS (MODERAÇÃO)
+# =====================================================
+
+class DenunciaExperiencia(Base):
+
+    __tablename__ = "denuncias_experiencias"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "usuario_id",
+            "experiencia_id",
+            name="uq_denuncia_usuario_experiencia"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    experiencia_id = Column(
+        Integer,
+        ForeignKey("experiencias.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    usuario_id = Column(
+        Integer,
+        ForeignKey("usuarios.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    motivo = Column(String(50), nullable=False)
+
+    detalhes = Column(String(500), nullable=True)
+
+    status = Column(
+        String(30),
+        nullable=False,
+        default="pendente",
+        server_default=text("'pendente'")
+    )
+
+    criado_em = Column(
+        DateTime,
+        nullable=False,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+
+    experiencia = relationship(
+        "Experiencia",
+        back_populates="denuncias"
     )

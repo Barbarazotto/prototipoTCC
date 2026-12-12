@@ -1,4 +1,3 @@
-
 /* =========================================================
    TRIPINSIGHT | CABEÇALHO PADRÃO
 ========================================================= */
@@ -7,28 +6,116 @@
 
     "use strict";
 
-    const API_URL = "http://127.0.0.1:8000";
+    const API_URL = window.TripAuth.API_URL;
+
+    const CHAVE_USUARIO = "usuario";
 
 
-    /* BUSCAR USUÁRIO LOGADO */
+    /* =====================================================
+       MENUS DE NAVEGAÇÃO
+    ===================================================== */
+
+    const MENU_VISITANTE = [
+
+        {
+            pagina: "index.html",
+            texto: "Início"
+        },
+
+        {
+            pagina: "destinos.html",
+            texto: "Destinos"
+        },
+
+        {
+            pagina: "dicas.html",
+            texto: "Dicas"
+        },
+
+        {
+            pagina: "sobre.html",
+            texto: "Sobre nós"
+        }
+
+    ];
+
+
+    const MENU_USUARIO = [
+
+        {
+            pagina: "index.html",
+            texto: "Início"
+        },
+
+        {
+            pagina: "dashboard.html",
+            texto: "Meu TripInsight"
+        },
+
+        {
+            pagina: "destinos.html",
+            texto: "Destinos"
+        },
+
+        {
+            pagina: "experiencias.html",
+            texto: "Experiências"
+        },
+
+        {
+            pagina: "dicas.html",
+            texto: "Dicas"
+        }
+
+    ];
+
+
+    /* =====================================================
+       BUSCAR USUÁRIO LOGADO
+    ===================================================== */
 
     function buscarUsuarioLogado() {
 
         try {
 
-            const usuario = JSON.parse(
-                localStorage.getItem("usuario")
+            const dados = localStorage.getItem(
+                CHAVE_USUARIO
             );
 
-            if (usuario && usuario.id) {
-                return usuario;
+            if (!dados) {
+                return null;
             }
 
-            return null;
+            const usuario = JSON.parse(dados);
+
+            if (
+                !usuario ||
+                typeof usuario !== "object" ||
+                !["number", "string"].includes(
+                    typeof usuario.id
+                )
+            ) {
+
+                return null;
+
+            }
+
+            const id = Number(usuario.id);
+
+            if (
+                !Number.isSafeInteger(id) ||
+                id <= 0
+            ) {
+
+                return null;
+
+            }
+
+            return usuario;
 
         } catch (erro) {
 
-            console.error(
+            console.warn(
                 "Erro ao identificar usuário:",
                 erro
             );
@@ -40,7 +127,9 @@
     }
 
 
-    /* IDENTIFICAR PÁGINA ATUAL */
+    /* =====================================================
+       IDENTIFICAR PÁGINA ATUAL
+    ===================================================== */
 
     function identificarPaginaAtual() {
 
@@ -53,45 +142,124 @@
     }
 
 
-    /* DEFINIR PÁGINA ATIVA */
+    /* =====================================================
+       DEFINIR PÁGINA ATIVA
+    ===================================================== */
 
-    function paginaEstaAtiva(pagina, paginaAtual) {
+    function paginaEstaAtiva(
+        pagina,
+        paginaAtual
+    ) {
+
+        if (pagina === paginaAtual) {
+            return true;
+        }
+
+
+        /* DETALHES DE DESTINOS */
 
         if (
             pagina === "destinos.html" &&
             paginaAtual === "destino-detalhe.html"
         ) {
+
             return true;
+
         }
 
-        return pagina === paginaAtual;
+
+        /* PLANEJAMENTO DE VIAGENS */
+
+        if (
+            pagina === "dashboard.html" &&
+            paginaAtual === "planejamento.html"
+        ) {
+
+            return true;
+
+        }
+
+        return false;
 
     }
 
 
-    /* CRIAR LINK DO MENU */
+    /* =====================================================
+       CRIAR LINK DO MENU
+    ===================================================== */
 
-    function criarLinkMenu(pagina, texto, paginaAtual) {
+    function criarLinkMenu(
+        pagina,
+        texto,
+        paginaAtual
+    ) {
 
         const ativo = paginaEstaAtiva(
             pagina,
             paginaAtual
         );
 
+        const paginaExata =
+            pagina === paginaAtual;
+
         return `
+
             <a
                 href="${pagina}"
                 class="${ativo ? "ativo" : ""}"
-                ${ativo ? 'aria-current="page"' : ""}
+                ${
+                    paginaExata
+                        ? 'aria-current="page"'
+                        : ativo
+                            ? 'aria-current="location"'
+                            : ""
+                }
             >
+
                 ${texto}
+
             </a>
+
         `;
 
     }
 
 
-    /* CRIAR CABEÇALHO */
+    /* =====================================================
+       CRIAR LINKS DE NAVEGAÇÃO
+    ===================================================== */
+
+    function criarLinksNavegacao(
+        usuarioLogado,
+        paginaAtual
+    ) {
+
+        const menu = usuarioLogado
+            ? MENU_USUARIO
+            : MENU_VISITANTE;
+
+        return menu
+            .map((item) => {
+
+                return criarLinkMenu(
+
+                    item.pagina,
+
+                    item.texto,
+
+                    paginaAtual
+
+                );
+
+            })
+            .join("");
+
+    }
+
+
+    /* =====================================================
+       CRIAR CABEÇALHO
+    ===================================================== */
 
     function criarCabecalho() {
 
@@ -105,9 +273,16 @@
 
         const usuario = buscarUsuarioLogado();
 
-        const paginaAtual = identificarPaginaAtual();
+        const paginaAtual =
+            identificarPaginaAtual();
 
         const usuarioLogado = Boolean(usuario);
+
+
+        /* IDENTIFICAR TIPO DE SESSÃO */
+
+        document.documentElement.dataset.usuarioLogado =
+            usuarioLogado ? "true" : "false";
 
 
         /* DEFINIR DESTINO DA LOGO */
@@ -117,69 +292,67 @@
             : "index.html";
 
 
+        /* DEFINIR LINKS DO MENU */
+
+        const linksMenu = criarLinksNavegacao(
+
+            usuarioLogado,
+
+            paginaAtual
+
+        );
+
+
         /* ESTRUTURA DO CABEÇALHO */
 
         container.innerHTML = `
 
-            <header class="trip-header">
+            <header
+                class="trip-header ${
+                    usuarioLogado
+                        ? "trip-header-logado"
+                        : "trip-header-visitante"
+                }"
+            >
+
+                <!-- LOGOTIPO -->
 
                 <a
                     href="${destinoLogo}"
                     class="trip-logo"
-                    aria-label="TripInsight"
+                    aria-label="${
+                        usuarioLogado
+                            ? "TripInsight — Meu TripInsight"
+                            : "TripInsight — Página inicial"
+                    }"
                 >
 
                     <span
                         class="trip-logo-icon"
                         aria-hidden="true"
                     >
+
                         ✈
+
                     </span>
 
                     <span class="trip-logo-text">
+
                         TripInsight
+
                     </span>
 
                 </a>
 
 
-                <!-- MENU DO USUÁRIO LOGADO -->
+                <!-- MENU PRINCIPAL -->
 
                 <nav
                     class="trip-nav"
                     aria-label="Menu principal"
-                    ${usuarioLogado ? "" : "hidden"}
                 >
 
-                    ${criarLinkMenu(
-                        "index.html",
-                        "Início",
-                        paginaAtual
-                    )}
-
-                    ${criarLinkMenu(
-                        "dashboard.html",
-                        "Dashboard",
-                        paginaAtual
-                    )}
-
-                    ${criarLinkMenu(
-                        "destinos.html",
-                        "Destinos",
-                        paginaAtual
-                    )}
-
-                    ${criarLinkMenu(
-                        "experiencias.html",
-                        "Experiências",
-                        paginaAtual
-                    )}
-
-                    ${criarLinkMenu(
-                        "dicas.html",
-                        "Dicas",
-                        paginaAtual
-                    )}
+                    ${linksMenu}
 
                 </nav>
 
@@ -200,19 +373,27 @@
                         }"
                         aria-label="Acessar meu perfil"
                         title="Meu perfil"
+                        ${
+                            paginaAtual === "perfil.html"
+                                ? 'aria-current="page"'
+                                : ""
+                        }
                     >
 
                         <img
                             id="tripFotoUsuario"
-                            alt="Foto de perfil"
+                            alt=""
                             hidden
                         >
 
                         <span
                             id="tripInicialUsuario"
                             class="trip-inicial-usuario"
+                            aria-hidden="true"
                         >
+
                             V
+
                         </span>
 
                     </a>
@@ -229,16 +410,38 @@
 
                     <a
                         href="login.html"
-                        class="trip-btn-entrar"
+                        class="trip-btn-entrar ${
+                            paginaAtual === "login.html"
+                                ? "ativo"
+                                : ""
+                        }"
+                        ${
+                            paginaAtual === "login.html"
+                                ? 'aria-current="page"'
+                                : ""
+                        }
                     >
+
                         Entrar
+
                     </a>
 
                     <a
                         href="cadastro.html"
-                        class="trip-btn-cadastro"
+                        class="trip-btn-cadastro ${
+                            paginaAtual === "cadastro.html"
+                                ? "ativo"
+                                : ""
+                        }"
+                        ${
+                            paginaAtual === "cadastro.html"
+                                ? 'aria-current="page"'
+                                : ""
+                        }
                     >
+
                         Criar conta
+
                     </a>
 
                 </div>
@@ -259,7 +462,9 @@
     }
 
 
-    /* CARREGAR FOTO E INICIAL */
+    /* =====================================================
+       CARREGAR FOTO E INICIAL DO USUÁRIO
+    ===================================================== */
 
     function carregarFotoUsuario(usuario) {
 
@@ -271,19 +476,28 @@
             "tripInicialUsuario"
         );
 
-        if (!fotoUsuario || !inicialUsuario) {
+        if (
+            !fotoUsuario ||
+            !inicialUsuario
+        ) {
+
             return;
+
         }
 
 
         /* DEFINIR INICIAL DO NOME */
 
         const nome = String(
+
             usuario.nome || "Viajante"
+
         ).trim();
 
+
         inicialUsuario.textContent =
-            nome.charAt(0).toUpperCase() || "V";
+
+            Array.from(nome)[0]?.toUpperCase() || "V";
 
 
         /* MOSTRAR INICIAL COMO PADRÃO */
@@ -295,7 +509,10 @@
 
         /* VERIFICAR SE POSSUI FOTO */
 
-        if (!usuario.foto_perfil) {
+        if (
+            typeof usuario.foto_perfil !== "string" ||
+            !usuario.foto_perfil.trim()
+        ) {
 
             fotoUsuario.removeAttribute("src");
 
@@ -306,31 +523,38 @@
 
         /* TRATAR CAMINHO DA FOTO */
 
-        const caminhoFoto = String(
-            usuario.foto_perfil
-        ).trim();
+        const caminhoFoto =
+            usuario.foto_perfil.trim();
 
         let urlFoto;
 
         try {
 
             urlFoto = new URL(
+
                 caminhoFoto,
+
                 API_URL + "/"
+
             );
 
             if (
                 urlFoto.protocol !== "http:" &&
                 urlFoto.protocol !== "https:"
             ) {
+
                 return;
+
             }
 
         } catch (erro) {
 
-            console.error(
+            console.warn(
+
                 "Caminho da foto inválido:",
+
                 erro
+
             );
 
             return;
@@ -367,7 +591,11 @@
     }
 
 
-    /* ATUALIZAR CABEÇALHO */
+    /* =====================================================
+       ATUALIZAÇÃO MANUAL DO CABEÇALHO
+    ===================================================== */
+
+    window.addEventListener("tripinsight:sessaoAtualizada", () => criarCabecalho());
 
     window.atualizarHeaderTripInsight = function () {
 
@@ -376,38 +604,67 @@
     };
 
 
-    /* ATUALIZAR AO ALTERAR USUÁRIO EM OUTRA ABA */
+    /* =====================================================
+       SINCRONIZAÇÃO ENTRE ABAS
+    ===================================================== */
 
-    window.addEventListener("storage", function (evento) {
+    window.addEventListener(
 
-        if (
-            evento.key === "usuario" ||
-            evento.key === null
-        ) {
+        "storage",
 
-            criarCabecalho();
+        function (evento) {
+
+            if (
+                evento.key === CHAVE_USUARIO ||
+                evento.key === null
+            ) {
+
+                criarCabecalho();
+
+            }
 
         }
 
-    });
+    );
 
 
-    /* ATUALIZAR AO RETORNAR PARA A PÁGINA */
+    /* =====================================================
+       ATUALIZAR AO RETORNAR PARA A PÁGINA
+    ===================================================== */
 
-    window.addEventListener("pageshow", function () {
+    window.addEventListener(
 
-        criarCabecalho();
+        "pageshow",
 
-    });
+        function (evento) {
+
+            if (evento.persisted) {
+
+                criarCabecalho();
+
+            }
+
+        }
+
+    );
 
 
-    /* INICIAR CABEÇALHO */
+    /* =====================================================
+       INICIALIZAÇÃO DO CABEÇALHO
+    ===================================================== */
 
     if (document.readyState === "loading") {
 
         document.addEventListener(
+
             "DOMContentLoaded",
-            criarCabecalho
+
+            criarCabecalho,
+
+            {
+                once: true
+            }
+
         );
 
     } else {
@@ -417,3 +674,8 @@
     }
 
 })();
+
+
+/* =========================================================
+   FIM DO HEADER.JS
+========================================================= */

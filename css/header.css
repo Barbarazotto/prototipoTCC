@@ -1,7 +1,18 @@
-
 /* =========================================================
    TRIPINSIGHT | CABEÇALHO PADRÃO
 ========================================================= */
+
+.trip-header {
+
+    --header-fundo: #ffffff;
+    --header-texto: #536078;
+    --header-azul: #2563eb;
+    --header-azul-hover: #1d4ed8;
+    --header-borda: #e2e8f0;
+    --header-destaque: #eff6ff;
+    --header-sombra: 0 2px 12px rgba(0, 0, 0, .05);
+
+}
 
 .trip-header,
 .trip-header * {
@@ -12,13 +23,14 @@
 .trip-header {
     width: 100%;
     min-height: 82px;
-    padding: 0 8%;
+    padding: 0 max(5%, calc((100% - 1440px) / 2));
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-    background: #ffffff;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    gap: 24px;
+    background: var(--header-fundo);
+    border-bottom: 1px solid var(--header-borda);
+    box-shadow: var(--header-sombra);
     position: relative;
     z-index: 100;
 }
@@ -32,7 +44,9 @@
 }
 
 
-/* LOGO */
+/* =========================================================
+   LOGOTIPO
+========================================================= */
 
 .trip-logo {
     display: flex;
@@ -40,40 +54,53 @@
     gap: 9px;
     flex-shrink: 0;
     white-space: nowrap;
+    border-radius: 6px;
 }
 
 .trip-logo-icon {
-    color: #2563eb;
-    font-size: 25px;
+    color: var(--header-azul);
+    font-size: 26px;
 }
 
 .trip-logo-text {
-    color: #2563eb;
+    color: var(--header-azul);
     font-size: 23px;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: -.6px;
 }
 
 
-/* MENU PRINCIPAL */
+/* =========================================================
+   MENU PRINCIPAL
+========================================================= */
 
 .trip-nav {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 35px;
+    flex: 1;
+    min-width: 0;
+    gap: clamp(15px, 2.2vw, 35px);
 }
 
 .trip-nav a {
-    color: #536078;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 2px;
+    color: var(--header-texto);
     font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
-    transition: 0.3s;
+    border-radius: 4px;
+    transition: color .18s, background .18s;
 }
 
 .trip-nav a:hover,
 .trip-nav a.ativo {
-    color: #2563eb;
+    color: var(--header-azul);
 }
 
 .trip-nav a.ativo {
@@ -81,7 +108,37 @@
 }
 
 
-/* ÁREA DO USUÁRIO LOGADO */
+/* INDICADOR DA PÁGINA ATUAL */
+
+.trip-nav a::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--header-azul);
+    border-radius: 5px;
+    transform: scaleX(0);
+    transition: transform .18s ease;
+}
+
+.trip-nav a.ativo::after {
+    transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .trip-nav a:hover::after {
+        transform: scaleX(1);
+    }
+
+}
+
+
+/* =========================================================
+   ÁREA DO USUÁRIO LOGADO
+========================================================= */
 
 .trip-area-usuario {
     display: flex;
@@ -94,8 +151,8 @@
 /* FOTO DE PERFIL */
 
 .trip-botao-perfil {
-    width: 43px;
-    height: 43px;
+    width: 46px;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -107,20 +164,19 @@
     font-size: 17px;
     font-weight: 700;
     cursor: pointer;
-    transition: 0.3s;
-}
-
-.trip-botao-perfil:hover {
-    border-color: #2563eb;
-    transform: scale(1.05);
+    transition:
+        border-color .18s,
+        box-shadow .18s,
+        transform .18s;
 }
 
 .trip-botao-perfil.ativo {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px #dbeafe;
+    border-color: var(--header-azul);
+    box-shadow: 0 0 0 3px var(--header-destaque);
 }
 
 .trip-botao-perfil img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -133,81 +189,196 @@
     justify-content: center;
     width: 100%;
     height: 100%;
+    color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .trip-botao-perfil:hover {
+        border-color: var(--header-azul);
+        box-shadow: 0 0 0 3px var(--header-destaque);
+        transform: scale(1.04);
+    }
+
 }
 
 
-/* ÁREA DO VISITANTE */
+/* =========================================================
+   ÁREA DO VISITANTE
+========================================================= */
 
 .trip-area-visitante {
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    flex-shrink: 0;
     gap: 12px;
+}
+
+
+/* CONFIGURAÇÕES DOS BOTÕES */
+
+.trip-btn-entrar,
+.trip-btn-cadastro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 11px 21px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+        background .18s,
+        border-color .18s,
+        box-shadow .18s;
 }
 
 
 /* BOTÃO ENTRAR */
 
 .trip-btn-entrar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 11px 22px;
-    background: #ffffff;
-    color: #2563eb;
-    border: 1px solid #2563eb;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    transition: 0.3s;
+    background: var(--header-fundo);
+    color: var(--header-azul);
+    border-color: var(--header-azul);
 }
 
-.trip-btn-entrar:hover {
-    background: #eff6ff;
+.trip-btn-entrar:hover,
+.trip-btn-entrar.ativo {
+    background: var(--header-destaque);
 }
 
 
 /* BOTÃO CRIAR CONTA */
 
 .trip-btn-cadastro {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 11px 22px;
     background: #2563eb;
     color: #ffffff;
-    border: 1px solid #2563eb;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    transition: 0.3s;
+    border-color: #2563eb;
 }
 
-.trip-btn-cadastro:hover {
+.trip-btn-cadastro:hover,
+.trip-btn-cadastro.ativo {
     background: #1d4ed8;
     border-color: #1d4ed8;
-    transform: translateY(-1px);
+}
+
+.trip-btn-cadastro.ativo,
+.trip-btn-entrar.ativo {
+    box-shadow: 0 0 0 2px var(--header-fundo),
+                0 0 0 4px var(--header-azul);
 }
 
 
-/* ACESSIBILIDADE */
+/* =========================================================
+   ACESSIBILIDADE
+========================================================= */
 
 .trip-header a:focus-visible {
-    outline: 3px solid #93c5fd;
+    outline: 3px solid var(--header-azul);
     outline-offset: 4px;
 }
 
 
 /* =========================================================
-   RESPONSIVIDADE
+   TEMA ESCURO
 ========================================================= */
 
-@media (max-width: 1000px) {
+html[data-tema="escuro"] .trip-header {
+
+    --header-fundo: #0f172a;
+    --header-texto: #cbd5e1;
+    --header-azul: #93c5fd;
+    --header-azul-hover: #bfdbfe;
+    --header-borda: #334155;
+    --header-destaque: #1e293b;
+    --header-sombra: 0 2px 12px rgba(0, 0, 0, .2);
+
+}
+
+html[data-tema="escuro"] .trip-botao-perfil {
+    border-color: #475569;
+}
+
+html[data-tema="escuro"] .trip-botao-perfil.ativo {
+    border-color: #93c5fd;
+}
+
+html[data-tema="escuro"] .trip-btn-cadastro {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #60a5fa;
+}
+
+html[data-tema="escuro"] .trip-btn-cadastro:hover {
+    background: #1d4ed8;
+}
+
+
+/* =========================================================
+   ALTO CONTRASTE
+========================================================= */
+
+html[data-alto-contraste="true"] .trip-header {
+
+    --header-fundo: #000000;
+    --header-texto: #ffffff;
+    --header-azul: #ffff00;
+    --header-azul-hover: #ffff00;
+    --header-borda: #ffffff;
+    --header-destaque: #000000;
+    --header-sombra: none;
+
+    background: #000000 !important;
+    border-bottom: 2px solid #ffffff !important;
+
+}
+
+html[data-alto-contraste="true"] .trip-logo-icon,
+html[data-alto-contraste="true"] .trip-logo-text {
+    color: #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] .trip-nav a {
+    color: #ffffff !important;
+}
+
+html[data-alto-contraste="true"] .trip-nav a:hover,
+html[data-alto-contraste="true"] .trip-nav a.ativo {
+    color: #ffff00 !important;
+    text-decoration: underline;
+}
+
+html[data-alto-contraste="true"] .trip-btn-entrar,
+html[data-alto-contraste="true"] .trip-btn-cadastro,
+html[data-alto-contraste="true"] .trip-botao-perfil {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+    box-shadow: none !important;
+}
+
+html[data-alto-contraste="true"] .trip-inicial-usuario {
+    color: #ffff00 !important;
+}
+
+html[data-alto-contraste="true"] .trip-header a:focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 4px;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE — NOTEBOOKS
+========================================================= */
+
+@media (max-width: 1150px) {
 
     .trip-header {
-        padding: 0 5%;
+        padding: 0 4%;
+        gap: 18px;
     }
 
     .trip-nav {
@@ -218,16 +389,81 @@
         font-size: 13px;
     }
 
+    .trip-btn-entrar,
+    .trip-btn-cadastro {
+        padding: 11px 17px;
+    }
+
 }
 
 
-@media (max-width: 800px) {
+/* =========================================================
+   RESPONSIVIDADE — TABLETS
+========================================================= */
+
+@media (max-width: 950px) {
 
     .trip-header {
-        min-height: 75px;
-        padding: 15px 5%;
+        min-height: 76px;
+        padding: 15px 5% 10px;
         flex-wrap: wrap;
-        gap: 15px;
+        gap: 12px;
+    }
+
+    .trip-logo-text {
+        font-size: 22px;
+    }
+
+    .trip-logo-icon {
+        font-size: 24px;
+    }
+
+    .trip-nav {
+        order: 3;
+        flex: 0 0 100%;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 5px 25px;
+        padding-top: 8px;
+        border-top: 1px solid var(--header-borda);
+    }
+
+    .trip-nav a {
+        min-height: 40px;
+        font-size: 13px;
+    }
+
+    .trip-area-usuario,
+    .trip-area-visitante {
+        margin-left: auto;
+    }
+
+    .trip-area-visitante {
+        gap: 9px;
+    }
+
+    .trip-botao-perfil {
+        width: 43px;
+        height: 43px;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE — CELULARES
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .trip-header {
+        padding: 13px 4% 8px;
+        gap: 10px;
+    }
+
+    .trip-logo {
+        gap: 6px;
     }
 
     .trip-logo-text {
@@ -239,46 +475,50 @@
     }
 
     .trip-nav {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 15px 23px;
-        padding-top: 8px;
+        gap: 4px 18px;
+        padding-top: 6px;
     }
 
     .trip-nav a {
         font-size: 12px;
+        min-height: 40px;
+        padding: 9px 2px;
     }
 
-    .trip-area-usuario {
-        margin-left: auto;
-    }
-
-    .trip-botao-perfil {
-        width: 39px;
-        height: 39px;
+    .trip-nav a::after {
+        height: 2px;
     }
 
     .trip-area-visitante {
-        margin-left: auto;
-        gap: 8px;
+        gap: 7px;
     }
 
     .trip-btn-entrar,
     .trip-btn-cadastro {
-        padding: 10px 15px;
+        min-height: 42px;
+        padding: 9px 12px;
         font-size: 12px;
+        border-radius: 7px;
+    }
+
+    .trip-botao-perfil {
+        width: 42px;
+        height: 42px;
+        font-size: 16px;
     }
 
 }
 
 
+/* =========================================================
+   RESPONSIVIDADE — CELULARES MENORES
+========================================================= */
+
 @media (max-width: 400px) {
 
     .trip-header {
-        padding: 15px 4%;
-        gap: 10px;
+        padding: 12px 4% 8px;
+        gap: 8px;
     }
 
     .trip-logo {
@@ -294,16 +534,11 @@
     }
 
     .trip-nav {
-        gap: 13px 16px;
+        gap: 3px 13px;
     }
 
     .trip-nav a {
-        font-size: 11px;
-    }
-
-    .trip-botao-perfil {
-        width: 36px;
-        height: 36px;
+        font-size: 12px;
     }
 
     .trip-area-visitante {
@@ -319,6 +554,44 @@
 }
 
 
+/* TELAS MUITO ESTREITAS */
+
+@media (max-width: 340px) {
+
+    .trip-header-visitante .trip-logo {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .trip-header-visitante .trip-area-visitante {
+        width: 100%;
+        margin-left: 0;
+        justify-content: center;
+    }
+
+    .trip-header-visitante .trip-btn-entrar,
+    .trip-header-visitante .trip-btn-cadastro {
+        flex: 1;
+    }
+
+}
+
+
+/* =========================================================
+   PREFERÊNCIA DE REDUÇÃO DE ANIMAÇÕES
+========================================================= */
+
+html[data-reduzir-animacoes="true"] .trip-header *,
+html[data-reduzir-animacoes="true"] .trip-header *::before,
+html[data-reduzir-animacoes="true"] .trip-header *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+html[data-reduzir-animacoes="true"] .trip-botao-perfil:hover {
+    transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
     .trip-header *,
@@ -328,4 +601,13 @@
         transition: none !important;
     }
 
+    .trip-botao-perfil:hover {
+        transform: none !important;
+    }
+
 }
+
+
+/* =========================================================
+   FIM DO HEADER.CSS
+========================================================= */

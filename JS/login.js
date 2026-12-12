@@ -2,7 +2,7 @@
    CONFIGURAÇÕES GERAIS
 ===================================================== */
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = window.TripAuth.API_URL;
 
 const form = document.getElementById("loginForm");
 
@@ -322,13 +322,14 @@ form.addEventListener("submit", async (event) => {
 
         /* REQUISIÇÃO AO BACKEND */
 
-        const resposta = await fetch(
+        const resposta = await window.TripAuth.apiFetch(
 
             `${API_URL}/login`,
 
             {
 
                 method: "POST",
+                ignorar401: true,
 
                 headers: {
 
@@ -408,13 +409,7 @@ form.addEventListener("submit", async (event) => {
 
         try {
 
-            localStorage.setItem(
-
-                "usuario",
-
-                JSON.stringify(usuario)
-
-            );
+            window.TripAuth.salvarSessaoLocal(usuario, dados.csrf_token);
 
         } catch (erro) {
 

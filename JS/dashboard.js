@@ -24,7 +24,7 @@
 
     /* CONFIGURAÇÕES */
 
-    const API_URL = "http://127.0.0.1:8000";
+    const API_URL = window.TripAuth.API_URL;
 
     const CHAVE_USUARIO = "usuario";
     const CHAVE_PLANO = "planoViagem";
@@ -43,7 +43,15 @@
         "maragogi": "Maragogi",
         "lencois-maranhenses": "Lençóis Maranhenses",
         "bonito": "Bonito",
-        "campos-do-jordao": "Campos do Jordão"
+        "campos-do-jordao": "Campos do Jordão",
+        "sao-paulo": "São Paulo",
+        "florianopolis": "Florianópolis",
+        "fortaleza": "Fortaleza",
+        "natal": "Natal",
+        "recife-e-olinda": "Recife e Olinda",
+        "brasilia": "Brasília",
+        "buzios": "Búzios",
+        "manaus": "Manaus"
     };
 
 
@@ -500,7 +508,7 @@
 
         try {
 
-            const resposta = await fetch(
+            const resposta = await window.TripAuth.apiFetch(
                 `${API_URL}${rota}`,
                 {
                     ...opcoes,
@@ -5491,9 +5499,7 @@ function atualizarComparacaoIndividual() {
 
     window.sair = function () {
 
-        localStorage.removeItem(CHAVE_USUARIO);
-
-        window.location.replace("login.html");
+        return window.TripAuth.logout({ destino: "login.html" });
 
     };
 
